@@ -1733,10 +1733,10 @@ const IDB_NAME = 'BOXEWorldDB';
 const IDB_STORE = 'state';
 const IDB_KEY = 'main';
 let DB = { users: {}, current: null };
-// 本地存档队列状态：必须在 persist()/启动 IndexedDB 前初始化，避免开盒时报 persistTimer is not defined。
-let persistTimer = null;
-let persistQueue = Promise.resolve();
-let idbHandle = null;
+// 使用 window 命名空间保存存档状态，避免不同脚本作用域下出现变量未定义。
+window.__boxePersistTimer = null;
+window.__boxePersistQueue = Promise.resolve();
+window.__boxeIdbHandle = null;
 
 // Supabase 浏览器公开配置（publishable key 可公开；严禁放入 service_role / secret key）
 const BOXE_SUPABASE_URL = 'https://wcenjngrseekhrjxvpoo.supabase.co';
@@ -1958,15 +1958,15 @@ function idbSet(db, val) {
   });
 }
 function queueIDBSave(snapshot) {
-  if (!idbHandle) return;
-  persistQueue = persistQueue.then(() => idbSet(idbHandle, snapshot)).catch(() => {});
+  if (!window.__boxeIdbHandle) return;
+  window.__boxePersistQueue = window.__boxePersistQueue.then(() => idbSet(window.__boxeIdbHandle, snapshot)).catch(() => {});
 }
 function persist() {
   const current = U(); if (current) current._localUpdatedAt = Date.now();
   // 连续操作合并成一次本地写入，避免每次点击都同步序列化整份大型存档。
-  if (persistTimer) clearTimeout(persistTimer);
-  persistTimer = setTimeout(() => {
-    persistTimer = null;
+  if (window.__boxePersistTimer) clearTimeout(window.__boxePersistTimer);
+  window.__boxePersistTimer = setTimeout(() => {
+    window.__boxePersistTimer = null;
     writeLS();
     try { queueIDBSave(JSON.parse(JSON.stringify(DB))); } catch (e) {}
   }, 160);
@@ -1981,8 +1981,8 @@ function persistNow() {
 // 尽量请求浏览器保留本地应用数据；在切后台/关闭页面时再次同步保存。
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
 function flushAppState() {
-  try { if (persistTimer) { clearTimeout(persistTimer); persistTimer = null; } writeLS(); } catch (e) {}
-  if (idbHandle) { try { queueIDBSave(JSON.parse(JSON.stringify(DB))); } catch (e) {} }
+  try { if (window.__boxePersistTimer) { clearTimeout(window.__boxePersistTimer); window.__boxePersistTimer = null; } writeLS(); } catch (e) {}
+  if (window.__boxeIdbHandle) { try { queueIDBSave(JSON.parse(JSON.stringify(DB))); } catch (e) {} }
 }
 window.addEventListener('pagehide', () => { flushAppState(); if (boxeAuthUser && !boxeOfflineMode) boxeSyncCurrentUser(); });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushAppState(); });
@@ -4736,7 +4736,7 @@ function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList
   else $('#auth').classList.add('show');
 
   openIDB().then(async db => {
-    idbHandle = db; if (!db) return;
+    window.__boxeIdbHandle = db; if (!db) return;
     try {
       const idbData = await idbGet(db);
       if (idbData && idbData.users && !ls && !DB.current) {
