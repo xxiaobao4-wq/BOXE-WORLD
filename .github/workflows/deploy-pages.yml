@@ -23,10 +23,32 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          import re
-          html = Path("index.html").read_text(encoding="utf-8")
-          scripts = re.findall(r'<script(?:\\s[^>]*)?>([\\s\\S]*?)</script>', html, re.I)
-          inline = [script for script in scripts if script.strip()]
+          from html.parser import HTMLParser
+
+          class InlineScriptParser(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.capture = False
+                  self.scripts = []
+                  self.current = []
+
+              def handle_starttag(self, tag, attrs):
+                  if tag.lower() == "script" and not dict(attrs).get("src"):
+                      self.capture = True
+                      self.current = []
+
+              def handle_data(self, data):
+                  if self.capture:
+                      self.current.append(data)
+
+              def handle_endtag(self, tag):
+                  if tag.lower() == "script" and self.capture:
+                      self.scripts.append("".join(self.current))
+                      self.capture = False
+
+          parser = InlineScriptParser()
+          parser.feed(Path("index.html").read_text(encoding="utf-8"))
+          inline = [script for script in parser.scripts if script.strip()]
           if len(inline) != 1:
               raise SystemExit(f"Expected 1 inline application script, found {len(inline)}")
           Path("/tmp/boxe-inline.js").write_text(inline[0], encoding="utf-8")
