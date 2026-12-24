@@ -4077,7 +4077,9 @@ function renderPage(page) {
   else if (page === 'mall') renderMall();
   else if (page === 'stash') renderStash();
   else if (page === 'wallet') renderWallet();
-  else if (page === 'security') renderSecurityCenter();\n  else if (page === 'storage') renderStorageCenter();\n  else if (page === 'me') { renderMe(); renderWorld(); const u=U(); const inbox=u?worldInboxFor(worldUserKey(DB.current)||worldUserKey(u.name)||u.name):[]; const pending=inbox.filter(x=>!x.claimed&&Math.floor(Number(x.crystals)||0)>0); const summary=document.getElementById('meMailSummary'); if(summary)summary.textContent=`共 ${inbox.length} 封邮件 · ${pending.length} 封待领取奖励`; }
+  else if (page === 'security') renderSecurityCenter();
+  else if (page === 'storage') renderStorageCenter();
+  else if (page === 'me') { renderMe(); renderWorld(); const u=U(); const inbox=u?worldInboxFor(worldUserKey(DB.current)||worldUserKey(u.name)||u.name):[]; const pending=inbox.filter(x=>!x.claimed&&Math.floor(Number(x.crystals)||0)>0); const summary=document.getElementById('meMailSummary'); if(summary)summary.textContent=`共 ${inbox.length} 封邮件 · ${pending.length} 封待领取奖励`; }
   else if (page === 'freedraw') renderFreeDraw();
   else if (page === 'world') renderWorld();
   else if (page === 'scratch') renderScratch();
