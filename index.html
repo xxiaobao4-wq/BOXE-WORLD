@@ -1002,6 +1002,11 @@ button:focus-visible,[data-act]:focus-visible,input:focus-visible,select:focus-v
       <button class="plus" data-act="recharge">＋</button>
     </div>
   </header>
+  <div id="pointsTopBar" style="display:none;margin:7px 12px 0;padding:8px 12px;border:1px solid #ead8c5;border-radius:13px;background:linear-gradient(100deg,#fff9ed,#f8f0ff);align-items:center;justify-content:space-between;gap:10px">
+    <span style="font-size:12px;color:#765b48;font-weight:700">🎟️ 我的积分</span>
+    <b id="pointsTop" style="font-size:16px;color:#8054a5;font-variant-numeric:tabular-nums">0</b>
+    <button type="button" data-act="nav" data-page="level" style="font-size:11px;color:#8a62aa;font-weight:800">积分明细 ›</button>
+  </div>
   <div id="adminPlayerViewBanner" style="display:none;margin:10px 12px;padding:12px 14px;border:1px solid #e7b66d;border-radius:14px;background:linear-gradient(135deg,#fff5df,#fffaf1);color:#80551d;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
     <div><b>👁 管理员玩家端查看模式</b><div id="adminPlayerViewLabel" style="font-size:12px;margin-top:3px">正在查看玩家</div><div style="font-size:10px;margin-top:3px;opacity:.8">操作可能会影响该玩家本机账号数据，请谨慎使用。</div></div>
     <button class="primary" data-act="adminReturn" style="padding:10px 14px;border-radius:12px">返回管理员</button>
@@ -2380,8 +2385,10 @@ let worldMarketVisible = 36;
 let worldInboxVisible = 20;
 
 function updateTop() {
-  const u = U(); if (!u) return;
+  const u = U(); if (!u) { const bar=$('#pointsTopBar'); if(bar)bar.style.display='none'; return; }
   $('#balTop').textContent = fmt(u.balance);
+  const pointsBar=$('#pointsTopBar'),pointsEl=$('#pointsTop');
+  if(pointsBar&&pointsEl){pointsEl.textContent=fmt(memberPointsBalance(u));pointsBar.style.display='flex';}
 }
 function rarityBg(r) { return RARITY[r] ? RARITY[r].bg : '#eee'; }
 function rarityColor(r) { return RARITY[r] ? RARITY[r].color : '#888'; }
