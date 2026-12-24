@@ -1923,22 +1923,32 @@ async function boxeSaveAdminUsers() {
   }
 }
 async function boxeSyncCurrentUser() {
-  if (!boxeSupabase || !boxeAuthUser || !DB.current || !DB.users[DB.current] || boxeOfflineMode) return;
-  if (boxeCloudBusy) { boxeCloudAgain = true; return; }
+  if (!boxeSupabase || !boxeAuthUser || !DB.current || !DB.users[DB.current] || boxeOfflineMode) return false;
+  if (!navigator.onLine) {
+    boxeLocalDirty = true;
+    boxeSetCloudStatus('目前没有网络：存档暂留本机，联网后会自动补同步', true);
+    return false;
+  }
+  if (boxeCloudBusy) { boxeCloudAgain = true; return false; }
   boxeCloudBusy = true;
   try {
     await boxeSaveUserState(DB.current, DB.users[DB.current]);
     if (boxeCloudAdmin) await boxeSaveAdminUsers();
+    boxeLocalDirty = false;
     boxeSetCloudStatus('云端存档已保存并回读核对 · ' + new Date(boxeLastCloudSavedAt || Date.now()).toLocaleTimeString());
     return true;
   } catch (e) {
+    boxeLocalDirty = true;
     console.warn('BOXÉ 云端同步失败：', e);
     const detail = String(e && (e.message || e) || '未知错误');
-    boxeSetCloudStatus('云端保存失败：' + detail, true);
+    boxeSetCloudStatus('云端保存失败，已保留本机存档，等待重试：' + detail, true);
     return false;
   } finally {
     boxeCloudBusy = false;
-    if (boxeCloudAgain) { boxeCloudAgain = false; boxeSyncCurrentUser(); }
+    if (boxeCloudAgain) {
+      boxeCloudAgain = false;
+      if (navigator.onLine) setTimeout(() => boxeSyncCurrentUser(), 0);
+    }
   }
 }
 function boxeScheduleCloudSync() {
@@ -1959,8 +1969,14 @@ function readLS() {
   return null;
 }
 function writeLS() {
-  try { localStorage.setItem(LS_KEY, JSON.stringify(DB)); return true; }
-  catch (e) { console.warn('BOXÉ WORLD 本机存档写入失败：', e); return false; }
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify(DB));
+    return true;
+  } catch (e) {
+    console.error('BOXÉ WORLD 本机存档写入失败：', e);
+    boxeSetCloudStatus('本机存档写入失败：设备空间可能不足，请先不要清除网站数据', true);
+    return false;
+  }
 }
 function openIDB() {
   return new Promise(resolve => {
@@ -1989,18 +2005,33 @@ function idbGet(db) {
 }
 function idbSet(db, val) {
   return new Promise(resolve => {
-    if (!db) return resolve();
+    if (!db) return resolve(false);
     try {
       const tx = db.transaction(IDB_STORE, 'readwrite');
       tx.objectStore(IDB_STORE).put(val, IDB_KEY);
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => resolve();
-    } catch (e) { resolve(); }
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => resolve(false);
+      tx.onabort = () => resolve(false);
+    } catch (e) { resolve(false); }
   });
 }
 function queueIDBSave(snapshot) {
-  if (!window.__boxeIdbHandle) return;
-  window.__boxePersistQueue = window.__boxePersistQueue.then(() => idbSet(window.__boxeIdbHandle, snapshot)).catch(() => {});
+  if (!window.__boxeIdbHandle) return Promise.resolve(false);
+  const previous = window.__boxePersistQueue || Promise.resolve();
+  const task = previous.then(async () => {
+    const ok = await idbSet(window.__boxeIdbHandle, snapshot);
+    if (!ok) {
+      console.warn('BOXÉ WORLD IndexedDB 备用存档写入失败；本机主存档仍由 localStorage 保存');
+      boxeSetCloudStatus('备用存储暂不可用；请勿清除网站数据', true);
+    }
+    return ok;
+  }).catch(error => {
+    console.warn('BOXÉ WORLD IndexedDB 存档队列失败：', error);
+    boxeSetCloudStatus('备用存储写入失败；请勿清除网站数据', true);
+    return false;
+  });
+  window.__boxePersistQueue = task;
+  return task;
 }
 function persist() {
   const current = U(); if (current) current._localUpdatedAt = Date.now();
@@ -2025,8 +2056,30 @@ function flushAppState() {
   try { if (window.__boxePersistTimer) { clearTimeout(window.__boxePersistTimer); window.__boxePersistTimer = null; } writeLS(); } catch (e) {}
   if (window.__boxeIdbHandle) { try { queueIDBSave(JSON.parse(JSON.stringify(DB))); } catch (e) {} }
 }
-window.addEventListener('pagehide', () => { flushAppState(); if (boxeAuthUser && !boxeOfflineMode) boxeSyncCurrentUser(); });
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushAppState(); });
+window.addEventListener('pagehide', () => {
+  // 页面退出时只保证同步写入本机；浏览器可能随时终止网络请求，不能假定云端请求一定完成。
+  flushAppState();
+  if (boxeAuthUser && !boxeOfflineMode && boxeLocalDirty) boxeSetCloudStatus('页面即将关闭：本机存档已写入；云端同步将在下次打开时继续', true);
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') {
+    flushAppState();
+  } else if (boxeLocalDirty && boxeAuthUser && !boxeOfflineMode && navigator.onLine) {
+    boxeSyncCurrentUser();
+  }
+});
+window.addEventListener('online', () => {
+  if (boxeAuthUser && !boxeOfflineMode && boxeLocalDirty) {
+    boxeSetCloudStatus('网络已恢复，正在补同步存档…');
+    boxeSyncCurrentUser();
+  }
+});
+window.addEventListener('offline', () => {
+  if (boxeAuthUser && !boxeOfflineMode) {
+    boxeLocalDirty = true;
+    boxeSetCloudStatus('网络已断开：存档暂留本机，联网后自动补同步', true);
+  }
+});
 // 旧稀有度兼容只需对每个用户对象执行一次，避免每次取当前用户都遍历整座仓库。
 const boxeRarityNormalizedUsers = new WeakSet();
 function U() {
@@ -4095,7 +4148,7 @@ async function renderStorageCenter(){
   const idbBytes=usage!==null?Math.max(0,usage-localBytes):null;
   const fmtBytes=n=>{if(n===null||!Number.isFinite(n))return'暂不可读取';if(n<1024)return n+' B';if(n<1048576)return(n/1024).toFixed(1)+' KB';return(n/1048576).toFixed(2)+' MB';};
   if(overview)overview.innerHTML='<div class="admin-stat-grid"><div class="admin-stat"><div class="k">浏览器已用空间</div><div class="v">'+fmtBytes(usage)+'</div></div><div class="admin-stat"><div class="k">浏览器可用额度</div><div class="v">'+fmtBytes(quota)+'</div></div></div><div class="muted" style="margin-top:8px">统计由浏览器 Storage API 提供，属于当前网站源的估算值。</div>';
-  if(breakdown)breakdown.innerHTML='<div class="admin-odds-row"><span>本地账号存档（估算）</span><b>'+fmtBytes(localBytes)+'</b></div><div class="admin-odds-row"><span>IndexedDB / 其他网站数据（估算）</span><b>'+fmtBytes(idbBytes)+'</b></div><div class="admin-odds-row"><span>云端 Supabase 存储</span><b>不计入本机空间</b></div>';
+  if(breakdown)breakdown.innerHTML='<div class="admin-odds-row"><span>本地账号存档（估算）</span><b>'+fmtBytes(localBytes)+'</b></div><div class="admin-odds-row"><span>IndexedDB、缓存及其他本站数据（估算）</span><b>'+fmtBytes(idbBytes)+'</b></div><div class="admin-odds-row"><span>云端 Supabase 存储</span><b>不计入本机空间</b></div>';
   if(cleanup)cleanup.innerHTML='<div class="admin-mini">扫描结果：当前版本没有已确认可安全删除的 BOXÉ 临时缓存。为保护余额、仓库、邮件及记录，本次不会自动清理任何存档数据。</div>';
 }
 function scanStorageCleanup(){renderStorageCenter();toast('扫描完成：没有发现可安全自动删除的项目');}
