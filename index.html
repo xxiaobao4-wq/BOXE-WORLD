@@ -1764,6 +1764,24 @@ POOLS_RAW.forEach(raw => {
   POOL_MAP[pool.id] = pool;
 });
 
+/* ========= 专属积分盲盒：只扣积分，不扣水晶 ========= */
+(function registerPointsBox(){
+  if(POOL_MAP.pointsbox)return;
+  const source=POOLS.flatMap(p=>(p._items||[]).filter(it=>Number(it.value)>=100).map(it=>({...it})))
+    .sort((a,b)=>Number(b.value)-Number(a.value));
+  const seen=new Set();
+  const prizes=source.filter(it=>{const k=it.id||it.name+'|'+it.value;if(seen.has(k))return false;seen.add(k);return true;}).slice(0,24);
+  if(prizes.length<20){console.warn('积分盒奖品不足20种，当前：',prizes.length);return;}
+  const groups=[['SP',prizes.slice(0,2),1],['A',prizes.slice(2,7),9],['B',prizes.slice(7,15),30],['C',prizes.slice(15),60]];
+  const items=[];
+  groups.forEach(([rarity,list,weight])=>{
+    const probs=distributeProbs(list,weight);
+    list.forEach((it,i)=>items.push({...it,id:'pointsbox__'+(it.id||i),poolId:'pointsbox',rarity,prob:probs[i]}));
+  });
+  const pool={id:'pointsbox',name:'积分盲盒',icon:'🎟️',price:100,_multi:500,_ten:1000,cats:['hot','new','limited'],tag:'积分限定',theme:'points',desc:'使用积分抽取 RM100 起的精选奖品，不消耗水晶。',style:'normal',featured:true,pointsCurrency:true,heroTop:[prizes[0].name,prizes[0].icon,prizes[0].value],_items:items,_totalProb:100};
+  POOLS.unshift(pool);POOL_MAP.pointsbox=pool;
+})();
+ 
 /* ========= 统一会员成长等级：VIP + 收藏家合并为 60 级 ========= */
 const MEMBER_LEVEL_NAMES = ["初入收藏","新手藏家","热爱新星","潮玩学徒","入门玩家","精品寻宝者","收藏爱好者","进阶藏家","幸运探索者","潮流达人","资深玩家","珍藏新秀","星光藏家","闪耀收藏家","精品鉴赏家","潮玩达人","黄金藏家","铂金藏家","钻石藏家","珍宝猎人","高级鉴赏家","典藏专家","荣耀藏家","璀璨藏家","传奇新秀","大师学徒","收藏大师","至尊玩家","王者藏家","荣耀大师","星耀收藏家","幻彩收藏家","超凡藏家","极致鉴赏家","秘藏宝主","传奇收藏家","永恒藏家","神话玩家","巅峰鉴赏家","至臻藏家","星域收藏家","银河藏家","宇宙鉴赏家","次元收藏家","圣域藏家","不朽收藏家","天选藏家","至尊典藏家","终极收藏家","传奇之巅","星河主宰","时空收藏家","神域鉴赏家","创世藏家","永恒传奇","万象收藏家","至高典藏家","无双收藏家","世界级藏家","BOXÉ 传说"];
 const MEMBER_LEVEL_COLORS = ['#b67b4b','#a88b72','#9aa8b0','#d2a44c','#c58a52','#5fb3c9','#6aa8f0','#8063a7','#9b5de5','#d66ca8'];
@@ -1782,12 +1800,12 @@ function memberPointsBalance(u) {
   return Math.max(0,spendPoints+levelPoints-Math.max(0,Number(u.memberPointsSpent)||0));
 }
 function memberRedeemCatalog() {
-  const all=POOLS.flatMap(p=>(p._items||[]).map(it=>({...it,boxName:p.name})))
-    .filter(it=>Number(it.value)>0&&Number(it.value)<=100)
+  const all=POOLS.filter(p=>p.id!=='pointsbox').flatMap(p=>(p._items||[]).map(it=>({...it,boxName:p.name})))
+    .filter(it=>Number(it.value)>=100)
     .sort((a,b)=>Number(a.value)-Number(b.value));
   const seen=new Set();
-  return all.filter(it=>{const k=it.name+'|'+it.value;if(seen.has(k))return false;seen.add(k);return true;})
-    .slice(0,12).map((it,i)=>({...it,points:Math.ceil(Number(it.value)*(10+(i%11)))}));
+  const unique=all.filter(it=>{const k=it.id||it.name+'|'+it.value;if(seen.has(k))return false;seen.add(k);return true;});
+  return unique.slice(0,30).map(it=>({...it,points:Math.round(Number(it.value)*10)}));
 }
 function memberLevelColor(level) { return MEMBER_LEVEL_COLORS[(Math.max(1,level)-1)%MEMBER_LEVEL_COLORS.length]; }
 function memberLevelName(level) { return MEMBER_LEVEL_NAMES[Math.max(1,Math.min(60,level))-1]; }
@@ -2589,8 +2607,8 @@ function renderMe() {
   u.memberPointsSpent=Math.max(0,Number(u.memberPointsSpent)||0);
   const memberPts=memberPointsBalance(u),readyLevels=Array.from({length:playerLevel},(_,i)=>i+1).filter(lv=>!u.memberLevelRewardsClaimed.includes(lv));
   const rewardRows=Array.from({length:60},(_,i)=>{const lv=i+1,need=memberLevelNeed(lv),reward=memberLevelReward(lv),pts=memberLevelPointsReward(lv),unlocked=playerLevel>=lv,claimed=u.memberLevelRewardsClaimed.includes(lv);return `<div class="listrow" style="align-items:center;gap:7px;padding:9px 10px;cursor:default;opacity:${unlocked?1:.58}"><span style="min-width:0;flex:1"><b>LV.${lv} · ${memberLevelName(lv)}</b><small class="muted" style="display:block;margin-top:2px">${need.toLocaleString('en-MY')} XP · ◆${reward} + ${pts} 积分</small></span>${claimed?'<span class="vip-badge" style="background:#8b9b83">已领</span>':unlocked?`<button class="primary" data-act="claimMemberLevel" data-level="${lv}" style="padding:7px 9px;border-radius:10px;font-size:10px">领取</button>`:'<span class="muted">未解锁</span>'}</div>`;}).join('');
-  const redeemRows=memberRedeemCatalog().map(it=>`<div class="listrow" style="gap:8px;align-items:center;cursor:default;padding:9px 10px"><span style="font-size:22px">${esc(it.icon||'🎁')}</span><span style="flex:1;min-width:0"><b>${esc(it.name)}</b><small class="muted" style="display:block;margin-top:2px">参考价值 RM ${fmt(it.value)} · ${10+(memberRedeemCatalog().findIndex(x=>x.id===it.id)%11)} 积分 / RM1</small></span><button class="primary" data-act="redeemMemberPrize" data-item="${esc(it.id)}" style="padding:7px 9px;border-radius:10px;font-size:10px" ${memberPts<it.points?'disabled':''}>${it.points} 积分兑换</button></div>`).join('');
-  $('#meLevelPanel').innerHTML = `<div class="sect-head"><h2>👑 会员成长</h2><span class="vip-badge" style="background:${v.color}">LV.${playerLevel} ${v.name}</span></div><div style="padding:13px;border-radius:15px;background:linear-gradient(135deg,#fff2e7,#f4eaff);margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:8px"><b>${playerXp.toLocaleString('en-MY')} XP</b><b>${memberPts.toLocaleString('en-MY')} 积分</b></div><div class="bar" style="margin:9px 0"><span style="width:${levelPct}%;background:linear-gradient(90deg,#9b78c5,#e4bd72)"></span></div><div class="muted" style="font-size:11px">${playerLevel>=60?'已达到最高 60 级':`距离 LV.${playerLevel+1} 还差 ${Math.max(0,levelNext-playerXp).toLocaleString('en-MY')} XP`} · 消费 RM10 = 1 积分</div></div><div style="display:flex;gap:8px;margin-bottom:12px"><button class="primary" data-act="claimAllMemberLevels" style="flex:1;padding:11px;border-radius:12px" ${readyLevels.length?'':'disabled'}>🎁 一键领取 ${readyLevels.length} 份等级奖励</button><button class="outline" data-act="memberLevelToggle" style="padding:11px 13px;border-radius:12px">等级明细</button></div><details id="memberLevelDetails" style="margin-bottom:14px"><summary style="padding:10px 12px;border-radius:12px;background:#f8f2e9;cursor:pointer;font-weight:800">查看全部 60 级奖励（${readyLevels.length} 份待领取）</summary><div style="margin-top:7px">${rewardRows}</div></details><div class="sect-head" style="margin-top:10px"><h2>🎁 积分兑换专区</h2><span class="muted">10–20 积分兑换 RM1 价值</span></div><div class="muted" style="font-size:11px;margin:4px 0 8px">积分按累计消费自动计算；兑换奖品会放入仓库。</div><div>${redeemRows}</div><div class="muted" style="font-size:10px;margin-top:8px">累计开盒 ${u.opens} 次 · 收藏 ${uc} 种 · 已兑换 ${fmt(u.memberPointsSpent)} 积分</div>`;
+  const redeemCatalog=memberRedeemCatalog(); const redeemRows=redeemCatalog.map(it=>`<div class="listrow" style="gap:8px;align-items:center;cursor:default;padding:9px 10px"><span style="font-size:22px">${esc(it.icon||'🎁')}</span><span style="flex:1;min-width:0"><b>${esc(it.name)}</b><small class="muted" style="display:block;margin-top:2px">参考价值 RM ${fmt(it.value)} · 固定 10 积分 / RM1</small></span><button class="primary" data-act="redeemMemberPrize" data-item="${esc(it.id)}" style="padding:7px 9px;border-radius:10px;font-size:10px" ${memberPts<it.points?'disabled':''}>${it.points.toLocaleString('en-MY')} 积分兑换</button></div>`).join('');
+  $('#meLevelPanel').innerHTML = `<div class="sect-head"><h2>👑 会员成长</h2><span class="vip-badge" style="background:${v.color}">LV.${playerLevel} ${v.name}</span></div><div style="padding:13px;border-radius:15px;background:linear-gradient(135deg,#fff2e7,#f4eaff);margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:8px"><b>${playerXp.toLocaleString('en-MY')} XP</b><b>${memberPts.toLocaleString('en-MY')} 积分</b></div><div class="bar" style="margin:9px 0"><span style="width:${levelPct}%;background:linear-gradient(90deg,#9b78c5,#e4bd72)"></span></div><div class="muted" style="font-size:11px">${playerLevel>=60?'已达到最高 60 级':`距离 LV.${playerLevel+1} 还差 ${Math.max(0,levelNext-playerXp).toLocaleString('en-MY')} XP`} · 消费 RM10 = 1 积分</div></div><div style="display:flex;gap:8px;margin-bottom:12px"><button class="primary" data-act="claimAllMemberLevels" style="flex:1;padding:11px;border-radius:12px" ${readyLevels.length?'':'disabled'}>🎁 一键领取 ${readyLevels.length} 份等级奖励</button><button class="outline" data-act="memberLevelToggle" style="padding:11px 13px;border-radius:12px">等级明细</button></div><details id="memberLevelDetails" style="margin-bottom:14px"><summary style="padding:10px 12px;border-radius:12px;background:#f8f2e9;cursor:pointer;font-weight:800">查看全部 60 级奖励（${readyLevels.length} 份待领取）</summary><div style="margin-top:7px">${rewardRows}</div></details><div class="sect-head" style="margin-top:10px"><h2>🎁 积分兑换专区</h2><span class="muted">固定 10 积分兑换 RM1 价值</span></div><div class="muted" style="font-size:11px;margin:4px 0 8px">每 RM1 奖品价值固定需要 10 积分；奖品至少 RM100，共提供 ${redeemCatalog.length} 款，兑换后放入仓库。</div><div>${redeemRows}</div><div class="muted" style="font-size:10px;margin-top:8px">累计开盒 ${u.opens} 次 · 收藏 ${uc} 种 · 已兑换 ${fmt(u.memberPointsSpent)} 积分</div>`;
   const as = $('#animSwitch'), ss = $('#soundSwitch'), fs = $('#fastModeSwitch');
   if (as) as.classList.toggle('on', !!u.settings.anim);
   if (ss) ss.classList.toggle('on', !!u.settings.sound);
@@ -2698,7 +2716,7 @@ function renderPoolPage() {
     <div style="height:16px"></div>`;
 
   $('#ppBottom').innerHTML = `
-    <div class="pp-info-row"><span>每次开盒 <b>RM ${fmt(p.price)}.00</b></span><span>✦ 概率公开 · 1:1 回收</span></div>
+    <div class="pp-info-row"><span>每次开盒 <b>${p.pointsCurrency?fmt(p.price)+' 积分':'RM '+fmt(p.price)+'.00'}</b></span><span>✦ ${p.pointsCurrency?'积分专属 · 不扣水晶':'概率公开 · 1:1 回收'}</span></div>
     <div class="pp-btns">
       <button class="pp-buy-btn" data-act="buyPool" data-id="${p.id}" data-n="1"><small>开 1 次</small><b><i>✦</i>${fmt(p.price)}</b></button>
       <button class="pp-buy-btn" data-act="buyPool" data-id="${p.id}" data-n="5"><small>开 5 次</small><b><i>✦</i>${fmt(p._multi)}</b></button>
@@ -3400,17 +3418,21 @@ let currentStagePool = null, currentStageResults = null;
 async function buyPool(poolId, n, confirmed = false) {
   const u = U(); const p = POOL_MAP[poolId]; if (!p || !u) return; ensureSettings(u);
   const cost = n === 10 ? p._ten : (n === 5 ? p._multi : p.price);
+  const pointsMode=!!p.pointsCurrency;
+  const availablePoints=pointsMode?memberPointsBalance(u):0;
+  const currencyLabel=pointsMode?'积分':'RM';
+  const after=pointsMode?availablePoints-cost:Number(u.balance)-Number(cost);
   if (!u.settings.fastMode && !confirmed) {
-    const after = Number(u.balance) - Number(cost);
     openSheet(`<div class="sheet-head"><div><h2>确认开盒</h2><div class="muted">请确认盒子、次数和扣款金额</div></div><button class="close" data-act="closeSheet">×</button></div>
-      <div class="oddsbox" style="margin-top:12px"><div class="listrow"><span>盲盒</span><b>${esc(p.name)}</b></div><div class="listrow"><span>开盒数量</span><b>${n} 次</b></div><div class="listrow"><span>每次价格</span><b>RM ${fmt(p.price)}.00</b></div><div class="listrow"><span>本次总扣款</span><b style="color:var(--red);font-size:20px">RM ${fmt(cost)}.00</b></div><div class="listrow"><span>扣款后余额</span><b>◆ ${fmt(Math.max(0,after))}</b></div></div>
+      <div class="oddsbox" style="margin-top:12px"><div class="listrow"><span>盲盒</span><b>${esc(p.name)}</b></div><div class="listrow"><span>开盒数量</span><b>${n} 次</b></div><div class="listrow"><span>每次价格</span><b>${pointsMode?fmt(p.price)+' 积分':'RM '+fmt(p.price)+'.00'}</b></div><div class="listrow"><span>本次总扣款</span><b style="color:var(--red);font-size:20px">${fmt(cost)} ${currencyLabel}</b></div><div class="listrow"><span>扣款后余额</span><b>${pointsMode?fmt(Math.max(0,after))+' 积分':'◆ '+fmt(Math.max(0,after))}</b></div></div>
       <div style="display:flex;gap:10px;margin-top:14px"><button class="outline" style="flex:1;padding:14px;border-radius:14px" data-act="closeSheet">取消</button><button class="primary" style="flex:1;padding:14px;border-radius:14px" data-act="confirmBuyPool" data-id="${esc(poolId)}" data-n="${n}">确认开盒</button></div>`);
     return;
   }
-  if (u.balance < cost) { toast('水晶不足，请先充值'); return; }
+  if (pointsMode ? availablePoints<cost : Number(u.balance)<cost) { toast(pointsMode?'积分不足，请先累计消费或领取等级积分':'水晶不足，请先充值'); return; }
   // 抽奖主流程只处理本地结果；不在用户点击链路中等待云端网络。
-  // 这样网络延迟不会把按钮卡住数秒。
-  u.balance -= cost; ensureDaily(u); u.daily.opens += n; u.opens += n;
+  if(pointsMode) u.memberPointsSpent=(Number(u.memberPointsSpent)||0)+cost;
+  else u.balance -= cost;
+  ensureDaily(u); u.daily.opens += n; u.opens += n;
   const results = [];
   const dst = ensureDrawStats(u, poolId);
   for (let i = 0; i < n; i++) {
@@ -3454,7 +3476,7 @@ async function buyPool(poolId, n, confirmed = false) {
 
   dst.totalBatches = Number(dst.totalBatches || 0) + 1;
   const batchId = 'DRAW-' + Date.now() + '-' + Math.random().toString(36).slice(2,7).toUpperCase();
-  addRecord(u, 'open', p.name + ' · 开' + n + '次', -cost, { batchId, poolId, batchCount:n, drawStart:Math.max(1, Number(dst.total||0)-n+1), drawEnd:Number(dst.total||0), batchItems:results.map((it,index)=>({index:index+1,name:String(it.name||'奖品'),value:Number(it.value||0),rarity:String(it.rarity||''),itemId:it.id||''})), batchReward:results.reduce((sum,it)=>sum+Number(it.value||0),0) });
+  addRecord(u, pointsMode?'points_open':'open', p.name + ' · 开' + n + '次', -cost, { currency:pointsMode?'积分':'RM', batchId, poolId, batchCount:n, drawStart:Math.max(1, Number(dst.total||0)-n+1), drawEnd:Number(dst.total||0), batchItems:results.map((it,index)=>({index:index+1,name:String(it.name||'奖品'),value:Number(it.value||0),rarity:String(it.rarity||''),itemId:it.id||''})), batchReward:results.reduce((sum,it)=>sum+Number(it.value||0),0) });
   // 先排入本机存档（合并写入，不阻塞当前点击帧），确保余额、奖品、抽取流水在结果页显示前已进入保存队列。
   // 不在抽奖热路径重新渲染整张奖池，避免奖品网格较大时阻塞交互。
   persist();
