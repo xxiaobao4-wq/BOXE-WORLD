@@ -3995,6 +3995,7 @@ function navGroupFor(page){
 function syncMainNav(){const group=navGroupFor(curPage);$$('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===group));}
 let pageHistory = [];
 let pageBackInProgress = false;
+let pageRestoreScrollY = null;
 function ensurePageBackButton(page) {
   if (page === 'home') return;
   const root = document.getElementById('page-' + page);
@@ -4008,7 +4009,9 @@ function ensurePageBackButton(page) {
   root.insertBefore(btn, root.firstChild);
 }
 function goBackPage() {
-  const previous = pageHistory.length ? pageHistory.pop() : 'home';
+  const entry = pageHistory.length ? pageHistory.pop() : {page:'home',scrollY:0};
+  const previous = typeof entry === 'string' ? entry : entry.page;
+  pageRestoreScrollY = typeof entry === 'object' ? Math.max(0, Number(entry.scrollY)||0) : 0;
   pageBackInProgress = true;
   go(PAGES.includes(previous) ? previous : 'home');
   pageBackInProgress = false;
@@ -4016,14 +4019,21 @@ function goBackPage() {
 function go(page) {
   if (!PAGES.includes(page)) return;
   if (!pageBackInProgress && curPage && curPage !== page) {
-    pageHistory.push(curPage);
+    pageHistory.push({page:curPage,scrollY:Math.max(0,window.scrollY||window.pageYOffset||0)});
     if (pageHistory.length > 30) pageHistory.shift();
   }
   curPage = page;
   PAGES.forEach(p => { const el = document.getElementById('page-' + p); if (el) el.classList.toggle('active', p === page); });
   syncMainNav();
   ensurePageBackButton(page);
-  renderPage(page); window.scrollTo(0, 0);
+  renderPage(page);
+  const restoreY = pageBackInProgress ? pageRestoreScrollY : null;
+  pageRestoreScrollY = null;
+  if (restoreY !== null) {
+    requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo(0, restoreY)));
+  } else {
+    window.scrollTo(0, 0);
+  }
 }
 function updateNotificationDots(){
   const u=U();
