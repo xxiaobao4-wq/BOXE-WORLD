@@ -3492,10 +3492,10 @@ function showStage(pool, results) {
     title.textContent = '开奖中…';
     box.classList.remove('shake'); box.classList.add('open');
     flashEffect(); beep(780, 0.16);
-    stageLater(() => safeRevealResults(pool, results), 1050);
-  }, 1450);
+    stageLater(() => safeRevealResults(pool, results), 550);
+  }, 850);
   // 兜底时间必须覆盖完整的逐张揭晓过程，不能提前强制切换成即时结果。
-  const revealGuardMs = results.length >= 10 ? 15000 : results.length >= 5 ? 10000 : 6500;
+  const revealGuardMs = results.length >= 10 ? 6500 : results.length >= 5 ? 5200 : 3500;
   stageLater(() => {
     if (stage.classList.contains('show') && currentStageResults === results && !title.textContent.includes('CONGRATULATIONS')) {
       safeRevealResults(pool, results, true);
@@ -3644,17 +3644,18 @@ function revealResults(pool, results, instant = false) {
   sub.textContent = (U()?.nick || U()?.username || '玩家') + ' · 全部开盒结果';
   const oldSummary=wrap.parentNode.querySelector('.result-summary'); if(oldSummary)oldSummary.remove();
   // 所有奖品同一时间加入页面，不再逐件揭晓或逐件延迟。
-  wrap.innerHTML = results.map((it,i) => resultCardHtml(it,i,pool)).join('');
+  const displayResults = results.map((it,index)=>({it,index})).sort((a,b)=>{ const ar=RARITY_ORDER.indexOf(a.it.rarity), br=RARITY_ORDER.indexOf(b.it.rarity); return (ar<0?999:ar)-(br<0?999:br) || a.index-b.index; }).map(x=>x.it);
+  wrap.innerHTML = displayResults.map((it,i) => resultCardHtml(it,i,pool)).join('');
   // 单抽保留原本开盒揭晓；5连抽/10连抽在盒子打开后逐张翻牌，避免只有第一张有动画。
   if (results.length > 1 && !instant) {
     const cards = wrap.querySelectorAll('.rcard');
-    const interval = results.length >= 10 ? 850 : 1050;
+    const interval = results.length >= 10 ? 380 : 520;
     cards.forEach((card, i) => {
       card.style.opacity = '0';
-      card.style.animation = `multiCardDeal 1.35s cubic-bezier(.18,.78,.22,1) ${i * interval}ms both, multiCardShine 1.5s ease ${i * interval}ms both`;
+      card.style.animation = `multiCardDeal .9s cubic-bezier(.18,.78,.22,1) ${i * interval}ms both, multiCardShine 1s ease ${i * interval}ms both`;
       card.style.willChange = 'transform, opacity';
     });
-    const revealDuration = 580 + Math.max(0, cards.length - 1) * interval;
+    const revealDuration = 950 + Math.max(0, cards.length - 1) * interval;
     stageLater(() => cards.forEach(card => { card.style.willChange = 'auto'; }), revealDuration + 120);
   }
   if(!instant && topIdx===0){burst(80,['#ffd76a','#ff2d87','#ff9a4d','#fff2a8']);flashEffect();beep(1040,0.25);}
