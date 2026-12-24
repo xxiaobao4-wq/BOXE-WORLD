@@ -1733,6 +1733,10 @@ const IDB_NAME = 'BOXEWorldDB';
 const IDB_STORE = 'state';
 const IDB_KEY = 'main';
 let DB = { users: {}, current: null };
+// 本地存档队列状态：必须在 persist()/启动 IndexedDB 前初始化，避免开盒时报 persistTimer is not defined。
+let persistTimer = null;
+let persistQueue = Promise.resolve();
+let idbHandle = null;
 
 // Supabase 浏览器公开配置（publishable key 可公开；严禁放入 service_role / secret key）
 const BOXE_SUPABASE_URL = 'https://wcenjngrseekhrjxvpoo.supabase.co';
