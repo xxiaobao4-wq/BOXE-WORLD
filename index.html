@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#fff2ed">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>BOXÉ WORLD 4.3 · 高级潮玩收藏平台</title>
+<title>BOXÉ WORLD 4.4 · 高级潮玩收藏平台</title>
 <style>
 :root{
   --red:#d84315;
@@ -1767,18 +1767,20 @@ POOLS_RAW.forEach(raw => {
 /* ========= 专属积分盲盒：只扣积分，不扣水晶 ========= */
 (function registerPointsBox(){
   if(POOL_MAP.pointsbox)return;
-  const source=POOLS.flatMap(p=>(p._items||[]).filter(it=>Number(it.value)>=100).map(it=>({...it})))
-    .sort((a,b)=>Number(b.value)-Number(a.value));
+  // 积分盲盒使用普通奖池奖品，不受兑换专区 RM100 门槛限制。
+  const source=POOLS.filter(p=>p.id!=='pointsbox').flatMap(p=>(p._items||[]).filter(it=>Number(it.value)>0).map(it=>({...it})))
+    .sort((a,b)=>Number(a.value)-Number(b.value));
   const seen=new Set();
   const prizes=source.filter(it=>{const k=it.id||it.name+'|'+it.value;if(seen.has(k))return false;seen.add(k);return true;}).slice(0,24);
-  if(prizes.length<20){console.warn('积分盒奖品不足20种，当前：',prizes.length);return;}
-  const groups=[['SP',prizes.slice(0,2),1],['A',prizes.slice(2,7),9],['B',prizes.slice(7,15),30],['C',prizes.slice(15),60]];
+  if(prizes.length<20){console.warn('积分盒普通奖品不足20种，当前：',prizes.length);return;}
+  const groups=[['C',prizes.slice(0,9),60],['B',prizes.slice(9,17),30],['A',prizes.slice(17,22),9],['SP',prizes.slice(22,24),1]];
   const items=[];
   groups.forEach(([rarity,list,weight])=>{
     const probs=distributeProbs(list,weight);
     list.forEach((it,i)=>items.push({...it,id:'pointsbox__'+(it.id||i),poolId:'pointsbox',rarity,prob:probs[i]}));
   });
-  const pool={id:'pointsbox',name:'积分盲盒',icon:'🎟️',price:100,_multi:500,_ten:1000,cats:['hot','new','limited'],tag:'积分限定',theme:'points',desc:'使用积分抽取 RM100 起的精选奖品，不消耗水晶。',style:'normal',featured:true,pointsCurrency:true,heroTop:[prizes[0].name,prizes[0].icon,prizes[0].value],_items:items,_totalProb:100};
+  const topPrize=prizes[prizes.length-1];
+  const pool={id:'pointsbox',name:'积分盲盒',icon:'🎟️',price:500,_multi:2500,_ten:5000,cats:['hot','new','limited'],tag:'积分限定',theme:'points',desc:'使用积分抽取普通精选奖品，不消耗水晶。',style:'normal',featured:true,pointsCurrency:true,heroTop:[topPrize.name,topPrize.icon,topPrize.value],_items:items,_totalProb:100};
   POOLS.unshift(pool);POOL_MAP.pointsbox=pool;
 })();
  
@@ -1794,10 +1796,20 @@ function memberLevelReward(level) { return 50+Math.max(1,Number(level)||1)*25; }
 function memberLevelPointsReward(level) { return 1+Math.floor((Math.max(1,Number(level)||1)-1)/5); }
 /* 积分中心：累计消费积分 + 已领取等级积分 - 已兑换积分；兼容历史开盒消费记录。 */
 function memberPointsBalance(u) {
-  const spendPoints=Math.floor(Math.max(0,worldSpendTotal(u))/10);
+  const totalSpend=Math.max(0,worldSpendTotal(u));
+  // 首次升级时锁定旧规则已赚积分；旧积分保留，之后新增消费按 RM50=1积分。
+  if(!Number.isFinite(Number(u.memberPointsRateVersion)) || Number(u.memberPointsRateVersion)<2) {
+    u.memberPointsSpendBase=totalSpend;
+    u.memberPointsEarnedBase=Math.floor(totalSpend/10);
+    u.memberPointsRateVersion=2;
+    if(typeof persist==='function') persist();
+  }
+  const baseSpend=Math.max(0,Number(u.memberPointsSpendBase)||0);
+  const baseEarned=Math.max(0,Number(u.memberPointsEarnedBase)||0);
+  const newSpendPoints=Math.floor(Math.max(0,totalSpend-baseSpend)/50);
   const claimed=Array.isArray(u.memberLevelRewardsClaimed)?u.memberLevelRewardsClaimed:[];
   const levelPoints=claimed.reduce((sum,lv)=>sum+memberLevelPointsReward(lv),0);
-  return Math.max(0,spendPoints+levelPoints-Math.max(0,Number(u.memberPointsSpent)||0));
+  return Math.max(0,baseEarned+newSpendPoints+levelPoints-Math.max(0,Number(u.memberPointsSpent)||0));
 }
 function memberRedeemCatalog() {
   const all=POOLS.filter(p=>p.id!=='pointsbox').flatMap(p=>(p._items||[]).map(it=>({...it,boxName:p.name})))
@@ -5048,7 +5060,7 @@ function renderAdminSheet(tab){
 
 /* ========= 在线版本检查（仅更新网页，不改动玩家存档） ========= */
 (function boxeOnlineUpdater(){
-  const APP_VERSION='4.3.0';
+  const APP_VERSION='4.4.0';
   const MANIFEST_URL='./version.json';
   const label=()=>document.getElementById('appVersionLabel');
   let updateReady=false;
