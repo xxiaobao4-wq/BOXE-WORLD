@@ -2379,7 +2379,7 @@ function poolCard(p) {
     <div class="pool-info">
       <h3>${p.featured ? '🔥 ' : ''}${esc(p.name)}</h3>
       <div class="sub">${esc(p.desc)}</div>
-      <div class="pool-foot"><span class="cost">◆ ${p.price}</span><button class="smallbtn" data-act="openPool" data-id="${p.id}">进入</button></div>
+      <div class="pool-foot"><span class="cost">${p.pointsCurrency?'🎟️ '+fmt(p.price)+' 积分':'◆ '+p.price}</span><button class="smallbtn" data-act="openPool" data-id="${p.id}">进入</button></div>
     </div>
   </article>`;
 }
@@ -2718,9 +2718,9 @@ function renderPoolPage() {
   $('#ppBottom').innerHTML = `
     <div class="pp-info-row"><span>每次开盒 <b>${p.pointsCurrency?fmt(p.price)+' 积分':'RM '+fmt(p.price)+'.00'}</b></span><span>✦ ${p.pointsCurrency?'积分专属 · 不扣水晶':'概率公开 · 1:1 回收'}</span></div>
     <div class="pp-btns">
-      <button class="pp-buy-btn" data-act="buyPool" data-id="${p.id}" data-n="1"><small>开 1 次</small><b><i>✦</i>${fmt(p.price)}</b></button>
-      <button class="pp-buy-btn" data-act="buyPool" data-id="${p.id}" data-n="5"><small>开 5 次</small><b><i>✦</i>${fmt(p._multi)}</b></button>
-      <button class="pp-buy-btn" data-act="buyPool" data-id="${p.id}" data-n="10"><small>开 10 次</small><b><i>✦</i>${fmt(p._ten)}</b></button>
+      <button class="pp-buy-btn" data-act="buyPool" data-id="${p.id}" data-n="1"><small>开 1 次</small><b><i>${p.pointsCurrency?'🎟️':'✦'}</i>${fmt(p.price)}</b></button>
+      <button class="pp-buy-btn" data-act="buyPool" data-id="${p.id}" data-n="5"><small>开 5 次</small><b><i>${p.pointsCurrency?'🎟️':'✦'}</i>${fmt(p._multi)}</b></button>
+      <button class="pp-buy-btn" data-act="buyPool" data-id="${p.id}" data-n="10"><small>开 10 次</small><b><i>${p.pointsCurrency?'🎟️':'✦'}</i>${fmt(p._ten)}</b></button>
     </div>`;
 }
 
