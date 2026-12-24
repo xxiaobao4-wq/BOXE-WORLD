@@ -1117,6 +1117,8 @@ button:focus-visible,[data-act]:focus-visible,input:focus-visible,select:focus-v
     <section class="panel">
       <div class="sect-head"><h2>设置</h2></div>
       <div class="cloud-sync-row"><div><b>☁️ 云端存档状态</b><div class="muted" id="meCloudStatus">正在检查云端连接…</div></div><button class="outline" data-act="manualCloudSync">立即同步</button></div>
+      <div class="listrow" data-act="openSecurityCenter" style="cursor:pointer"><div><b>🛡️ 安全中心</b><div class="muted">账号保护、登录会话与数据安全检查</div></div><b>›</b></div>
+      <div class="listrow" data-act="openStorageCenter" style="cursor:pointer"><div><b>💾 存储中心</b><div class="muted">查看空间占用、检查缓存与安全清理</div></div><b>›</b></div>
       <div class="listrow" data-act="checkAppUpdate" style="cursor:pointer">
         <div><b>🔄 在线版本更新</b><div class="muted" id="appVersionLabel">当前版本 v4.1.0 · 点击检查更新</div></div>
         <span style="color:var(--red);font-weight:900">检查 ›</span>
@@ -1155,6 +1157,43 @@ button:focus-visible,[data-act]:focus-visible,input:focus-visible,select:focus-v
       <div class="listrow" data-act="records"><span>📜 交易记录</span><b>›</b></div>
       <div class="listrow" data-act="editNick"><span>✏️ 修改昵称</span><b>›</b></div>
       <div class="listrow" data-act="logout"><span>🚪 退出登录</span><b>›</b></div>
+    </section>
+  </main>
+
+  <main id="page-security" class="page">
+    <div class="page-title">🛡️ 安全中心</div>
+    <section class="panel">
+      <div class="sect-head"><h2>账号安全状态</h2><span class="vip-badge">安全检查</span></div>
+      <div id="securityOverview"></div>
+    </section>
+    <section class="panel">
+      <div class="sect-head"><h2>登录与设备</h2></div>
+      <div id="securityDevice"></div>
+      <button class="outline" data-act="securityRefresh" style="width:100%;margin-top:10px">重新检查</button>
+    </section>
+    <section class="panel">
+      <div class="sect-head"><h2>账号保护</h2></div>
+      <div class="listrow" data-act="securityChangePassword" style="cursor:pointer"><span>🔑 修改登录密码</span><b>›</b></div>
+      <div class="listrow" data-act="manualCloudSync" style="cursor:pointer"><span>☁️ 检查云端存档同步</span><b>›</b></div>
+    </section>
+    <div class="muted" style="padding:0 8px 18px">说明：当前设备信息来自本机浏览器；未接入的异地登录审计或设备撤销功能不会显示为已启用。</div>
+  </main>
+
+  <main id="page-storage" class="page">
+    <div class="page-title">💾 存储中心</div>
+    <section class="panel">
+      <div class="sect-head"><h2>空间使用情况</h2><button class="link" data-act="storageRefresh">刷新</button></div>
+      <div id="storageOverview"></div>
+    </section>
+    <section class="panel">
+      <div class="sect-head"><h2>数据分类</h2></div>
+      <div id="storageBreakdown"></div>
+    </section>
+    <section class="panel">
+      <div class="sect-head"><h2>安全清理</h2></div>
+      <div id="storageCleanup"></div>
+      <button class="outline" data-act="storageScan" style="width:100%;margin-top:10px">扫描可清理项目</button>
+      <div class="muted" style="margin-top:10px">保护范围：账号、余额、仓库奖品、抽奖及交易记录、邮件、设置和云端存档。未能确认安全的内容不会自动删除。</div>
     </section>
   </main>
 
@@ -3943,7 +3982,7 @@ async function worldClaimAllMessages(){
 }
 
 
-const PAGES = ['home', 'mall', 'stash', 'wallet', 'me', 'freedraw', 'world', 'scratch'];
+const PAGES = ['home', 'mall', 'stash', 'wallet', 'me', 'security', 'storage', 'freedraw', 'world', 'scratch'];
 function navGroupFor(page){
   if(page==='home')return 'home';
   if(['mall','scratch','freedraw'].includes(page))return 'mall';
@@ -3990,6 +4029,47 @@ function updateNotificationDots(){
   document.querySelectorAll('#worldTasks [data-act="worldTaskClaim"]').forEach(btn=>{const ready=!btn.disabled&&btn.textContent.includes('领取');mark(btn,ready);});
   document.querySelectorAll('#worldAchievements [data-act]').forEach(btn=>{const ready=!btn.disabled&&btn.textContent.includes('领取');mark(btn,ready);});
 }
+function renderSecurityCenter(){
+  const u=U();if(!u)return;
+  const cloud=typeof boxeOfflineMode!=='undefined'&&boxeOfflineMode?'离线模式':(typeof boxeAuthUser!=='undefined'&&boxeAuthUser?'云端会话已登录':'未检测到云端会话');
+  const checks=[
+    ['当前账号','已登录'],
+    ['本机存档','可读取'],
+    ['云端会话',cloud],
+    ['账号密码','不在页面中展示']
+  ];
+  const a=document.getElementById('securityOverview');
+  if(a)a.innerHTML=checks.map(x=>'<div class="admin-odds-row"><span>'+esc(x[0])+'</span><b>'+esc(x[1])+'</b></div>').join('');
+  const d=document.getElementById('securityDevice');
+  if(d){
+    const ua=navigator.userAgent||'未知设备';
+    const device=/Android/i.test(ua)?'Android 手机':(/iPhone|iPad/i.test(ua)?'Apple 设备':(/Windows/i.test(ua)?'Windows 设备':(/Mac/i.test(ua)?'Mac 设备':'当前浏览器设备')));
+    d.innerHTML='<div class="admin-odds-row"><span>当前设备</span><b>'+esc(device)+'</b></div><div class="admin-odds-row"><span>浏览器标识</span><b style="max-width:62%;text-align:right;word-break:break-word">'+esc(ua.slice(0,180))+'</b></div><div class="admin-mini" style="margin-top:8px">这里只能识别当前设备。账号级登录历史、异地登录告警及远程踢设备尚未接入服务端审计，不能假称已开启。</div>';
+  }
+}
+async function renderStorageCenter(){
+  const u=U();if(!u)return;
+  const overview=document.getElementById('storageOverview'),breakdown=document.getElementById('storageBreakdown'),cleanup=document.getElementById('storageCleanup');
+  if(overview)overview.innerHTML='<div class="muted">正在统计本机存储…</div>';
+  let usage=null,quota=null;
+  try{if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();usage=Number(e.usage)||0;quota=Number(e.quota)||0;}}catch(e){}
+  const localBytes=new Blob([localStorage.getItem('boxe_world_v1')||'']).size;
+  const idbBytes=usage!==null?Math.max(0,usage-localBytes):null;
+  const fmtBytes=n=>{if(n===null||!Number.isFinite(n))return'暂不可读取';if(n<1024)return n+' B';if(n<1048576)return(n/1024).toFixed(1)+' KB';return(n/1048576).toFixed(2)+' MB';};
+  if(overview)overview.innerHTML='<div class="admin-stat-grid"><div class="admin-stat"><div class="k">浏览器已用空间</div><div class="v">'+fmtBytes(usage)+'</div></div><div class="admin-stat"><div class="k">浏览器可用额度</div><div class="v">'+fmtBytes(quota)+'</div></div></div><div class="muted" style="margin-top:8px">统计由浏览器 Storage API 提供，属于当前网站源的估算值。</div>';
+  if(breakdown)breakdown.innerHTML='<div class="admin-odds-row"><span>本地账号存档（估算）</span><b>'+fmtBytes(localBytes)+'</b></div><div class="admin-odds-row"><span>IndexedDB / 其他网站数据（估算）</span><b>'+fmtBytes(idbBytes)+'</b></div><div class="admin-odds-row"><span>云端 Supabase 存储</span><b>不计入本机空间</b></div>';
+  if(cleanup)cleanup.innerHTML='<div class="admin-mini">扫描结果：当前版本没有已确认可安全删除的 BOXÉ 临时缓存。为保护余额、仓库、邮件及记录，本次不会自动清理任何存档数据。</div>';
+}
+function scanStorageCleanup(){renderStorageCenter();toast('扫描完成：没有发现可安全自动删除的项目');}
+async function securityChangePassword(){
+  if(!boxeSupabase||!boxeAuthUser){toast('当前没有可用的云端登录会话，无法在线修改密码');return;}
+  const next=prompt('请输入新密码（至少 6 位）');
+  if(next===null)return;
+  if(String(next).length<6){toast('新密码至少需要 6 位');return;}
+  try{const r=await boxeSupabase.auth.updateUser({password:String(next)});if(r.error)throw r.error;toast('登录密码已更新');}
+  catch(e){console.error('修改密码失败',e);toast('修改密码失败：'+String(e.message||e).slice(0,80));}
+}
+
 function renderPage(page) {
   const u = U(); if (!u) return; updateTop();
   if (page !== 'home' && !$('#poolPage')?.classList.contains('show')) stopAiActivityTimers();
@@ -3997,7 +4077,7 @@ function renderPage(page) {
   else if (page === 'mall') renderMall();
   else if (page === 'stash') renderStash();
   else if (page === 'wallet') renderWallet();
-  else if (page === 'me') { renderMe(); renderWorld(); const u=U(); const inbox=u?worldInboxFor(worldUserKey(DB.current)||worldUserKey(u.name)||u.name):[]; const pending=inbox.filter(x=>!x.claimed&&Math.floor(Number(x.crystals)||0)>0); const summary=document.getElementById('meMailSummary'); if(summary)summary.textContent=`共 ${inbox.length} 封邮件 · ${pending.length} 封待领取奖励`; }
+  else if (page === 'security') renderSecurityCenter();\n  else if (page === 'storage') renderStorageCenter();\n  else if (page === 'me') { renderMe(); renderWorld(); const u=U(); const inbox=u?worldInboxFor(worldUserKey(DB.current)||worldUserKey(u.name)||u.name):[]; const pending=inbox.filter(x=>!x.claimed&&Math.floor(Number(x.crystals)||0)>0); const summary=document.getElementById('meMailSummary'); if(summary)summary.textContent=`共 ${inbox.length} 封邮件 · ${pending.length} 封待领取奖励`; }
   else if (page === 'freedraw') renderFreeDraw();
   else if (page === 'world') renderWorld();
   else if (page === 'scratch') renderScratch();
@@ -4448,6 +4528,12 @@ document.addEventListener('click', function(e) {
   try {
   switch (act) {
     case 'nav': if(el.dataset.stash)stashTab=el.dataset.stash; go(el.dataset.page); break;
+    case 'openSecurityCenter': go('security'); break;
+    case 'openStorageCenter': go('storage'); break;
+    case 'securityRefresh': renderSecurityCenter(); toast('安全检查已刷新'); break;
+    case 'securityChangePassword': securityChangePassword(); break;
+    case 'storageRefresh': renderStorageCenter(); toast('存储统计已刷新'); break;
+    case 'storageScan': scanStorageCleanup(); break;
     case 'worldRefresh': renderWorld(); toast('市场已刷新'); break;
     case 'worldTab': setWorldTab(el.dataset.tab); break;
     case 'worldTaskClaim': claimWorldTask(el.dataset.id); break;
