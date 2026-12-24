@@ -3439,10 +3439,10 @@ function showStage(pool, results) {
     title.textContent = '开奖中…';
     box.classList.remove('shake'); box.classList.add('open');
     flashEffect(); beep(780, 0.16);
-    stageLater(() => safeRevealResults(pool, results), 420);
-  }, 720);
-  // 兜底时间随连抽数量增加，避免慢速逐张揭晓被过早强制切成即时结果。
-  const revealGuardMs = results.length >= 10 ? 7600 : results.length >= 5 ? 5600 : 4200;
+    stageLater(() => safeRevealResults(pool, results), 1050);
+  }, 1450);
+  // 兜底时间必须覆盖完整的逐张揭晓过程，不能提前强制切换成即时结果。
+  const revealGuardMs = results.length >= 10 ? 15000 : results.length >= 5 ? 10000 : 6500;
   stageLater(() => {
     if (stage.classList.contains('show') && currentStageResults === results && !title.textContent.includes('CONGRATULATIONS')) {
       safeRevealResults(pool, results, true);
@@ -3595,10 +3595,10 @@ function revealResults(pool, results, instant = false) {
   // 单抽保留原本开盒揭晓；5连抽/10连抽在盒子打开后逐张翻牌，避免只有第一张有动画。
   if (results.length > 1 && !instant) {
     const cards = wrap.querySelectorAll('.rcard');
-    const interval = results.length >= 10 ? 260 : 360;
+    const interval = results.length >= 10 ? 850 : 1050;
     cards.forEach((card, i) => {
       card.style.opacity = '0';
-      card.style.animation = `multiCardDeal .86s cubic-bezier(.18,.78,.22,1) ${i * interval}ms both, multiCardShine .95s ease ${i * interval}ms both`;
+      card.style.animation = `multiCardDeal 1.35s cubic-bezier(.18,.78,.22,1) ${i * interval}ms both, multiCardShine 1.5s ease ${i * interval}ms both`;
       card.style.willChange = 'transform, opacity';
     });
     const revealDuration = 580 + Math.max(0, cards.length - 1) * interval;
