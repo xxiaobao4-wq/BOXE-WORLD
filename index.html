@@ -4053,7 +4053,7 @@ async function renderStorageCenter(){
   if(overview)overview.innerHTML='<div class="muted">正在统计本机存储…</div>';
   let usage=null,quota=null;
   try{if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();usage=Number(e.usage)||0;quota=Number(e.quota)||0;}}catch(e){}
-  const localBytes=new Blob([localStorage.getItem('boxe_world_v1')||'']).size;
+  const localBytes=new Blob([localStorage.getItem('BOXE_WORLD_AURA1_V5')||'']).size;
   const idbBytes=usage!==null?Math.max(0,usage-localBytes):null;
   const fmtBytes=n=>{if(n===null||!Number.isFinite(n))return'暂不可读取';if(n<1024)return n+' B';if(n<1048576)return(n/1024).toFixed(1)+' KB';return(n/1048576).toFixed(2)+' MB';};
   if(overview)overview.innerHTML='<div class="admin-stat-grid"><div class="admin-stat"><div class="k">浏览器已用空间</div><div class="v">'+fmtBytes(usage)+'</div></div><div class="admin-stat"><div class="k">浏览器可用额度</div><div class="v">'+fmtBytes(quota)+'</div></div></div><div class="muted" style="margin-top:8px">统计由浏览器 Storage API 提供，属于当前网站源的估算值。</div>';
