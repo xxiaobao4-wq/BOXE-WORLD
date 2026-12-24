@@ -1107,16 +1107,52 @@ button:focus-visible,[data-act]:focus-visible,input:focus-visible,select:focus-v
   <main id="page-me" class="page">
     <div class="page-title">我的</div>
     <section class="panel" id="meProfile"></section>
-    <section class="panel" id="meVip"></section>
-    <section class="panel" id="meStats"></section>
-    <section class="panel" id="meMailCenter">
+    <section class="panel">
+      <div class="sect-head"><h2>会员与成长</h2><span class="muted">个人等级与收藏进度</span></div>
+      <div class="listrow me-entry" data-act="nav" data-page="vip" style="cursor:pointer"><span><b>👑 VIP 会员等级</b><small class="muted" style="display:block;margin-top:4px">查看当前会员等级、开盒进度与专属权益</small></span><b>›</b></div>
+      <div class="listrow me-entry" data-act="nav" data-page="level" style="cursor:pointer"><span><b>🏆 收藏家等级</b><small class="muted" style="display:block;margin-top:4px">查看经验、等级进度、收藏与账户数据</small></span><b>›</b></div>
+    </section>
+    <section class="panel">
+      <div class="sect-head"><h2>消息与服务</h2></div>
+      <div class="listrow me-entry" data-act="nav" data-page="mail" style="cursor:pointer"><span><b>📩 邮件中心</b><small class="muted" style="display:block;margin-top:4px">查看账户消息、领取奖励与管理邮件</small></span><b>›</b><span id="meMailEntryDot"></span></div>
+      <div class="listrow me-entry" data-act="nav" data-page="settings" style="cursor:pointer"><span><b>⚙️ 设置中心</b><small class="muted" style="display:block;margin-top:4px">云端同步、动画、音效、版本更新与安全设置</small></span><b>›</b></div>
+    </section>
+<section class="panel" id="meAdminPanel" style="display:none">
+      <div class="sect-head"><h2>管理员</h2><span class="vip-badge" style="background:#d84315">ADMIN</span></div>
+      <div class="listrow" data-act="openAdmin"><span>🛠️ 管理员后台 · 用户/爆率/记录</span><b>›</b></div>
+    </section>
+<section class="panel">
+      <div class="sect-head"><h2>功能</h2></div>
+      <div class="listrow" data-act="nav" data-page="wallet"><span>💰 我的钱包</span><b>›</b></div>
+      <div class="listrow" data-act="records"><span>📜 交易记录</span><b>›</b></div>
+      <div class="listrow" data-act="editNick"><span>✏️ 修改昵称</span><b>›</b></div>
+      <div class="listrow" data-act="logout"><span>🚪 退出登录</span><b>›</b></div>
+    </section>
+  </main>
+
+  <main id="page-vip" class="page">
+    <div class="page-title">👑 VIP 会员等级</div>
+<section class="panel" id="meVip"></section>
+  </main>
+
+  <main id="page-level" class="page">
+    <div class="page-title">🏆 收藏家等级与数据</div>
+<section class="panel" id="meStats"></section>
+  </main>
+
+  <main id="page-mail" class="page">
+    <div class="page-title">📩 邮件中心</div>
+<section class="panel" id="meMailCenter">
       <div class="sect-head"><h2>📩 邮件中心</h2><button class="link" data-act="worldReadAll">全部已读</button></div>
       <div class="muted" id="meMailSummary" style="margin-bottom:10px">奖励邮件与账户消息集中管理</div>
       <button class="primary" data-act="worldClaimAll" style="width:100%;padding:13px;border-radius:14px;margin-bottom:10px">🎁 一键领取全部奖励</button>
       <div id="worldInbox" style="max-height:460px;overflow-y:auto;overscroll-behavior:contain"></div>
     </section>
+  </main>
 
-    <section class="panel">
+  <main id="page-settings" class="page">
+    <div class="page-title">⚙️ 设置中心</div>
+<section class="panel">
       <div class="sect-head"><h2>设置</h2></div>
       <div class="cloud-sync-row"><div><b>☁️ 云端存档状态</b><div class="muted" id="meCloudStatus">正在检查云端连接…</div></div><button class="outline" data-act="manualCloudSync">立即同步</button></div>
       <div class="listrow" data-act="openSecurityCenter" style="cursor:pointer"><div><b>🛡️ 安全中心</b><div class="muted">账号保护、登录会话与数据安全检查</div></div><b>›</b></div>
@@ -1146,19 +1182,6 @@ button:focus-visible,[data-act]:focus-visible,input:focus-visible,select:focus-v
         </div>
         <div class="switch" id="soundSwitch"></div>
       </div>
-    </section>
-
-    <section class="panel" id="meAdminPanel" style="display:none">
-      <div class="sect-head"><h2>管理员</h2><span class="vip-badge" style="background:#d84315">ADMIN</span></div>
-      <div class="listrow" data-act="openAdmin"><span>🛠️ 管理员后台 · 用户/爆率/记录</span><b>›</b></div>
-    </section>
-
-    <section class="panel">
-      <div class="sect-head"><h2>功能</h2></div>
-      <div class="listrow" data-act="nav" data-page="wallet"><span>💰 我的钱包</span><b>›</b></div>
-      <div class="listrow" data-act="records"><span>📜 交易记录</span><b>›</b></div>
-      <div class="listrow" data-act="editNick"><span>✏️ 修改昵称</span><b>›</b></div>
-      <div class="listrow" data-act="logout"><span>🚪 退出登录</span><b>›</b></div>
     </section>
   </main>
 
@@ -4039,7 +4062,7 @@ async function worldClaimAllMessages(){
 }
 
 
-const PAGES = ['home', 'mall', 'stash', 'wallet', 'me', 'security', 'storage', 'freedraw', 'world', 'scratch'];
+const PAGES = ['home', 'mall', 'stash', 'wallet', 'me', 'vip', 'level', 'mail', 'settings', 'security', 'storage', 'freedraw', 'world', 'scratch'];
 function navGroupFor(page){
   if(page==='home')return 'home';
   if(['mall','scratch','freedraw'].includes(page))return 'mall';
@@ -4171,7 +4194,9 @@ function renderPage(page) {
   else if (page === 'wallet') renderWallet();
   else if (page === 'security') renderSecurityCenter();
   else if (page === 'storage') renderStorageCenter();
-  else if (page === 'me') { renderMe(); renderWorld(); const u=U(); const inbox=u?worldInboxFor(worldUserKey(DB.current)||worldUserKey(u.name)||u.name):[]; const pending=inbox.filter(x=>!x.claimed&&Math.floor(Number(x.crystals)||0)>0); const summary=document.getElementById('meMailSummary'); if(summary)summary.textContent=`共 ${inbox.length} 封邮件 · ${pending.length} 封待领取奖励`; }
+  else if (page === 'me') { renderMe(); renderWorld(); }
+  else if (page === 'vip' || page === 'level' || page === 'settings') renderMe();
+  else if (page === 'mail') { renderMe(); renderWorld(); const u=U(); const inbox=u?worldInboxFor(worldUserKey(DB.current)||worldUserKey(u.name)||u.name):[]; const pending=inbox.filter(x=>!x.claimed&&Math.floor(Number(x.crystals)||0)>0); const summary=document.getElementById('meMailSummary'); if(summary)summary.textContent=`共 ${inbox.length} 封邮件 · ${pending.length} 封待领取奖励`; }
   else if (page === 'freedraw') renderFreeDraw();
   else if (page === 'world') renderWorld();
   else if (page === 'scratch') renderScratch();
