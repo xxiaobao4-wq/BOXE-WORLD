@@ -634,12 +634,12 @@ h1,h2,h3,h4{margin:0}
 
 
 /* SP 专属开盒动画：米白底、香槟金光效，和普通开盒流程分开 */
-.sp-reveal-overlay{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;overflow:hidden;background:radial-gradient(ellipse at center,#fffdf3 0%,#ffe8c9 45%,#f9d8d0 100%);animation:spRevealIn .42s cubic-bezier(.2,.8,.2,1) both;}
+.sp-reveal-overlay{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;overflow:hidden;background:radial-gradient(ellipse at center,#fffdf3 0%,#ffe8c9 45%,#f9d8d0 100%);animation:spRevealIn .28s cubic-bezier(.2,.8,.2,1) both;}
 .sp-reveal-rays{position:absolute;width:150vmax;height:150vmax;left:50%;top:46%;transform:translate(-50%,-50%);background:repeating-conic-gradient(from 0deg,rgba(255,220,126,.0) 0deg 8deg,rgba(255,203,91,.24) 9deg 11deg);animation:spRays 9s linear infinite;pointer-events:none;}
 .sp-reveal-kicker,.sp-reveal-title,.sp-reveal-card,.sp-reveal-names,.sp-reveal-caption{position:relative;z-index:1;text-align:center;}
 .sp-reveal-kicker{font-size:13px;letter-spacing:4px;font-weight:1000;color:#a66b31;}
-.sp-reveal-title{font-size:38px;font-weight:1000;color:#a84d25;text-shadow:0 3px 0 #fff,0 8px 22px #d18a3b55;animation:spTitlePop .65s .12s both;}
-.sp-reveal-card{width:142px;height:194px;border-radius:19px;border:4px solid #f4ce76;background:linear-gradient(145deg,#fff9dc,#f5c66b 48%,#fff0bc);box-shadow:0 0 0 8px #fff8dfaa,0 0 42px 18px #eeb94e88,inset 0 0 24px #fff;display:flex;align-items:center;justify-content:center;color:#fff;font-size:54px;font-weight:1000;transform:perspective(700px) rotateY(0deg);animation:spCardFlip .9s .2s cubic-bezier(.2,.8,.2,1) both;}
+.sp-reveal-title{font-size:38px;font-weight:1000;color:#a84d25;text-shadow:0 3px 0 #fff,0 8px 22px #d18a3b55;animation:spTitlePop .38s .06s both;}
+.sp-reveal-card{width:142px;height:194px;border-radius:19px;border:4px solid #f4ce76;background:linear-gradient(145deg,#fff9dc,#f5c66b 48%,#fff0bc);box-shadow:0 0 0 8px #fff8dfaa,0 0 42px 18px #eeb94e88,inset 0 0 24px #fff;display:flex;align-items:center;justify-content:center;color:#fff;font-size:54px;font-weight:1000;transform:perspective(700px) rotateY(0deg);animation:spCardFlip .48s .08s cubic-bezier(.2,.8,.2,1) both;}
 .sp-reveal-card span{position:absolute;top:9px;left:10px;font-size:17px;background:#b83e2e;color:#fff;border-radius:9px;padding:4px 9px;}
 .sp-reveal-names{max-width:88%;font-size:15px;font-weight:900;color:#68452e;}
 .sp-reveal-caption{font-size:13px;color:#9b765b;letter-spacing:2px;}
@@ -3492,10 +3492,10 @@ function showStage(pool, results) {
     title.textContent = '开奖中…';
     box.classList.remove('shake'); box.classList.add('open');
     flashEffect(); beep(780, 0.16);
-    stageLater(() => safeRevealResults(pool, results), 550);
-  }, 850);
+    stageLater(() => safeRevealResults(pool, results), 180);
+  }, 320);
   // 兜底时间必须覆盖完整的逐张揭晓过程，不能提前强制切换成即时结果。
-  const revealGuardMs = results.length >= 10 ? 6500 : results.length >= 5 ? 5200 : 3500;
+  const revealGuardMs = results.length >= 10 ? 2400 : results.length >= 5 ? 1900 : 1200;
   stageLater(() => {
     if (stage.classList.contains('show') && currentStageResults === results && !title.textContent.includes('CONGRATULATIONS')) {
       safeRevealResults(pool, results, true);
@@ -3559,8 +3559,8 @@ function showSpReveal(pool, results) {
   overlay.innerHTML = `<div class="sp-reveal-rays"></div><div class="sp-reveal-kicker">SPECIAL DROP</div><div class="sp-reveal-title">SP 出货！</div><div class="sp-reveal-card">✦<span>SP</span></div><div class="sp-reveal-names">${spItems.map(it=>esc(it.name)).join('　·　')}</div><div class="sp-reveal-caption">稀有收藏 · 恭喜获得</div>`;
   stage.appendChild(overlay);
   burst(110,['#fff1ad','#f5bd4e','#fff9df','#e88b43']); flashEffect(); beep(1180,0.28);
-  stageLater(()=>{ if(overlay && overlay.parentNode) overlay.classList.add('fade-out'); },1850);
-  stageLater(()=>{ if(overlay && overlay.parentNode) overlay.remove(); },2350);
+  stageLater(()=>{ if(overlay && overlay.parentNode) overlay.classList.add('fade-out'); },650);
+  stageLater(()=>{ if(overlay && overlay.parentNode) overlay.remove(); },1050);
 }
 function showInstantResults(pool, results) {
   clearStageTimers();
@@ -3649,13 +3649,13 @@ function revealResults(pool, results, instant = false) {
   // 单抽保留原本开盒揭晓；5连抽/10连抽在盒子打开后逐张翻牌，避免只有第一张有动画。
   if (results.length > 1 && !instant) {
     const cards = wrap.querySelectorAll('.rcard');
-    const interval = results.length >= 10 ? 380 : 520;
+    const interval = results.length >= 10 ? 110 : 140;
     cards.forEach((card, i) => {
       card.style.opacity = '0';
-      card.style.animation = `multiCardDeal .9s cubic-bezier(.18,.78,.22,1) ${i * interval}ms both, multiCardShine 1s ease ${i * interval}ms both`;
+      card.style.animation = `multiCardDeal .48s cubic-bezier(.18,.78,.22,1) ${i * interval}ms both, multiCardShine .6s ease ${i * interval}ms both`;
       card.style.willChange = 'transform, opacity';
     });
-    const revealDuration = 950 + Math.max(0, cards.length - 1) * interval;
+    const revealDuration = 520 + Math.max(0, cards.length - 1) * interval;
     stageLater(() => cards.forEach(card => { card.style.willChange = 'auto'; }), revealDuration + 120);
   }
   if(!instant && topIdx===0){burst(80,['#ffd76a','#ff2d87','#ff9a4d','#fff2a8']);flashEffect();beep(1040,0.25);}
