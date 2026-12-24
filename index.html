@@ -194,16 +194,16 @@ h1,h2,h3,h4{margin:0}
 #poolPage.show{display:flex}
 .pp-scroll{flex:1;width:100%;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:158px;scrollbar-width:none}
 .pp-scroll::-webkit-scrollbar{display:none}
-.pp-top{position:sticky;top:0;z-index:8;width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;background:linear-gradient(180deg,rgba(255,243,234,.98),rgba(255,243,234,.82));backdrop-filter:blur(12px)}
-.pp-back{flex:0 0 auto;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.9);display:grid;place-items:center;font-size:24px;line-height:1;color:#5a4a43;box-shadow:0 4px 14px rgba(150,80,50,.12)}
-.pp-title{flex:1;min-width:0;font-size:18px;font-weight:900;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
-.pp-top-right{flex:0 0 auto;display:flex;align-items:center;gap:6px}
-.pp-accountbar{flex:0 0 100%;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px;padding:7px 10px;border:1px solid #f0dfd5;border-radius:13px;background:rgba(255,255,255,.94);box-shadow:0 3px 10px rgba(120,70,50,.06);font-size:12px;font-weight:900}
+.pp-top{position:sticky;top:0;z-index:8;width:100%;display:grid;grid-template-columns:40px minmax(0,1fr) auto;grid-template-rows:48px auto;align-items:center;column-gap:8px;row-gap:5px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;background:linear-gradient(180deg,rgba(255,243,234,.98),rgba(255,243,234,.82));backdrop-filter:blur(12px)}
+.pp-back{grid-column:1;grid-row:1;flex:0 0 auto;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.9);display:grid;place-items:center;font-size:24px;line-height:1;color:#5a4a43;box-shadow:0 4px 14px rgba(150,80,50,.12)}
+.pp-title{grid-column:2;grid-row:1;min-width:0;font-size:18px;font-weight:900;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
+.pp-top-right{grid-column:3;grid-row:1;flex:0 0 auto;display:flex;align-items:center;gap:6px}
+.pp-accountbar{grid-column:1/-1;grid-row:2;width:100%;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:0;padding:7px 10px;border:1px solid #f0dfd5;border-radius:13px;background:rgba(255,255,255,.94);box-shadow:0 3px 10px rgba(120,70,50,.06);font-size:12px;font-weight:900}
 .pp-account-item{display:flex;align-items:center;gap:5px;min-width:0;white-space:nowrap}
 .pp-account-item b{font-size:14px;font-variant-numeric:tabular-nums;color:#b94c28}
 .pp-account-item.points b{color:#8054a5}
 .pp-accountbar.points-mode{background:linear-gradient(100deg,#fffaf0,#f8f0ff);border-color:#ead8ef}
-@media(max-width:390px){.pp-accountbar{font-size:11px;padding:6px 8px}.pp-account-item b{font-size:13px}}
+@media(max-width:390px){.pp-top{column-gap:6px;padding-left:10px;padding-right:10px}.pp-title{font-size:15px}.pp-accountbar{font-size:11px;padding:6px 8px}.pp-account-item{gap:4px}.pp-account-item b{font-size:13px}.pp-fast-toggle{width:44px;height:44px}}
 .pp-fast-toggle{width:48px;height:48px;border:0;border-radius:50%;background:#fff;box-shadow:0 5px 16px #9b6b4b18;font-size:23px;color:#e9a600;display:grid;place-items:center;touch-action:manipulation}
 .pp-icon-btn{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.88);display:grid;place-items:center;font-size:17px;color:#d84315;box-shadow:0 4px 12px rgba(150,80,50,.10)}
 .pp-lang{height:38px;padding:0 11px;border-radius:19px;background:rgba(255,255,255,.88);font-weight:900;font-size:12.5px;color:#3a2b26;display:flex;align-items:center;gap:4px;white-space:nowrap;box-shadow:0 4px 12px rgba(150,80,50,.10)}
