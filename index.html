@@ -198,6 +198,12 @@ h1,h2,h3,h4{margin:0}
 .pp-back{flex:0 0 auto;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.9);display:grid;place-items:center;font-size:24px;line-height:1;color:#5a4a43;box-shadow:0 4px 14px rgba(150,80,50,.12)}
 .pp-title{flex:1;min-width:0;font-size:18px;font-weight:900;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
 .pp-top-right{flex:0 0 auto;display:flex;align-items:center;gap:6px}
+.pp-accountbar{flex:0 0 100%;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px;padding:7px 10px;border:1px solid #f0dfd5;border-radius:13px;background:rgba(255,255,255,.94);box-shadow:0 3px 10px rgba(120,70,50,.06);font-size:12px;font-weight:900}
+.pp-account-item{display:flex;align-items:center;gap:5px;min-width:0;white-space:nowrap}
+.pp-account-item b{font-size:14px;font-variant-numeric:tabular-nums;color:#b94c28}
+.pp-account-item.points b{color:#8054a5}
+.pp-accountbar.points-mode{background:linear-gradient(100deg,#fffaf0,#f8f0ff);border-color:#ead8ef}
+@media(max-width:390px){.pp-accountbar{font-size:11px;padding:6px 8px}.pp-account-item b{font-size:13px}}
 .pp-fast-toggle{width:48px;height:48px;border:0;border-radius:50%;background:#fff;box-shadow:0 5px 16px #9b6b4b18;font-size:23px;color:#e9a600;display:grid;place-items:center;touch-action:manipulation}
 .pp-icon-btn{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.88);display:grid;place-items:center;font-size:17px;color:#d84315;box-shadow:0 4px 12px rgba(150,80,50,.10)}
 .pp-lang{height:38px;padding:0 11px;border-radius:19px;background:rgba(255,255,255,.88);font-weight:900;font-size:12.5px;color:#3a2b26;display:flex;align-items:center;gap:4px;white-space:nowrap;box-shadow:0 4px 12px rgba(150,80,50,.10)}
@@ -1351,6 +1357,10 @@ button:focus-visible,[data-act]:focus-visible,input:focus-visible,select:focus-v
         <button class="pp-fast-toggle" type="button" data-act="toggleAnimSetting" aria-label="切换开盒动画" title="切换开盒动画">⚡</button>
         <button class="pp-lang" data-act="openLangSheet">🌐 <span data-lang-button-label>中文</span> ▾</button>
       </div>
+      <div class="pp-accountbar" id="ppAccountBar">
+        <div class="pp-account-item"><span>◆ 余额</span><b id="ppBalance">0</b></div>
+        <div class="pp-account-item points" id="ppPointsItem" style="display:none"><span>🎟️ 积分</span><b id="ppPoints">0</b></div>
+      </div>
     </div>
     <div id="ppContent"></div>
   </div>
@@ -2389,6 +2399,7 @@ function updateTop() {
   $('#balTop').textContent = fmt(u.balance);
   const pointsBar=$('#pointsTopBar'),pointsEl=$('#pointsTop');
   if(pointsBar&&pointsEl){pointsEl.textContent=fmt(memberPointsBalance(u));pointsBar.style.display='flex';}
+  if(typeof updatePoolAccountBar==='function')updatePoolAccountBar();
 }
 function rarityBg(r) { return RARITY[r] ? RARITY[r].bg : '#eee'; }
 function rarityColor(r) { return RARITY[r] ? RARITY[r].color : '#888'; }
@@ -2665,11 +2676,22 @@ function stopAiRoom(){if(aiRoomTimer){clearInterval(aiRoomTimer);aiRoomTimer=nul
 let activePoolId = null;
 let poolFilter = 'all';
 
+function updatePoolAccountBar(){
+  const bar=$('#ppAccountBar'),balance=$('#ppBalance'),pointsItem=$('#ppPointsItem'),points=$('#ppPoints');
+  const u=U(),p=activePoolId?POOL_MAP[activePoolId]:null;
+  if(!bar||!u)return;
+  if(balance)balance.textContent=fmt(u.balance);
+  const showPoints=!!(p&&p.pointsCurrency);
+  if(pointsItem)pointsItem.style.display=showPoints?'flex':'none';
+  if(points&&showPoints)points.textContent=fmt(memberPointsBalance(u));
+  bar.classList.toggle('points-mode',showPoints);
+}
 function openPoolPage(id) {
   const p = POOL_MAP[id]; if (!p) return;
   startAiShipmentTicker();
   activePoolId = id; poolFilter = 'all';
   $('#ppTitle').textContent = p.name;
+  updatePoolAccountBar();
   $('#poolPage').classList.add('show');
   renderPoolPage();
   startAiRoom(id);
@@ -2685,7 +2707,7 @@ function closePoolPage() {
 
 function renderPoolPage() {
   const p = POOL_MAP[activePoolId]; if (!p) return;
-  const u = U(); if (u) { ensureSettings(u); }
+  const u = U(); if (u) { ensureSettings(u); updatePoolAccountBar(); }
   const raritySummary = RARITY_ORDER.map(r => {
     const total = p._items.filter(it => it.rarity === r).reduce((a, b) => a + b.prob, 0);
     return { r, total: Math.round(total * 100) / 100 };
@@ -5070,7 +5092,7 @@ function renderAdminSheet(tab){
 
 /* ========= 在线版本检查（仅更新网页，不改动玩家存档） ========= */
 (function boxeOnlineUpdater(){
-  const APP_VERSION='4.4.1';
+  const APP_VERSION='4.4.2';
   const MANIFEST_URL='./version.json';
   const label=()=>document.getElementById('appVersionLabel');
   let updateReady=false;
