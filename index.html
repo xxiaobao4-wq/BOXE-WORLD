@@ -4686,6 +4686,24 @@ function renderAdminSheetOriginal(tab) {
     <div class="admin-odds-card" style="margin-top:12px"><b>玩家消费返利计算</b>${users.map(x=>{const spend=worldSpendTotal(x),rate=Number(DB.cashbackRate??5),reward=Math.max(0,Math.floor(spend*rate/100)-Number(x.cashbackPaid||0));return `<div class="admin-odds-row"><span style="flex:1"><b>${esc(x.nick||x.name)}</b><div class="admin-mini">累计消费 ◆${fmt(spend)} · 可派发返利 ◆${fmt(reward)}</div></span><button class="outline" data-act="adminSendCashback" data-name="${esc(x.name)}" data-amount="${reward}" ${reward<=0?'disabled':''}>派发返利</button></div>`}).join('')||'<div class="admin-mini">暂无玩家</div>'}</div>`;
   } else if(tab==='finance') {
     body = renderAdminFinance();
+  } else if(tab==='health') {
+    const healthUsers=Object.values(DB.users||{}), issues=[];
+    let inv=0,opens=0,records=0,missingIds=0,negativeBalances=0;
+    healthUsers.forEach(u=>{
+      inv+=(Array.isArray(u.inventory)?u.inventory.length:0);
+      opens+=Math.max(0,Number(u.opens)||0);
+      records+=(Array.isArray(u.records)?u.records.length:0);
+      if(!Array.isArray(u.inventory))issues.push((u.name||'未知账号')+'：仓库数据格式异常');
+      else u.inventory.forEach(it=>{if(!it||!it.uid)missingIds++;});
+      if(Number(u.balance)<0)negativeBalances++;
+    });
+    if(missingIds)issues.push('发现 '+missingIds+' 件仓库物品缺少唯一编号（不会自动修改）');
+    if(negativeBalances)issues.push(negativeBalances+' 个账号余额为负数（请人工核查）');
+    const cloud=typeof boxeOfflineMode!=='undefined'&&boxeOfflineMode?'离线模式':(typeof boxeAuthUser!=='undefined'&&boxeAuthUser?'已登录云端会话':'未检测到云端会话');
+    body = `<div class="admin-stat-grid"><div class="admin-stat"><div class="k">账号数</div><div class="v">${healthUsers.length}</div></div><div class="admin-stat"><div class="k">累计开盒</div><div class="v">${opens.toLocaleString('en-MY')}</div></div><div class="admin-stat"><div class="k">仓库物品</div><div class="v">${inv.toLocaleString('en-MY')}</div></div><div class="admin-stat"><div class="k">流水记录</div><div class="v">${records.toLocaleString('en-MY')}</div></div></div>
+      <div class="admin-odds-card"><b>检查结果</b><div class="admin-odds-row"><span>账号数据结构</span><b style="color:#27865d">已读取</b></div><div class="admin-odds-row"><span>云端会话状态</span><b>${esc(cloud)}</b></div><div class="admin-odds-row"><span>仓库唯一编号</span><b>${missingIds?'需核查':'未发现缺失'}</b></div><div class="admin-odds-row"><span>负数余额</span><b>${negativeBalances?'需核查':'未发现'}</b></div></div>
+      <div class="admin-odds-card"><b>需要人工检查</b><div class="admin-mini">${issues.length?issues.map(x=>'• '+esc(x)).join('<br>'):'当前已加载数据未发现上述常见异常。此项为本地静态检查，不代表 Supabase 线上读写已验证。'}</div></div>
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="outline" style="flex:1" data-act="adminExport">导出备份</button><button class="primary" style="flex:1" data-act="manualCloudSync">尝试同步</button></div>`;
   }
   const root=document.getElementById('adminPage'),inner=document.getElementById('adminPageInner');if(!root||!inner){toast('管理员界面初始化失败');return;}root.classList.add('show');root.setAttribute('aria-hidden','false');document.body.classList.add('admin-open');inner.innerHTML=`<div class="admin-layout"><aside class="admin-side"><div class="admin-brand">BOXÉ WORLD <span style="display:block;font-size:10px;color:#a99588;font-weight:600;margin-top:3px">ADMIN CONTROL CENTER</span></div><nav class="admin-side-nav"><button class="admin-tab ${adminTab==='overview'?'active':''}" data-act="adminTab" data-v="overview">总览</button><button class="admin-tab ${adminTab==='users'?'active':''}" data-act="adminTab" data-v="users">用户管理</button><button class="admin-tab ${adminTab==='odds'?'active':''}" data-act="adminTab" data-v="odds">爆率设置</button><button class="admin-tab ${adminTab==='prices'?'active':''}" data-act="adminTab" data-v="prices">奖品价格</button><button class="admin-tab ${adminTab==='records'?'active':''}" data-act="adminTab" data-v="records">出货记录</button><button class="admin-tab ${adminTab==='finance'?'active':''}" data-act="adminTab" data-v="finance">资金流水</button><button class="admin-tab ${adminTab==='messages'?'active':''}" data-act="adminTab" data-v="messages">奖励邮件</button><button class="admin-tab ${adminTab==='health'?'active':''}" data-act="adminTab" data-v="health">数据健康</button></nav></aside><main class="admin-main"><header class="admin-main-head"><div><div class="eyebrow">ADMIN CONSOLE</div><h2>管理员后台 · ${({overview:'总览',users:'用户管理',odds:'爆率设置',prices:'奖品价格',records:'出货记录',finance:'资金流水',messages:'奖励邮件',health:'数据健康'})[tab]||'管理中心'}</h2></div><button class="close" data-act="closeSheet" aria-label="退出管理员后台">×</button></header><section class="admin-main-body">${body}</section></main></div>`;
 }
@@ -5159,27 +5177,7 @@ applyAppLanguage($('#poolPage'));
 
 /* ========= 3.0 稳定性与数据健康中心 ========= */
 function renderAdminSheet(tab){
-  if(tab!=='health') return renderAdminSheetOriginal(tab);
-  if(!isAdmin(U())){toast('只有管理员可以查看数据健康中心');return;}
-  const users=Object.values(DB.users||{});
-  const issues=[];
-  let inv=0,opens=0,records=0,missingIds=0,negativeBalances=0;
-  users.forEach(u=>{
-    inv+=(Array.isArray(u.inventory)?u.inventory.length:0);
-    opens+=Math.max(0,Number(u.opens)||0);
-    records+=(Array.isArray(u.records)?u.records.length:0);
-    if(!Array.isArray(u.inventory))issues.push((u.name||'未知账号')+'：仓库数据格式异常');
-    else u.inventory.forEach(it=>{if(!it||!it.uid)missingIds++;});
-    if(Number(u.balance)<0)negativeBalances++;
-  });
-  if(missingIds)issues.push('发现 '+missingIds+' 件仓库物品缺少唯一编号（不会自动修改）');
-  if(negativeBalances)issues.push(negativeBalances+' 个账号余额为负数（请人工核查）');
-  const cloud=typeof boxeOfflineMode!=='undefined'&&boxeOfflineMode?'离线模式':(typeof boxeAuthUser!=='undefined'&&boxeAuthUser?'已登录云端会话':'未检测到云端会话');
-  openSheet(`<div class="sheet-head"><div><h2>🧰 数据健康中心</h2><div class="muted">只读检查，不会自动修改或清空任何玩家数据</div></div><button class="close" data-act="closeSheet">×</button></div>
-  <div class="admin-stat-grid" style="margin-top:12px"><div class="admin-stat"><div class="k">账号数</div><div class="v">${users.length}</div></div><div class="admin-stat"><div class="k">累计开盒</div><div class="v">${opens.toLocaleString('en-MY')}</div></div><div class="admin-stat"><div class="k">仓库物品</div><div class="v">${inv.toLocaleString('en-MY')}</div></div><div class="admin-stat"><div class="k">流水记录</div><div class="v">${records.toLocaleString('en-MY')}</div></div></div>
-  <div class="admin-odds-card"><b>检查结果</b><div class="admin-odds-row"><span>账号数据结构</span><b style="color:#27865d">已读取</b></div><div class="admin-odds-row"><span>云端会话状态</span><b>${esc(cloud)}</b></div><div class="admin-odds-row"><span>仓库唯一编号</span><b>${missingIds?'需核查':'未发现缺失'}</b></div><div class="admin-odds-row"><span>负数余额</span><b>${negativeBalances?'需核查':'未发现'}</b></div></div>
-  <div class="admin-odds-card"><b>需要人工检查</b><div class="admin-mini">${issues.length?issues.map(x=>'• '+esc(x)).join('<br>'):'当前本机数据结构未发现上述常见异常。此项为本地静态检查，不代表 Supabase 线上读写已验证。'}</div></div>
-  <div style="display:flex;gap:8px;margin-top:12px"><button class="outline" style="flex:1" data-act="adminExport">导出备份</button><button class="primary" style="flex:1" data-act="manualCloudSync">尝试同步</button></div>`);
+  return renderAdminSheetOriginal(tab);
 }
 
 
