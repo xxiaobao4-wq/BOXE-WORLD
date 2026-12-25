@@ -977,6 +977,48 @@ button:focus-visible,[data-act]:focus-visible,input:focus-visible,select:focus-v
     contain: layout style;
   }
 }
+
+/* Android 手机端管理员后台滚动兜底：让整个后台页面成为原生滚动容器 */
+@media(max-width:680px){
+  #adminPage.show{
+    overflow-y:auto!important;
+    overflow-x:hidden!important;
+    -webkit-overflow-scrolling:touch!important;
+    overscroll-behavior-y:contain;
+    touch-action:pan-y!important;
+  }
+  #adminPageInner{height:auto!important;min-height:100%;overflow:visible!important;}
+  #adminPage .admin-layout{
+    height:auto!important;
+    min-height:100%!important;
+    display:flex!important;
+    flex-direction:column!important;
+    overflow:visible!important;
+  }
+  #adminPage .admin-side{
+    position:sticky;
+    top:0;
+    z-index:5;
+    flex:0 0 auto;
+    overflow:visible!important;
+  }
+  #adminPage .admin-main{
+    display:flex!important;
+    flex:0 0 auto!important;
+    min-height:0!important;
+    overflow:visible!important;
+  }
+  #adminPage .admin-main-head{flex:0 0 auto;}
+  #adminPage .admin-main-body{
+    flex:0 0 auto!important;
+    min-height:0!important;
+    height:auto!important;
+    overflow:visible!important;
+    -webkit-overflow-scrolling:auto!important;
+    touch-action:pan-y!important;
+    padding-bottom:calc(48px + env(safe-area-inset-bottom))!important;
+  }
+}
 </style>
 </head>
 <body>
