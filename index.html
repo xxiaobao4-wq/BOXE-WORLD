@@ -1517,11 +1517,13 @@ const PHOTO_OVERRIDES = {
   '喷火龙': 'https://images.pokemontcg.io/base1/4_hires.png',
   '超梦': 'https://images.pokemontcg.io/base1/10_hires.png',
   '初版闪金龙卡 PSA10': 'https://images.pokemontcg.io/base1/4_hires.png',
-  // 已核对的真实商品图：旗舰设备优先使用对应型号商品图
-  'iPhone 18 Pro Max 2TB': 'https://ss7.vzw.com/is/image/VerizonWireless/apple-iphone-18-pro-and-pro-max-kf-1?fmt=webp-alpha&hei=900&wid=900',
-  'iPhone 18 Pro 256G': 'https://ss7.vzw.com/is/image/VerizonWireless/apple-iphone-18-pro-and-pro-max-kf-1?fmt=webp-alpha&hei=900&wid=900',
+  // Apple 单品图：按具体型号对应，不用其他型号或整盒封面代替
+  'iPhone 18 Pro Max 2TB': 'https://www.telia.fi/yrityksille/kauppa/_assets/Products/Devices/Product/Apple/iPhone%2018%20Pro%20Max/apple-iphone-18-pro-max-burgundy-01.png',
+  'iPhone 18 Pro Max 1TB': 'https://www.telia.fi/yrityksille/kauppa/_assets/Products/Devices/Product/Apple/iPhone%2018%20Pro%20Max/apple-iphone-18-pro-max-burgundy-01.png',
+  'iPhone 18 Pro 256G': 'https://bbpcdn.pstatic.gr/bpimg21/faAUl/1X4BLa_SX954Y954/1789035120/apple-iphone-18-pro-256gb.jpg',
+  'MacBook Pro M5': 'https://assets.umart.com.au/newsite/images/202511/source_img/Apple-MacBook-Pro-Apple-14-inch-MacBook-Pro-Apple-M5-10-Core-CPU-10-Core-GPU-512GB-SSD-16GB-RAM-Silver-MDE44X-A-4.webp',
   'iPhone 17 Pro Max 2TB': 'https://assets.odido.nl/648x648/f5bd1c626f/hc-fg-c_apple_iphone-17-pro-max_deepblue_648x648.webp',
-  'iPhone 17 Pro 256G': 'https://assets.odido.nl/648x648/f5bd1c626f/hc-fg-c_apple_iphone-17-pro-max_deepblue_648x648.webp',
+  'iPhone 17 Pro 256G': 'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=900&q=90',
   'AirPods Pro 3': 'https://bf1af2.akinoncloudcdn.com/products/2025/09/16/614407/4e8166bb-3f86-4188-a9d6-9d1da8cb6ebc_size2048_cropCenter.jpg',
   'Apple Watch S10': 'https://www.machines.com.my/cdn/shop/files/Apple_Watch_Series_10_46mm_GPS_Jet_Black_Aluminum_Sport_Band_Black_PDP_Image_Position_1__GBEN_77823829-f473-40ab-818d-07258bf4a524.jpg?v=1727184931',
   'iPad Air 11': 'https://www.pcrichard.com/on/demandware.static/-/Sites-pcrichard-master-product-catalog/default/dw3572b8cb/images/hires/Z_MH374LL-A.jpg'
@@ -5228,7 +5230,7 @@ function renderAdminSheet(tab){
 
 /* ========= 在线版本检查（仅更新网页，不改动玩家存档） ========= */
 (function boxeOnlineUpdater(){
-  const APP_VERSION='4.4.4';
+  const APP_VERSION='4.4.5';
   const MANIFEST_URL='./version.json';
   const label=()=>document.getElementById('appVersionLabel');
   let updateReady=false;
