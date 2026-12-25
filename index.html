@@ -4764,6 +4764,23 @@ async function adminWipe() {
   $('#app').style.display = 'none'; $('#auth').classList.add('show');
 }
 
+/* 管理员独立后台导航：在捕获阶段处理，避免被旧弹层/页面事件接管 */
+document.addEventListener('click', function(e){
+  const target=e.target instanceof Element?e.target:null;
+  const tab=target&&target.closest('#adminPage [data-act="adminTab"]');
+  if(!tab)return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  const next=tab.dataset.v;
+  if(next&&typeof renderAdminSheet==='function')renderAdminSheet(next);
+}, true);
+document.addEventListener('change', function(e){
+  const target=e.target;
+  if(!target||!target.closest||!target.closest('#adminPage'))return;
+  if(target.id==='adminPricePool'){e.stopImmediatePropagation();adminPricePoolId=target.value;renderAdminSheet('prices');}
+  if(target.id==='adminOddsPool'){e.stopImmediatePropagation();adminOddsPoolId=target.value;renderAdminSheet('odds');}
+}, true);
+
 /* ========= 统一点击事件委托：Android / iOS / 桌面兼容 ========= */
 // 不再在 pointerup 时手动 .click()：旧做法可能在滚动结束时误触发，
 // 也可能吞掉 WebView 随后发出的原生 click，造成按钮时灵时不灵。
