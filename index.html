@@ -169,7 +169,7 @@ h1,h2,h3,h4{margin:0}
 .batchbar{display:flex;gap:8px;align-items:center;margin-bottom:12px}
 .batchbar button{flex:1;padding:11px;border-radius:14px;font-weight:900;font-size:12.5px}
 
-.modal{position:fixed;inset:0;background:rgba(42,24,18,.5);z-index:150;display:none;align-items:flex-end;justify-content:center;backdrop-filter:blur(3px)}
+.admin-page{position:fixed;inset:0;z-index:220;display:none;background:#f7f3ef;color:#38291f;overflow:hidden;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}.admin-page.show{display:block}.admin-layout{height:100%;display:grid;grid-template-columns:220px minmax(0,1fr);max-width:1440px;margin:auto;background:#f7f3ef}.admin-side{background:#fff;border-right:1px solid #eee3da;padding:22px 14px;overflow:auto}.admin-brand{font-size:18px;font-weight:950;letter-spacing:.5px;padding:8px 10px 22px;color:#9a623d}.admin-side-nav{display:grid;gap:7px}.admin-side-nav .admin-tab{width:100%;text-align:left;border-radius:12px;padding:12px 13px;background:transparent;border:0;color:#75645a}.admin-side-nav .admin-tab.active{background:#f7e9df;color:#a34e27}.admin-main{min-width:0;display:flex;flex-direction:column;overflow:hidden}.admin-main-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 22px;background:#fff;border-bottom:1px solid #eee3da}.admin-main-head h2{font-size:20px;margin:0}.admin-main-body{overflow:auto;padding:18px 22px 36px;max-width:1050px;width:100%;margin:0 auto;box-sizing:border-box}.admin-price-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.admin-price-item{background:#fff;border:1px solid #eee2d9;border-radius:16px;padding:14px;min-width:0}.admin-price-item h4{margin:0 0 5px;font-size:14px}.admin-price-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.admin-price-fields label{font-size:11px;color:#8a7569;display:grid;gap:5px}.admin-price-fields input{width:100%;box-sizing:border-box;border:1px solid #e8d8cc;border-radius:10px;padding:10px;background:#fffaf6;color:#38291f;font-size:14px}.admin-price-save{width:100%;margin-top:10px;padding:10px;border-radius:10px}.admin-page .admin-tabs{display:none}.admin-page .admin-odds-card{box-shadow:0 3px 14px #51351a0a}.admin-page .sheet-head{display:none}@media(max-width:680px){.admin-layout{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.admin-side{padding:10px 12px;border-right:0;border-bottom:1px solid #eee3da}.admin-brand{padding:3px 5px 9px;font-size:15px}.admin-side-nav{display:flex;overflow-x:auto;gap:6px}.admin-side-nav .admin-tab{width:auto;white-space:nowrap;padding:9px 12px;font-size:12px}.admin-main-head{padding:12px 15px}.admin-main-head h2{font-size:17px}.admin-main-body{padding:12px 13px 28px}.admin-price-grid{grid-template-columns:1fr}.admin-price-fields input{font-size:16px}}.modal{position:fixed;inset:0;background:rgba(42,24,18,.5);z-index:150;display:none;align-items:flex-end;justify-content:center;backdrop-filter:blur(3px)}
 .modal.show{display:flex}
 .sheet{width:min(780px,100%);max-height:90vh;overflow-y:auto;background:#fff9f5;border-radius:26px 26px 0 0;padding:14px 18px calc(26px + env(safe-area-inset-bottom));animation:rise .28s cubic-bezier(.2,.9,.3,1)}
 @keyframes rise{from{transform:translateY(70px);opacity:.5}to{transform:none;opacity:1}}
@@ -1367,6 +1367,7 @@ button:focus-visible,[data-act]:focus-visible,input:focus-visible,select:focus-v
   <div class="pp-bottom" id="ppBottom"></div>
 </div>
 
+<div id="adminPage" class="admin-page" aria-hidden="true"><div id="adminPageInner"></div></div>
 <div id="sheet" class="modal"></div>
 
 <!-- 开盒舞台 -->
@@ -2941,9 +2942,8 @@ function openSheet(html, keepSheet = false) {
 }
 function closeSheet() {
   if (typeof rechargeState !== 'undefined' && rechargeState && rechargeState.step === 'checkout') clearRechargeTimer();
-  $('#sheet').classList.remove('show');
-  $('#sheet').innerHTML = '';
-  document.body.classList.remove('sheet-open');
+  $('#sheet').classList.remove('show');$('#sheet').innerHTML='';document.body.classList.remove('sheet-open');
+  const admin=document.getElementById('adminPage');if(admin){admin.classList.remove('show');admin.setAttribute('aria-hidden','true');}document.body.classList.remove('admin-open');
 }
 
 /* ========= 物品 / 回收 ========= */
@@ -4687,29 +4687,24 @@ function renderAdminSheetOriginal(tab) {
   } else if(tab==='finance') {
     body = renderAdminFinance();
   }
-  openSheet(`<div class="sheet-head"><div><div class="eyebrow">ADMIN CONSOLE</div><h2>管理员后台</h2></div><button class="close" data-act="closeSheet">×</button></div><div class="admin-tabs"><button class="admin-tab ${adminTab === 'overview' ? 'active' : ''}" data-act="adminTab" data-v="overview">总览</button><button class="admin-tab ${adminTab === 'users' ? 'active' : ''}" data-act="adminTab" data-v="users">用户管理</button><button class="admin-tab ${adminTab === 'odds' ? 'active' : ''}" data-act="adminTab" data-v="odds">爆率设置</button><button class="admin-tab ${adminTab === 'prices' ? 'active' : ''}" data-act="adminTab" data-v="prices">奖品价格</button><button class="admin-tab ${adminTab === 'records' ? 'active' : ''}" data-act="adminTab" data-v="records">出货记录</button><button class="admin-tab ${adminTab === 'finance' ? 'active' : ''}" data-act="adminTab" data-v="finance">资金流水</button><button class="admin-tab ${adminTab === 'messages' ? 'active' : ''}" data-act="adminTab" data-v="messages">奖励邮件</button></div><div>${body}</div>`);
+  const root=document.getElementById('adminPage'),inner=document.getElementById('adminPageInner');if(!root||!inner){toast('管理员界面初始化失败');return;}root.classList.add('show');root.setAttribute('aria-hidden','false');document.body.classList.add('admin-open');inner.innerHTML=`<div class="admin-layout"><aside class="admin-side"><div class="admin-brand">BOXÉ WORLD <span style="display:block;font-size:10px;color:#a99588;font-weight:600;margin-top:3px">ADMIN CONTROL CENTER</span></div><nav class="admin-side-nav"><button class="admin-tab ${adminTab==='overview'?'active':''}" data-act="adminTab" data-v="overview">总览</button><button class="admin-tab ${adminTab==='users'?'active':''}" data-act="adminTab" data-v="users">用户管理</button><button class="admin-tab ${adminTab==='odds'?'active':''}" data-act="adminTab" data-v="odds">爆率设置</button><button class="admin-tab ${adminTab==='prices'?'active':''}" data-act="adminTab" data-v="prices">奖品价格</button><button class="admin-tab ${adminTab==='records'?'active':''}" data-act="adminTab" data-v="records">出货记录</button><button class="admin-tab ${adminTab==='finance'?'active':''}" data-act="adminTab" data-v="finance">资金流水</button><button class="admin-tab ${adminTab==='messages'?'active':''}" data-act="adminTab" data-v="messages">奖励邮件</button><button class="admin-tab ${adminTab==='health'?'active':''}" data-act="adminTab" data-v="health">数据健康</button></nav></aside><main class="admin-main"><header class="admin-main-head"><div><div class="eyebrow">ADMIN CONSOLE</div><h2>管理员后台 · ${({overview:'总览',users:'用户管理',odds:'爆率设置',prices:'奖品价格',records:'出货记录',finance:'资金流水',messages:'奖励邮件',health:'数据健康'})[tab]||'管理中心'}</h2></div><button class="close" data-act="closeSheet" aria-label="退出管理员后台">×</button></header><section class="admin-main-body">${body}</section></main></div>`;
 }
-function adminEditPrizeValue(poolId,itemId){
+function adminEditPrizeValue(poolId,itemId,button){
   if(!isAdmin(U())){toast('只有管理员可以修改奖品价格');return;}
   const pool=POOL_MAP[poolId],it=pool&&(pool._items||[]).find(x=>x.id===itemId);if(!it)return;
-  const displayRaw=prompt('设置「'+it.name+'」的显示标价（RM）：',String(Number(it.displayPrice??it.value)||0));
-  if(displayRaw===null)return;
-  const display=Number(displayRaw);if(!Number.isFinite(display)||display<0||display>100000000){toast('显示标价请输入 0–100,000,000');return;}
-  const valueRaw=prompt('设置「'+it.name+'」的实际回收价值（RM）：',String(Number(it.value)||0));
-  if(valueRaw===null)return;
-  const value=Number(valueRaw);if(!Number.isFinite(value)||value<0||value>100000000){toast('实际价值请输入 0–100,000,000');return;}
+  const card=button&&button.closest('.admin-price-item');if(!card)return;
+  const display=Number(card.querySelector('[data-price-display]')?.value),value=Number(card.querySelector('[data-price-value]')?.value);
+  if(!Number.isFinite(display)||display<0||display>100000000){toast('显示标价请输入 0–100,000,000');return;}
+  if(!Number.isFinite(value)||value<0||value>100000000){toast('实际回收价值请输入 0–100,000,000');return;}
   if(!DB.adminSettings)DB.adminSettings={};if(!DB.adminSettings.prizeOverrides)DB.adminSettings.prizeOverrides={};
   DB.adminSettings.prizeOverrides[itemId]={displayPrice:display,value};
   applySavedPrizeOverrides();persistNow();
-  toast('奖品标价与实际价值已修改，正在同步云端');
+  toast('价格已写入本机，正在同步云端；请留意顶部同步状态');
   renderAdminSheet('prices');if($('#poolPage').classList.contains('show'))renderPoolPage();renderPage(curPage);
 }
 function renderAdminPrizePrices(){
   const pool=POOL_MAP[adminPricePoolId]||POOLS.find(p=>p.id!=='pointsbox')||POOLS[0];if(!pool)return '<div class="admin-mini">暂无奖池</div>';adminPricePoolId=pool.id;
-  return `<div class="admin-odds-card"><b>🏷️ 奖品价格与价值管理</b><div class="admin-mini" style="margin:6px 0 10px">只有云端管理员可修改。显示标价用于奖品展示；实际回收价值用于出售、回收和相关价值计算。修改不会改变抽奖概率。</div>
-  <select class="admin-pool-select" id="adminPricePool">${POOLS.map(p=>`<option value="${p.id}" ${p.id===pool.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select>
-  ${(pool._items||[]).map(it=>`<div class="admin-odds-row" style="align-items:center"><span style="flex:1;min-width:0"><b>${esc(it.rarity)} · ${esc(it.name)}</b><div class="admin-mini">标价 RM ${fmt(it.displayPrice??it.value)} · 回收 RM ${fmt(it.value)}</div></span><button class="outline" style="padding:8px 11px" data-act="adminEditPrizeValue" data-pool="${pool.id}" data-item="${esc(it.id)}">修改</button></div>`).join('')}
-  <div class="admin-mini" style="margin-top:9px">价格修改会写入管理员云端设置，并随现有玩家云端存档同步；请保持管理员账号在线直到同步完成。</div></div>`;
+  return `<div class="admin-odds-card"><b>🏷️ 奖品价格与实际价值</b><div class="admin-mini" style="margin:6px 0 12px">直接在卡片内修改数字，再按「保存此奖品」。标价只用于展示；实际回收价值用于出售和回收，不会改变抽奖概率。</div><select class="admin-pool-select" id="adminPricePool">${POOLS.map(p=>`<option value="${p.id}" ${p.id===pool.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select><div class="admin-mini" style="margin:10px 0">当前奖池：${esc(pool.name)} · 共 ${(pool._items||[]).length} 件</div><div class="admin-price-grid">${(pool._items||[]).map(it=>`<article class="admin-price-item"><h4>${esc(it.rarity)} · ${esc(it.name)}</h4><div class="admin-mini">奖品编号：${esc(it.id)}</div><div class="admin-price-fields"><label>显示标价（RM）<input type="number" min="0" max="100000000" step="0.01" inputmode="decimal" data-price-display value="${Number(it.displayPrice??it.value)||0}"></label><label>实际回收价值（RM）<input type="number" min="0" max="100000000" step="0.01" inputmode="decimal" data-price-value value="${Number(it.value)||0}"></label></div><button class="primary admin-price-save" data-act="adminEditPrizeValue" data-pool="${pool.id}" data-item="${esc(it.id)}">保存此奖品</button></article>`).join('')}</div><div class="admin-mini" style="margin-top:12px">保存后会立即更新当前界面，并请求云端同步。云端是否成功，以顶部同步状态显示为准。</div></div>`;
 }
 let adminPricePoolId=POOLS.find(p=>p.id!=='pointsbox')?.id||POOLS[0]?.id||'';
 function adminSetOdds(poolId,rarity){
@@ -4906,7 +4901,7 @@ document.addEventListener('click', function(e) {
     case 'adminSaveCashback': adminSaveCashback(); break;
     case 'adminSendCashback': adminSendCashback(el.dataset.name,el.dataset.amount); break;
     case 'adminSetOdds': adminSetOdds(el.dataset.pool, el.dataset.rarity); break;
-    case 'adminEditPrizeValue': adminEditPrizeValue(el.dataset.pool,el.dataset.item); break;
+    case 'adminEditPrizeValue': adminEditPrizeValue(el.dataset.pool,el.dataset.item,el); break;
     case 'adminResetOdds': resetAdminOdds(el.dataset.pool); break;
     case 'adminCreatorToggle': adminCreatorToggle(el.dataset.name); break;
     case 'adminEnterPlayer': adminEnterPlayer(el.dataset.name); break;
