@@ -5030,9 +5030,10 @@ function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList
 /* ========= 启动 ========= */
 (function boot() {
   const ls = readLS(); if (ls) DB = ls; applySavedPoolOdds();
-  // 不再自动创建 admin/admin123，也不再强制重置管理员密码。
-  if (DB.current && DB.users[DB.current]) enterApp();
-  else $('#auth').classList.add('show');
+  // 启动时先显示登录页；不能仅凭本机残留的 DB.current 自动进入空白/旧页面。
+  // 只有 Supabase 会话恢复成功，或用户主动选择离线登录后，才进入主应用。
+  $('#auth').classList.add('show');
+  $('#app').style.display = 'none';
 
   openIDB().then(async db => {
     window.__boxeIdbHandle = db; if (!db) return;
@@ -5040,7 +5041,7 @@ function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList
       const idbData = await idbGet(db);
       if (idbData && idbData.users && !ls && !DB.current) {
         DB = idbData; applySavedPoolOdds(); writeLS();
-        if (DB.current && DB.users[DB.current]) enterApp();
+        // IndexedDB 只恢复本机备份，不代表云端登录有效；保持登录页等待用户验证。
       } else if (ls) {
         idbSet(db, JSON.parse(JSON.stringify(DB)));
       } else { idbSet(db, JSON.parse(JSON.stringify(DB))); }
@@ -5050,7 +5051,11 @@ function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList
   // 若 Supabase 登录会话仍有效，自动恢复云端账号和个人存档。
   if (boxeSupabase) {
     boxeSupabase.auth.getSession().then(async ({ data, error }) => {
-      if (error || !data || !data.session || !data.session.user) return;
+      if (error || !data || !data.session || !data.session.user) {
+        $('#app').style.display = 'none';
+        $('#auth').classList.add('show');
+        return;
+      }
       boxeAuthUser = data.session.user;
       const metaName = String(boxeAuthUser.user_metadata?.boxe_username || '').trim();
       let username = metaName;
@@ -5069,9 +5074,17 @@ function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList
         DB.current = username; persistNow(); enterApp();
         boxeSetCloudStatus('云端账号已恢复');
       } catch (e) {
-        boxeSetCloudStatus('云端存档读取失败，暂时保留本机备份', true);
+        console.warn('恢复云端存档失败：', e);
+        boxeAuthUser = null; boxeCloudAdmin = false;
+        $('#app').style.display = 'none';
+        $('#auth').classList.add('show');
+        boxeSetCloudStatus('云端存档读取失败，请重新登录；本机备份已保留', true);
       }
-    }).catch(e => console.warn('恢复云端会话失败', e));
+    }).catch(e => {
+      console.warn('恢复云端会话失败', e);
+      $('#app').style.display = 'none';
+      $('#auth').classList.add('show');
+    });
   }
 })();;
 
