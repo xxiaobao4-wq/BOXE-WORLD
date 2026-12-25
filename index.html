@@ -3098,7 +3098,7 @@ function bindCustomRechargeInput() {
       rechargeState.mode = 'custom';
       rechargeState.amountIdx = -1;
       rechargeState.customAmount = inp.value;
-      $$('.amount-opt').forEach(el => el.classList.remove('active'));
+      qsa('.amount-opt').forEach(el => el.classList.remove('active'));
       const btn = $('#rechargeNext'); const v = parseFloat(inp.value || '0');
       if (btn) {
         if (v > 0) { btn.disabled = false; btn.textContent = '下一步 · 去支付 RM ' + fmt(v); }
@@ -3139,8 +3139,8 @@ function drawQR(canvas) {
 }
 function drawFinder(ctx, x, y, cell) { ctx.fillStyle = '#1a1a1a'; ctx.fillRect(x, y, cell * 7, cell * 7); ctx.fillStyle = '#fff'; ctx.fillRect(x + cell, y + cell, cell * 5, cell * 5); ctx.fillStyle = '#1a1a1a'; ctx.fillRect(x + cell * 2, y + cell * 2, cell * 3, cell * 3); }
 
-function pickAmount(i) { rechargeState.mode = 'preset'; rechargeState.amountIdx = i; rechargeState.customAmount = ''; $$('.amount-opt').forEach((el, idx) => el.classList.toggle('active', idx === i)); const ci = $('#customRechargeInput'); if (ci) ci.value = ''; const btn = $('#rechargeNext'); if (btn) { btn.disabled = false; btn.textContent = '下一步 · 去支付 RM ' + fmt(RECHARGE_OPTIONS[i].rm); } }
-function applyCustomAmount() { const inp = $('#customRechargeInput'); const v = parseFloat((inp ? inp.value : '') || '0'); if (!(v > 0)) { toast('请输入有效金额'); return; } if (v > MAX_ACTUAL_RECHARGE) { toast('单笔最高 1,000,000'); return; } rechargeState.mode = 'custom'; rechargeState.amountIdx = -1; rechargeState.customAmount = String(v); $$('.amount-opt').forEach(el => el.classList.remove('active')); const btn = $('#rechargeNext'); if (btn) { btn.disabled = false; btn.textContent = '下一步 · 去支付 RM ' + fmt(v); } toast('已选择自定义金额 RM ' + fmt(v)); }
+function pickAmount(i) { rechargeState.mode = 'preset'; rechargeState.amountIdx = i; rechargeState.customAmount = ''; qsa('.amount-opt').forEach((el, idx) => el.classList.toggle('active', idx === i)); const ci = $('#customRechargeInput'); if (ci) ci.value = ''; const btn = $('#rechargeNext'); if (btn) { btn.disabled = false; btn.textContent = '下一步 · 去支付 RM ' + fmt(RECHARGE_OPTIONS[i].rm); } }
+function applyCustomAmount() { const inp = $('#customRechargeInput'); const v = parseFloat((inp ? inp.value : '') || '0'); if (!(v > 0)) { toast('请输入有效金额'); return; } if (v > MAX_ACTUAL_RECHARGE) { toast('单笔最高 1,000,000'); return; } rechargeState.mode = 'custom'; rechargeState.amountIdx = -1; rechargeState.customAmount = String(v); qsa('.amount-opt').forEach(el => el.classList.remove('active')); const btn = $('#rechargeNext'); if (btn) { btn.disabled = false; btn.textContent = '下一步 · 去支付 RM ' + fmt(v); } toast('已选择自定义金额 RM ' + fmt(v)); }
 function pickMethod(m) {
   const st = rechargeState;
   const custom = $('#customRechargeInput'); if (custom) st.customAmount = custom.value;
@@ -3151,7 +3151,7 @@ function pickMethod(m) {
   if (usdtPanel) usdtPanel.style.display = isUsdt ? 'block' : 'none';
   if (rmPanel) rmPanel.style.display = isUsdt ? 'none' : 'block';
   if (title) title.textContent = isUsdt ? 'USDT 充值金额' : '选择充值金额';
-  $$('.pay-tab').forEach(el => {
+  qsa('.pay-tab').forEach(el => {
     const active = el.dataset.m === m;
     el.classList.toggle('active', active);
     el.style.borderColor = active ? '#d84a2a' : '#eee0d7';
@@ -3308,7 +3308,7 @@ function bindWithdrawInputs() {
     if (amtEl) amtEl.addEventListener('input', () => { withdrawState.amount = amtEl.value; });
   }, 50);
 }
-function wdAmount(v) { withdrawState.amount = String(v); $$('[data-act="wdAmount"]').forEach(el => el.classList.toggle('active', el.dataset.v === String(v))); const inp = $('#wdAmountInput'); if (inp) inp.value = String(v); }
+function wdAmount(v) { withdrawState.amount = String(v); qsa('[data-act="wdAmount"]').forEach(el => el.classList.toggle('active', el.dataset.v === String(v))); const inp = $('#wdAmountInput'); if (inp) inp.value = String(v); }
 function wdSubmit() {
   const st = withdrawState; const u = U();
   if(u&&u.creatorAccount){toast('创作者宣传账户不可提款');return;}
@@ -4161,7 +4161,7 @@ function navGroupFor(page){
   if(page==='world')return 'world';
   return 'me';
 }
-function syncMainNav(){const group=navGroupFor(curPage);$$('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===group));}
+function syncMainNav(){const group=navGroupFor(curPage);qsa('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===group));}
 let pageHistory = [];
 let pageBackInProgress = false;
 let pageRestoreScrollY = null;
