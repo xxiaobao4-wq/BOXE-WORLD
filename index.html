@@ -194,16 +194,16 @@ h1,h2,h3,h4{margin:0}
 #poolPage.show{display:flex}
 .pp-scroll{flex:1;width:100%;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:158px;scrollbar-width:none}
 .pp-scroll::-webkit-scrollbar{display:none}
-.pp-top{position:sticky;top:0;z-index:8;width:100%;display:grid;grid-template-columns:40px minmax(0,1fr) auto;grid-template-rows:48px auto;align-items:center;column-gap:8px;row-gap:5px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;background:linear-gradient(180deg,rgba(255,243,234,.98),rgba(255,243,234,.82));backdrop-filter:blur(12px)}
-.pp-back{grid-column:1;grid-row:1;flex:0 0 auto;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.9);display:grid;place-items:center;font-size:24px;line-height:1;color:#5a4a43;box-shadow:0 4px 14px rgba(150,80,50,.12)}
-.pp-title{grid-column:2;grid-row:1;min-width:0;font-size:18px;font-weight:900;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
-.pp-top-right{grid-column:3;grid-row:1;flex:0 0 auto;display:flex;align-items:center;gap:6px}
-.pp-accountbar{grid-column:1/-1;grid-row:2;width:100%;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:0;padding:7px 10px;border:1px solid #f0dfd5;border-radius:13px;background:rgba(255,255,255,.94);box-shadow:0 3px 10px rgba(120,70,50,.06);font-size:12px;font-weight:900}
+.pp-top{position:sticky;top:0;z-index:8;width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;background:linear-gradient(180deg,rgba(255,243,234,.98),rgba(255,243,234,.82));backdrop-filter:blur(12px)}
+.pp-back{flex:0 0 auto;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.9);display:grid;place-items:center;font-size:24px;line-height:1;color:#5a4a43;box-shadow:0 4px 14px rgba(150,80,50,.12)}
+.pp-title{flex:1;min-width:0;font-size:18px;font-weight:900;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
+.pp-top-right{flex:0 0 auto;display:flex;align-items:center;gap:6px}
+.pp-accountbar{flex:0 0 100%;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px;padding:7px 10px;border:1px solid #f0dfd5;border-radius:13px;background:rgba(255,255,255,.94);box-shadow:0 3px 10px rgba(120,70,50,.06);font-size:12px;font-weight:900}
 .pp-account-item{display:flex;align-items:center;gap:5px;min-width:0;white-space:nowrap}
 .pp-account-item b{font-size:14px;font-variant-numeric:tabular-nums;color:#b94c28}
 .pp-account-item.points b{color:#8054a5}
 .pp-accountbar.points-mode{background:linear-gradient(100deg,#fffaf0,#f8f0ff);border-color:#ead8ef}
-@media(max-width:390px){.pp-top{column-gap:6px;padding-left:10px;padding-right:10px}.pp-title{font-size:15px}.pp-accountbar{font-size:11px;padding:6px 8px}.pp-account-item{gap:4px}.pp-account-item b{font-size:13px}.pp-fast-toggle{width:44px;height:44px}}
+@media(max-width:390px){.pp-accountbar{font-size:11px;padding:6px 8px}.pp-account-item b{font-size:13px}}
 .pp-fast-toggle{width:48px;height:48px;border:0;border-radius:50%;background:#fff;box-shadow:0 5px 16px #9b6b4b18;font-size:23px;color:#e9a600;display:grid;place-items:center;touch-action:manipulation}
 .pp-icon-btn{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.88);display:grid;place-items:center;font-size:17px;color:#d84315;box-shadow:0 4px 12px rgba(150,80,50,.10)}
 .pp-lang{height:38px;padding:0 11px;border-radius:19px;background:rgba(255,255,255,.88);font-weight:900;font-size:12.5px;color:#3a2b26;display:flex;align-items:center;gap:4px;white-space:nowrap;box-shadow:0 4px 12px rgba(150,80,50,.10)}
@@ -1801,7 +1801,6 @@ POOLS_RAW.forEach(raw => {
   const pool={id:'pointsbox',name:'积分盲盒',icon:'🎟️',price:100,_multi:500,_ten:900,cats:['hot','new','limited'],tag:'积分限定',theme:'points',desc:'100积分单抽，奖品覆盖不同价位的普通精选奖品，不消耗水晶。',style:'normal',featured:true,pointsCurrency:true,heroTop:[topPrize.name,topPrize.icon,topPrize.value],_items:items,_totalProb:100};
   POOLS.unshift(pool);POOL_MAP.pointsbox=pool;
 })();
-applySavedPoolPrices();
  
 /* ========= 统一会员成长等级：VIP + 收藏家合并为 60 级 ========= */
 const MEMBER_LEVEL_NAMES = ["初入收藏","新手藏家","热爱新星","潮玩学徒","入门玩家","精品寻宝者","收藏爱好者","进阶藏家","幸运探索者","潮流达人","资深玩家","珍藏新秀","星光藏家","闪耀收藏家","精品鉴赏家","潮玩达人","黄金藏家","铂金藏家","钻石藏家","珍宝猎人","高级鉴赏家","典藏专家","荣耀藏家","璀璨藏家","传奇新秀","大师学徒","收藏大师","至尊玩家","王者藏家","荣耀大师","星耀收藏家","幻彩收藏家","超凡藏家","极致鉴赏家","秘藏宝主","传奇收藏家","永恒藏家","神话玩家","巅峰鉴赏家","至臻藏家","星域收藏家","银河藏家","宇宙鉴赏家","次元收藏家","圣域藏家","不朽收藏家","天选藏家","至尊典藏家","终极收藏家","传奇之巅","星河主宰","时空收藏家","神域鉴赏家","创世藏家","永恒传奇","万象收藏家","至高典藏家","无双收藏家","世界级藏家","BOXÉ 传说"];
@@ -2319,19 +2318,6 @@ function allAccountLedger() {
   return out.sort((a,b) => Number(b.ts||0) - Number(a.ts||0));
 }
 
-function applySavedPoolPrices(){
-  const settings=DB&&DB.adminSettings&&DB.adminSettings.prizePrices;
-  if(!settings)return;
-  POOLS.forEach(pool=>{
-    const cfg=settings[pool.id];if(!cfg)return;
-    pool._items.forEach(it=>{
-      const v=cfg[it.id];
-      if(v!==undefined&&Number.isFinite(Number(v))&&Number(v)>=0)it.value=Number(v);
-    });
-    const hero=pool.heroTop;
-    if(hero&&pool._items.some(it=>it.name===hero[0]))hero[2]=Math.max(...pool._items.filter(it=>it.name===hero[0]).map(it=>Number(it.value)||0));
-  });
-}
 function applySavedPoolOdds(){
   const settings = DB && DB.adminSettings && DB.adminSettings.poolOdds;
   if (!settings) return;
@@ -2714,6 +2700,7 @@ function openPoolPage(id) {
 function closePoolPage() {
   stopAiRoom();
   $('#poolPage').classList.remove('show');
+  applySavedPoolOdds();
   renderPage(curPage);
   updateTop();
 }
@@ -4605,23 +4592,6 @@ function adminSendRewardMailFromForm(){
   const crystals=Number(document.getElementById('adminMailCrystals')?.value||0);
   adminSendRewardMail(target,title,body,crystals);
 }
-let adminPrizePoolId=POOL_MAP.pointsbox?'pointsbox':(POOLS[0]?.id||'');
-function saveAdminPrizePrice(poolId,itemId,value){
-  if(!isAdmin(U())){toast('只有管理员可以修改奖品价格');return;}
-  const pool=POOL_MAP[poolId],item=pool&&pool._items.find(x=>x.id===itemId);
-  const n=Number(value);
-  if(!item||!Number.isFinite(n)||n<0||n>100000000){toast('价格必须是 0 至 100,000,000 之间的数字');return;}
-  if(!DB.adminSettings)DB.adminSettings={};
-  if(!DB.adminSettings.prizePrices)DB.adminSettings.prizePrices={};
-  if(!DB.adminSettings.prizePrices[poolId])DB.adminSettings.prizePrices[poolId]={};
-  DB.adminSettings.prizePrices[poolId][itemId]=n;
-  item.value=n;
-  if(pool.heroTop&&pool.heroTop[0]===item.name)pool.heroTop[2]=n;
-  persistNow();
-  toast('已保存「'+item.name+'」价格：RM '+fmt(n));
-  renderAdminSheetOriginal('prices');
-  if($('#poolPage')?.classList.contains('show'))renderPoolPage();
-}
 function renderAdminSheetOriginal(tab) {
   adminTab = tab;
   const users = Object.values(DB.users);
@@ -4634,18 +4604,10 @@ function renderAdminSheetOriginal(tab) {
     body = `<div class="admin-stat-grid"><div class="admin-stat"><div class="k">用户总数</div><div class="v">${users.length}</div></div><div class="admin-stat"><div class="k">累计开盒</div><div class="v">${totalOpens}</div></div><div class="admin-stat"><div class="k">仓库总件数</div><div class="v">${totalInv}</div></div><div class="admin-stat"><div class="k">水晶总量</div><div class="v">◆${fmt(totalBalance)}</div></div></div>
       <div class="notice">管理员控制台 · 账户与资金管理</div>
       <div class="admin-odds-card"><b>最近出货</b>${recent.length?recent.map(x=>`<div class="admin-odds-row"><span>${esc(x.pool)} · ${esc(x.item)}</span><b>${esc(x.rarity)} / RM ${fmt(x.value||0)}</b></div>`).join(''):'<div class="admin-mini">暂无出货记录</div>'}</div>
-      <div class="admin-odds-card"><b>快捷管理</b><div class="admin-mini">可管理本机账号、余额、奖池概率，并查看全部本机账号的充值、提款与资金流水。</div><div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="outline" style="flex:1;padding:12px;border-radius:14px" data-act="adminTab" data-v="odds">🎯 调整爆率</button><button class="outline" style="flex:1;padding:12px;border-radius:14px" data-act="adminTab" data-v="prices">💎 奖品价格</button><button class="outline" style="flex:1;padding:12px;border-radius:14px" data-act="adminTab" data-v="records">出货记录</button><button class="outline" style="flex:1;padding:12px;border-radius:14px" data-act="adminTab" data-v="finance">资金流水</button><button class="outline" style="flex:1;padding:12px;border-radius:14px" data-act="adminTab" data-v="messages">奖励邮件</button><button class="outline" style="flex:1;padding:12px;border-radius:14px" data-act="adminTab" data-v="health">🧰 数据健康</button></div></div>
+      <div class="admin-odds-card"><b>快捷管理</b><div class="admin-mini">可管理本机账号、余额、奖池概率，并查看全部本机账号的充值、提款与资金流水。</div><div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="outline" style="flex:1;padding:12px;border-radius:14px" data-act="adminTab" data-v="odds">🎯 调整爆率</button><button class="outline" style="flex:1;padding:12px;border-radius:14px" data-act="adminTab" data-v="records">出货记录</button><button class="outline" style="flex:1;padding:12px;border-radius:14px" data-act="adminTab" data-v="finance">资金流水</button><button class="outline" style="flex:1;padding:12px;border-radius:14px" data-act="adminTab" data-v="messages">奖励邮件</button><button class="outline" style="flex:1;padding:12px;border-radius:14px" data-act="adminTab" data-v="health">🧰 数据健康</button></div></div>
       <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="outline" style="flex:1;padding:12px;border-radius:14px" data-act="adminExport">导出数据</button><button class="outline" style="flex:1;padding:12px;border-radius:14px" data-act="adminImport">导入数据</button><button class="danger" style="flex:1;padding:12px;border-radius:14px" data-act="adminWipe">清空全部</button></div>`;
   } else if (tab === 'users') {
     body = users.length ? users.map(x => `<div class="user-row"><div class="user-avatar">${x.name === 'admin' ? '👑' : '🐱'}</div><div class="user-info"><b>${esc(x.nick || x.name)} ${x.name === 'admin' ? '<span style="color:#d84315;font-size:10px">ADMIN</span>' : ''} ${x.creatorAccount ? '<span style="color:#7c4dff;font-size:10px">📣 创作者账户</span>' : ''} <span style="color:#a16b45;font-size:9px">游戏账号</span></b><span>ID ${esc(x.name)} · ◆${fmt(x.balance)} · 开盒${x.opens || 0} · 仓库${x.inventory ? x.inventory.length : 0}${x.creatorAccount ? ' · 宣传用途/不可提款' : ''}</span></div><div class="user-actions">${x.name === 'admin' ? '' : `<button class="primary" data-act="adminEnterPlayer" data-name="${esc(x.name)}">进入玩家端</button>`}<button class="outline" data-act="adminCreatorToggle" data-name="${esc(x.name)}">${x.creatorAccount ? '取消创作者' : '设为创作者'}</button><button class="outline" data-act="adminEditBalance" data-name="${esc(x.name)}">改余额</button><button class="outline" data-act="adminResetPass" data-name="${esc(x.name)}">重置密码</button>${x.name === 'admin' ? '' : `<button class="danger" data-act="adminDelUser" data-name="${esc(x.name)}">删除</button>`}</div></div>`).join('') : `<div class="muted" style="text-align:center;padding:30px 0">暂无用户</div>`;
-  } else if(tab==='prices') {
-    const p=POOL_MAP[adminPrizePoolId]||POOLS[0];if(p)adminPrizePoolId=p.id;
-    const saved=(DB.adminSettings&&DB.adminSettings.prizePrices&&DB.adminSettings.prizePrices[p.id])||{};
-    body=`<div class="admin-odds-card"><b>💎 奖品价格管理</b><div class="admin-mini">修改后会影响该奖品之后的抽奖价值、仓库新获得物品价值及出售回收金额；已获得的历史藏品价格不会被改写。</div>
-    <select class="admin-pool-select" id="adminPrizePool">${POOLS.map(x=>`<option value="${x.id}" ${x.id===p.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select>
-    <div class="admin-mini" style="margin:8px 0">当前奖池：${esc(p.name)} · ${p._items.length} 件奖品</div>
-    ${p._items.map(it=>`<div class="admin-odds-row" style="align-items:center;gap:8px"><span style="flex:1;min-width:0"><b>${esc(it.name)}</b><div class="admin-mini">${esc(it.rarity)} · 当前 RM ${fmt(it.value)}</div></span><input class="inp admin-prize-price" data-item-id="${esc(it.id)}" type="number" min="0" max="100000000" step="0.01" value="${Number(it.value)||0}" style="width:108px;margin:0;padding:9px 8px" inputmode="decimal"><button class="primary" style="padding:9px 11px;border-radius:10px" data-act="adminSavePrizePrice" data-pool="${p.id}" data-item="${esc(it.id)}">保存</button></div>`).join('')}
-    <div class="admin-mini" style="margin-top:10px">价格设置保存在管理员数据中。请逐项点击保存。</div></div>`;
   } else if(tab==='odds') {
     const p=POOL_MAP[adminOddsPoolId]||POOLS[0]; if(p)adminOddsPoolId=p.id;
     const cfg=(DB.adminSettings&&DB.adminSettings.poolOdds&&DB.adminSettings.poolOdds[p.id])||{};
@@ -4682,7 +4644,7 @@ function renderAdminSheetOriginal(tab) {
   } else if(tab==='finance') {
     body = renderAdminFinance();
   }
-  openSheet(`<div class="sheet-head"><div><div class="eyebrow">ADMIN CONSOLE</div><h2>管理员后台</h2></div><button class="close" data-act="closeSheet">×</button></div><div class="admin-tabs"><button class="admin-tab ${adminTab === 'overview' ? 'active' : ''}" data-act="adminTab" data-v="overview">总览</button><button class="admin-tab ${adminTab === 'users' ? 'active' : ''}" data-act="adminTab" data-v="users">用户管理</button><button class="admin-tab ${adminTab === 'odds' ? 'active' : ''}" data-act="adminTab" data-v="odds">爆率设置</button><button class="admin-tab ${adminTab === 'prices' ? 'active' : ''}" data-act="adminTab" data-v="prices">奖品价格</button><button class="admin-tab ${adminTab === 'records' ? 'active' : ''}" data-act="adminTab" data-v="records">出货记录</button><button class="admin-tab ${adminTab === 'finance' ? 'active' : ''}" data-act="adminTab" data-v="finance">资金流水</button><button class="admin-tab ${adminTab === 'messages' ? 'active' : ''}" data-act="adminTab" data-v="messages">奖励邮件</button></div><div>${body}</div>`);
+  openSheet(`<div class="sheet-head"><div><div class="eyebrow">ADMIN CONSOLE</div><h2>管理员后台</h2></div><button class="close" data-act="closeSheet">×</button></div><div class="admin-tabs"><button class="admin-tab ${adminTab === 'overview' ? 'active' : ''}" data-act="adminTab" data-v="overview">总览</button><button class="admin-tab ${adminTab === 'users' ? 'active' : ''}" data-act="adminTab" data-v="users">用户管理</button><button class="admin-tab ${adminTab === 'odds' ? 'active' : ''}" data-act="adminTab" data-v="odds">爆率设置</button><button class="admin-tab ${adminTab === 'records' ? 'active' : ''}" data-act="adminTab" data-v="records">出货记录</button><button class="admin-tab ${adminTab === 'finance' ? 'active' : ''}" data-act="adminTab" data-v="finance">资金流水</button><button class="admin-tab ${adminTab === 'messages' ? 'active' : ''}" data-act="adminTab" data-v="messages">奖励邮件</button></div><div>${body}</div>`);
 }
 function adminSetOdds(poolId,rarity){
   const pool=POOL_MAP[poolId];if(!pool)return;
@@ -4877,7 +4839,6 @@ document.addEventListener('click', function(e) {
     case 'adminSendRewardMail': adminSendRewardMailFromForm(); break;
     case 'adminSaveCashback': adminSaveCashback(); break;
     case 'adminSendCashback': adminSendCashback(el.dataset.name,el.dataset.amount); break;
-    case 'adminSavePrizePrice': { const inp=$('#sheet').querySelector('.admin-prize-price[data-item-id="'+CSS.escape(el.dataset.item)+'"]'); saveAdminPrizePrice(el.dataset.pool,el.dataset.item,inp?inp.value:''); break; }
     case 'adminSetOdds': adminSetOdds(el.dataset.pool, el.dataset.rarity); break;
     case 'adminResetOdds': resetAdminOdds(el.dataset.pool); break;
     case 'adminCreatorToggle': adminCreatorToggle(el.dataset.name); break;
@@ -4899,7 +4860,6 @@ document.addEventListener('click', function(e) {
 $('#sheet').addEventListener('change', function(e) {
   if(e.target && e.target.id==='adminOddsPool'){adminOddsPoolId=e.target.value;renderAdminSheet('odds');}
 });
-$('#sheet').addEventListener('change', function(e) { if(e.target&&e.target.id==='adminPrizePool'){adminPrizePoolId=e.target.value;renderAdminSheet('prices');} });
 document.addEventListener('input', function(e){
   if(e.target && e.target.id==='stashSearchInput'){
     const q=String(e.target.value||'').trim().toLowerCase();
