@@ -5075,10 +5075,12 @@ function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList
         boxeSetCloudStatus('云端账号已恢复');
       } catch (e) {
         console.warn('恢复云端存档失败：', e);
+        const detail = String(e && (e.message || e) || '未知错误');
+        const code = e && e.code ? ' [' + e.code + ']' : '';
         boxeAuthUser = null; boxeCloudAdmin = false;
         $('#app').style.display = 'none';
         $('#auth').classList.add('show');
-        boxeSetCloudStatus('云端存档读取失败，请重新登录；本机备份已保留', true);
+        boxeSetCloudStatus('云端读取失败：' + detail + code + '；本机备份已保留', true);
       }
     }).catch(e => {
       console.warn('恢复云端会话失败', e);
