@@ -1912,6 +1912,8 @@ function boxeSafeUserState(user) {
   const ids = new Set(merged.map(m => m && m.id).filter(Boolean));
   legacy.forEach(m => { if (m && (!m.id || !ids.has(m.id))) merged.push(m); });
   copy.world.inbox = merged;
+  // 全局奖品目录设置随玩家云端存档分发，确保不同设备看到相同价格/价值。
+  copy.__boxeGlobalAdminSettings = JSON.parse(JSON.stringify(DB.adminSettings || {}));
   return copy;
 }
 function boxeRestoreUserInbox(username, state) {
@@ -1958,11 +1960,14 @@ async function boxeLoadAdminUsers() {
   data.forEach(row => {
     if (!row || !row.username || !row.state) return;
     const state = { ...row.state };
+    if (state.__boxeGlobalAdminSettings && typeof state.__boxeGlobalAdminSettings === 'object') DB.adminSettings = state.__boxeGlobalAdminSettings;
+    delete state.__boxeGlobalAdminSettings;
     boxeRestoreUserInbox(row.username, state);
     state.name = row.username;
     delete state.pass;
     DB.users[row.username] = { ...(DB.users[row.username] || {}), ...state, name: row.username };
   });
+  applySavedPoolOdds(); applySavedPrizeOverrides();
 }
 async function boxeLoadUserState(username, localUser) {
   if (!boxeSupabase || !boxeAuthUser) return localUser;
@@ -1973,6 +1978,11 @@ async function boxeLoadUserState(username, localUser) {
     // 本地数据只在云端完全没有该账号记录时，才允许走首次迁移流程（见下方分支）。
     const cloudTime = Date.parse(data.updated_at || '') || 0;
     const cloudState = { ...data.state };
+    if (cloudState.__boxeGlobalAdminSettings && typeof cloudState.__boxeGlobalAdminSettings === 'object') {
+      DB.adminSettings = cloudState.__boxeGlobalAdminSettings;
+      applySavedPoolOdds(); applySavedPrizeOverrides();
+    }
+    delete cloudState.__boxeGlobalAdminSettings;
     boxeRestoreUserInbox(username, cloudState);
     const merged = { ...(localUser || {}), ...cloudState, name: username };
     delete merged.pass;
@@ -2369,6 +2379,18 @@ function applySavedPoolOdds(){
     pool._totalProb=100;
   });
 }
+function applySavedPrizeOverrides(){
+  const overrides=DB&&DB.adminSettings&&DB.adminSettings.prizeOverrides||{};
+  POOLS.forEach(pool=>(pool._items||[]).forEach(it=>{
+    if(!Number.isFinite(Number(it._baseValue))) it._baseValue=Number(it.value)||0;
+    const cfg=overrides[it.id]||{};
+    const actual=Object.prototype.hasOwnProperty.call(cfg,'value')?Number(cfg.value):it._baseValue;
+    const display=Object.prototype.hasOwnProperty.call(cfg,'displayPrice')?Number(cfg.displayPrice):actual;
+    it.value=Number.isFinite(actual)?Math.max(0,actual):it._baseValue;
+    it.displayPrice=Number.isFinite(display)?Math.max(0,display):it.value;
+  }));
+  POOLS.forEach(pool=>{const top=(pool._items||[]).slice().sort((a,b)=>Number(b.displayPrice||b.value)-Number(a.displayPrice||a.value))[0];if(top)pool.heroTop=[top.name,top.icon,top.displayPrice||top.value];});
+}
 function rollItem(pool) {
   const r = Math.random() * 100;
   let acc = 0;
@@ -2761,8 +2783,8 @@ function renderPoolPage() {
       <span class="pp-badge ${RARITY[it.rarity].cls}"><span>${it.rarity}</span></span>
       ${art}
       <div class="pp-card-name">${esc(it.name)}</div>
-      <div class="pp-card-val">RM ${fmt(it.value)}</div>
-      <div class="pp-card-sub">概率 ${it.prob}% · ◆${fmt(it.value)}</div>
+      <div class="pp-card-val">RM ${fmt(it.displayPrice??it.value)}</div>
+      <div class="pp-card-sub">概率 ${it.prob}% · 回收 ◆${fmt(it.value)}</div>
     </div>`;
   }).join('')}</div>`;
 
@@ -4639,6 +4661,8 @@ function renderAdminSheetOriginal(tab) {
       ${groups.map(r=>{const v=Number(cfg[r]??(p.id==='hotbox' ? currentGroupProb(r) : (RARITY_PROB[r]/groups.reduce((s,k)=>s+RARITY_PROB[k],0)*100)));return `<div class="admin-odds-row"><span><b style="color:${rarityColor(r)}">${r}</b> · ${p._items.filter(it=>it.rarity===r).length} 件奖品</span><span><b>${v.toFixed(2)}%</b> <button class="outline" style="padding:6px 10px;margin-left:6px" data-act="adminSetOdds" data-pool="${p.id}" data-rarity="${r}">调整</button></span></div>`;}).join('')}
       <button class="outline" style="width:100%;padding:11px;border-radius:12px;margin-top:12px" data-act="adminResetOdds" data-pool="${p.id}">恢复这个奖池默认概率</button>
       <div class="admin-mini" style="margin-top:10px">注意：这里调整的是本地版本的抽奖权重，不代表外部真实抽奖平台的概率。概率变更会保存在本机数据中。</div></div>`;
+  } else if(tab==='prices') {
+    body=renderAdminPrizePrices();
   } else if(tab==='records') {
     const list=readShipments().slice(0,60);
     body=`<div class="admin-odds-card"><b>最近出货记录（最多60条）</b>${list.length?list.map(x=>`<div class="admin-odds-row"><span><b>${esc(x.nick)}</b><br>${esc(x.pool)} · ${esc(x.item)}<div class="admin-mini">${timeStr(x.ts)}</div></span><b>${esc(x.rarity)}<br>RM ${fmt(x.value||0)}</b></div>`).join(''):'<div class="admin-mini">暂无记录</div>'}</div>`;
@@ -4663,8 +4687,31 @@ function renderAdminSheetOriginal(tab) {
   } else if(tab==='finance') {
     body = renderAdminFinance();
   }
-  openSheet(`<div class="sheet-head"><div><div class="eyebrow">ADMIN CONSOLE</div><h2>管理员后台</h2></div><button class="close" data-act="closeSheet">×</button></div><div class="admin-tabs"><button class="admin-tab ${adminTab === 'overview' ? 'active' : ''}" data-act="adminTab" data-v="overview">总览</button><button class="admin-tab ${adminTab === 'users' ? 'active' : ''}" data-act="adminTab" data-v="users">用户管理</button><button class="admin-tab ${adminTab === 'odds' ? 'active' : ''}" data-act="adminTab" data-v="odds">爆率设置</button><button class="admin-tab ${adminTab === 'records' ? 'active' : ''}" data-act="adminTab" data-v="records">出货记录</button><button class="admin-tab ${adminTab === 'finance' ? 'active' : ''}" data-act="adminTab" data-v="finance">资金流水</button><button class="admin-tab ${adminTab === 'messages' ? 'active' : ''}" data-act="adminTab" data-v="messages">奖励邮件</button></div><div>${body}</div>`);
+  openSheet(`<div class="sheet-head"><div><div class="eyebrow">ADMIN CONSOLE</div><h2>管理员后台</h2></div><button class="close" data-act="closeSheet">×</button></div><div class="admin-tabs"><button class="admin-tab ${adminTab === 'overview' ? 'active' : ''}" data-act="adminTab" data-v="overview">总览</button><button class="admin-tab ${adminTab === 'users' ? 'active' : ''}" data-act="adminTab" data-v="users">用户管理</button><button class="admin-tab ${adminTab === 'odds' ? 'active' : ''}" data-act="adminTab" data-v="odds">爆率设置</button><button class="admin-tab ${adminTab === 'prices' ? 'active' : ''}" data-act="adminTab" data-v="prices">奖品价格</button><button class="admin-tab ${adminTab === 'records' ? 'active' : ''}" data-act="adminTab" data-v="records">出货记录</button><button class="admin-tab ${adminTab === 'finance' ? 'active' : ''}" data-act="adminTab" data-v="finance">资金流水</button><button class="admin-tab ${adminTab === 'messages' ? 'active' : ''}" data-act="adminTab" data-v="messages">奖励邮件</button></div><div>${body}</div>`);
 }
+function adminEditPrizeValue(poolId,itemId){
+  if(!isAdmin(U())){toast('只有管理员可以修改奖品价格');return;}
+  const pool=POOL_MAP[poolId],it=pool&&(pool._items||[]).find(x=>x.id===itemId);if(!it)return;
+  const displayRaw=prompt('设置「'+it.name+'」的显示标价（RM）：',String(Number(it.displayPrice??it.value)||0));
+  if(displayRaw===null)return;
+  const display=Number(displayRaw);if(!Number.isFinite(display)||display<0||display>100000000){toast('显示标价请输入 0–100,000,000');return;}
+  const valueRaw=prompt('设置「'+it.name+'」的实际回收价值（RM）：',String(Number(it.value)||0));
+  if(valueRaw===null)return;
+  const value=Number(valueRaw);if(!Number.isFinite(value)||value<0||value>100000000){toast('实际价值请输入 0–100,000,000');return;}
+  if(!DB.adminSettings)DB.adminSettings={};if(!DB.adminSettings.prizeOverrides)DB.adminSettings.prizeOverrides={};
+  DB.adminSettings.prizeOverrides[itemId]={displayPrice:display,value};
+  applySavedPrizeOverrides();persistNow();
+  toast('奖品标价与实际价值已修改，正在同步云端');
+  renderAdminSheet('prices');if($('#poolPage').classList.contains('show'))renderPoolPage();renderPage(curPage);
+}
+function renderAdminPrizePrices(){
+  const pool=POOL_MAP[adminPricePoolId]||POOLS.find(p=>p.id!=='pointsbox')||POOLS[0];if(!pool)return '<div class="admin-mini">暂无奖池</div>';adminPricePoolId=pool.id;
+  return `<div class="admin-odds-card"><b>🏷️ 奖品价格与价值管理</b><div class="admin-mini" style="margin:6px 0 10px">只有云端管理员可修改。显示标价用于奖品展示；实际回收价值用于出售、回收和相关价值计算。修改不会改变抽奖概率。</div>
+  <select class="admin-pool-select" id="adminPricePool">${POOLS.map(p=>`<option value="${p.id}" ${p.id===pool.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select>
+  ${(pool._items||[]).map(it=>`<div class="admin-odds-row" style="align-items:center"><span style="flex:1;min-width:0"><b>${esc(it.rarity)} · ${esc(it.name)}</b><div class="admin-mini">标价 RM ${fmt(it.displayPrice??it.value)} · 回收 RM ${fmt(it.value)}</div></span><button class="outline" style="padding:8px 11px" data-act="adminEditPrizeValue" data-pool="${pool.id}" data-item="${esc(it.id)}">修改</button></div>`).join('')}
+  <div class="admin-mini" style="margin-top:9px">价格修改会写入管理员云端设置，并随现有玩家云端存档同步；请保持管理员账号在线直到同步完成。</div></div>`;
+}
+let adminPricePoolId=POOLS.find(p=>p.id!=='pointsbox')?.id||POOLS[0]?.id||'';
 function adminSetOdds(poolId,rarity){
   const pool=POOL_MAP[poolId];if(!pool)return;
   const cfg=(DB.adminSettings&&DB.adminSettings.poolOdds&&DB.adminSettings.poolOdds[poolId])||{};
@@ -4711,7 +4758,7 @@ function adminImport() {
   inp.onchange = () => {
     const f = inp.files && inp.files[0]; if (!f) return;
     const r = new FileReader();
-    r.onload = () => { try { const d = JSON.parse(String(r.result)); if (!d || !d.users) { toast('格式不正确'); return; } DB = d; persistNow(); applySavedPoolOdds(); toast('导入成功'); renderAdminSheet('overview'); renderPage(curPage); updateTop(); } catch (e) { toast('导入失败'); } };
+    r.onload = () => { try { const d = JSON.parse(String(r.result)); if (!d || !d.users) { toast('格式不正确'); return; } DB = d; persistNow(); applySavedPoolOdds(); applySavedPrizeOverrides(); toast('导入成功'); renderAdminSheet('overview'); renderPage(curPage); updateTop(); } catch (e) { toast('导入失败'); } };
     r.readAsText(f);
   };
   inp.click();
@@ -4859,6 +4906,7 @@ document.addEventListener('click', function(e) {
     case 'adminSaveCashback': adminSaveCashback(); break;
     case 'adminSendCashback': adminSendCashback(el.dataset.name,el.dataset.amount); break;
     case 'adminSetOdds': adminSetOdds(el.dataset.pool, el.dataset.rarity); break;
+    case 'adminEditPrizeValue': adminEditPrizeValue(el.dataset.pool,el.dataset.item); break;
     case 'adminResetOdds': resetAdminOdds(el.dataset.pool); break;
     case 'adminCreatorToggle': adminCreatorToggle(el.dataset.name); break;
     case 'adminEnterPlayer': adminEnterPlayer(el.dataset.name); break;
@@ -4878,6 +4926,7 @@ document.addEventListener('click', function(e) {
 
 $('#sheet').addEventListener('change', function(e) {
   if(e.target && e.target.id==='adminOddsPool'){adminOddsPoolId=e.target.value;renderAdminSheet('odds');}
+  if(e.target && e.target.id==='adminPricePool'){adminPricePoolId=e.target.value;renderAdminSheet('prices');}
 });
 document.addEventListener('input', function(e){
   if(e.target && e.target.id==='stashSearchInput'){
@@ -5029,7 +5078,7 @@ function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList
 
 /* ========= 启动 ========= */
 (function boot() {
-  const ls = readLS(); if (ls) DB = ls; applySavedPoolOdds();
+  const ls = readLS(); if (ls) DB = ls; applySavedPoolOdds(); applySavedPrizeOverrides();
   // 启动时先显示登录页；不能仅凭本机残留的 DB.current 自动进入空白/旧页面。
   // 只有 Supabase 会话恢复成功，或用户主动选择离线登录后，才进入主应用。
   $('#auth').classList.add('show');
