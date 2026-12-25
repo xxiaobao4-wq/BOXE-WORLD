@@ -1399,7 +1399,26 @@ button:focus-visible,[data-act]:focus-visible,input:focus-visible,select:focus-v
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const $ = s => document.querySelector(s);
-const $$ = s => Array.from(document.querySelectorAll(s));
+const $ = s => Array.from(document.querySelectorAll(s));
+
+// 登录按钮使用捕获阶段委托，避免页面其他组件的事件拦截导致点击无响应。
+document.addEventListener('click', function(e) {
+  const btn = e.target && e.target.closest ? e.target.closest('#authBtn') : null;
+  if (!btn) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  if (typeof handleAuth === 'function') {
+    handleAuth();
+  } else {
+    const err = document.getElementById('authErr');
+    if (err) err.textContent = '登录模块尚未初始化，请刷新页面后重试';
+  }
+}, true);
+document.addEventListener('keydown', function(e) {
+  if (e.key !== 'Enter' || !e.target || e.target.id !== 'authPass') return;
+  e.preventDefault();
+  if (typeof handleAuth === 'function') handleAuth();
+}, true);
 
 /* ========= 自定义确认框 ========= */
 let confirmResolve = null;
@@ -4879,8 +4898,6 @@ $('#sheet').addEventListener('click', function(e) { if (e.target.id === 'sheet')
 let authMode = 'login';
 $('#tabLogin').addEventListener('click', () => { authMode = 'login'; $('#tabLogin').classList.add('active'); $('#tabReg').classList.remove('active'); $('#authBtn').textContent = '进入 BOXÉ WORLD'; $('#authErr').textContent = ''; });
 $('#tabReg').addEventListener('click', () => { authMode = 'reg'; $('#tabReg').classList.add('active'); $('#tabLogin').classList.remove('active'); $('#authBtn').textContent = '创建账号并进入'; $('#authErr').textContent = ''; });
-$('#authBtn').addEventListener('click', handleAuth);
-$('#authPass').addEventListener('keydown', e => { if (e.key === 'Enter') handleAuth(); });
 
 async function handleAuth() {
   const enteredName = $('#authUser').value.trim();
