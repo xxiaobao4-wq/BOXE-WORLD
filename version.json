@@ -1,4 +1,4 @@
 {
-  "version": "4.4.4",
-  "notes": "品牌与余额顶部栏固定显示；积分移到余额下方，并在应用各主页面保持可见。"
+  "version": "4.4.5",
+  "notes": "Apple奖品图片按型号匹配：iPhone 18 Pro、iPhone 18 Pro Max 与 MacBook Pro M5 使用各自对应商品图。"
 }
