@@ -1709,9 +1709,9 @@ function hashStr(s) {
   return Math.abs(h);
 }
 function photoUrl(item) {
-  // Apple Vault：官方单品映射优先于旧数据库图片，避免历史蓝底占位图覆盖真实商品照。
-  if (item && item.poolId === 'apple' && item.name && PHOTO_OVERRIDES[item.name]) return PHOTO_OVERRIDES[item.name];
-  // 其他奖池保留原有优先级，避免影响用户已有商品图片。
+  // 所有奖池统一优先读取逐件核对的单品图片映射，避免旧数据库占位图覆盖正确商品照。
+  if (item && item.name && PHOTO_OVERRIDES[item.name]) return PHOTO_OVERRIDES[item.name];
+  // 未建立官方/商品图映射时，才保留用户数据中原有的独立商品图片。
   if (item && item.img && /^https:\/\//i.test(item.img)) return item.img;
   if (item && item.name && PHOTO_OVERRIDES[item.name]) return PHOTO_OVERRIDES[item.name];
   if (item && item.name && PKM_ARTWORK[item.name]) return PKM_ARTWORK[item.name];
@@ -2524,9 +2524,10 @@ function pkmCardHtml(item) {
   const isSSR = item.rarity === 'A';
   const cls = isUR ? 'holo' : (isSSR ? 'gold' : '');
   const hp = isUR ? 'HP 340' : (isSSR ? 'HP 220' : (item.rarity === 'B' ? 'HP 140' : 'HP 70'));
+  const cardItem = Object.assign({}, item, { poolId: item.poolId || 'pkm' });
   return `<div class="pkm ${cls}">
-    <div class="pkm-head"><b>${esc(item.name)}</b><span class="pkm-hp">${hp}</span></div>
-    <div class="pkm-art">${artImg({ name: item.name, icon: item.icon || '🃏', poolId: 'pkm' })}</div>
+    <div class="pkm-head"><b>${esc(cardItem.name)}</b><span class="pkm-hp">${hp}</span></div>
+    <div class="pkm-art">${artImg(cardItem)}</div>
     <div class="pkm-foot"><span>${item.rarity} CARD</span><span>◆${fmt(item.value)}</span></div>
   </div>`;
 }
@@ -3861,10 +3862,7 @@ function resultCardHtml(it, i, pool) {
   // 没有单品照片时使用带独立名称/图标的本地卡面，不显示空白占位条。
   let imageHtml;
   if (enriched.poolId === 'pkm' || enriched.poolId === 'card') imageHtml = collectibleCardFaceHtml(enriched, i, pool);
-  else {
-    const hasOwnPhoto = !!(enriched.img && /^https:\/\//i.test(enriched.img)) || !!(enriched.name && (PHOTO_OVERRIDES[enriched.name] || PKM_ARTWORK[enriched.name]));
-    imageHtml = hasOwnPhoto ? artImg(enriched) : `<img class="art-img result-local-art" src="${svgFallbackData(enriched)}" alt="${esc(enriched.name || '奖品')}" loading="eager" decoding="async">`;
-  }
+  else imageHtml = artImg(enriched);
   return `<article class="rcard" data-result-item="${esc(enriched.id || (enriched.poolId+'_'+i))}">
     <div class="rcard-art">${imageHtml}<span class="result-rarity" style="background:${rc}">${esc(enriched.rarity || '')}</span></div>
     <div class="rcard-name">${esc(enriched.name)}</div>
