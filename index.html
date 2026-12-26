@@ -1709,7 +1709,9 @@ function hashStr(s) {
   return Math.abs(h);
 }
 function photoUrl(item) {
-  // 顺序：奖品自身照片 -> 对应商品型号照片 -> 宝可梦角色/卡面图 -> 对应盒子实物类别照片。
+  // Apple Vault：官方单品映射优先于旧数据库图片，避免历史蓝底占位图覆盖真实商品照。
+  if (item && item.poolId === 'apple' && item.name && PHOTO_OVERRIDES[item.name]) return PHOTO_OVERRIDES[item.name];
+  // 其他奖池保留原有优先级，避免影响用户已有商品图片。
   if (item && item.img && /^https:\/\//i.test(item.img)) return item.img;
   if (item && item.name && PHOTO_OVERRIDES[item.name]) return PHOTO_OVERRIDES[item.name];
   if (item && item.name && PKM_ARTWORK[item.name]) return PKM_ARTWORK[item.name];
@@ -5298,7 +5300,7 @@ function renderAdminSheet(tab){
 
 /* ========= 在线版本检查（仅更新网页，不改动玩家存档） ========= */
 (function boxeOnlineUpdater(){
-  const APP_VERSION='4.4.6';
+  const APP_VERSION='4.4.7';
   const MANIFEST_URL='./version.json';
   const label=()=>document.getElementById('appVersionLabel');
   let updateReady=false;
