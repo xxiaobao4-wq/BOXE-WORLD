@@ -1,4 +1,4 @@
 {
-  "version": "4.4.6",
-  "notes": "修复 Apple Vault 配件商品图片映射；全站奖品照片仍在逐件补齐与核对中。"
+  "version": "4.4.7",
+  "notes": "修复 Apple Vault 图片优先级：对应商品图片覆盖历史数据库占位图；Apple Vault 图片核对继续进行。"
 }
