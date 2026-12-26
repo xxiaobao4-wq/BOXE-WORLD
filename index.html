@@ -2120,13 +2120,15 @@ async function boxeSaveUserState(username, user) {
 }
 async function boxeSaveAdminUsers() {
   if (!boxeCloudAdmin || !boxeSupabase) throw new Error('当前账号没有云端管理员权限，无法保存其他玩家存档');
+  const skipped = [];
   for (const [username, user] of Object.entries(DB.users || {})) {
     if (!user || username === DB.current) continue;
     const { data, error } = await boxeSupabase.rpc('boxe_admin_save_user_state', { p_username: username, p_state: boxeSafeUserState(user) });
     if (error) throw new Error('保存玩家「' + username + '」失败：' + (error.message || error.details || error.hint || 'Supabase RPC 错误'));
-    // RPC 返回 0 代表没有更新到该玩家的云端记录，不能把它当作同步成功。
-    if (Number(data) < 1) throw new Error('保存玩家「' + username + '」失败：云端找不到该用户名对应的存档（更新行数为 0）。请确认该玩家已注册并完成首次云端登录。');
+    // 本机可能残留尚未注册云端的旧账号；更新行数为 0 只跳过该账号，不应让当前管理员自己的存档也被判定同步失败。
+    if (Number(data) < 1) { skipped.push(username); console.warn('BOXÉ 管理员同步跳过未建立云端存档的账号：', username); }
   }
+  return skipped;
 }
 async function boxeSyncCurrentUser() {
   if (!boxeSupabase || !boxeAuthUser || !DB.current || !DB.users[DB.current] || boxeOfflineMode) return false;
@@ -2139,9 +2141,10 @@ async function boxeSyncCurrentUser() {
   boxeCloudBusy = true;
   try {
     await boxeSaveUserState(DB.current, DB.users[DB.current]);
-    if (boxeCloudAdmin) await boxeSaveAdminUsers();
+    const skippedAdminUsers = boxeCloudAdmin ? await boxeSaveAdminUsers() : [];
     boxeLocalDirty = false;
-    boxeSetCloudStatus('云端存档已保存并回读核对 · ' + new Date(boxeLastCloudSavedAt || Date.now()).toLocaleTimeString());
+    const adminNote = skippedAdminUsers.length ? '；有 ' + skippedAdminUsers.length + ' 个未建立云端档案的旧账号未同步' : '';
+    boxeSetCloudStatus('当前账号云端存档已保存并回读核对 · ' + new Date(boxeLastCloudSavedAt || Date.now()).toLocaleTimeString() + adminNote);
     return true;
   } catch (e) {
     boxeLocalDirty = true;
