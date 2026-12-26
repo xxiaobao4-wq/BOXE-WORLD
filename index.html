@@ -2136,11 +2136,8 @@ async function boxeSyncCurrentUser() {
   if (boxeOfflineMode) { window.boxeLastCloudError='当前账号处于本机离线模式，不能执行云端同步'; boxeSetCloudStatus(window.boxeLastCloudError,true); return false; }
   if (!DB.current) { window.boxeLastCloudError='本机当前账号标识为空，无法确定要同步的账号'; boxeSetCloudStatus(window.boxeLastCloudError,true); return false; }
   if (!DB.users || !DB.users[DB.current]) { window.boxeLastCloudError='本机找不到当前账号存档：'+String(DB.current); boxeSetCloudStatus(window.boxeLastCloudError,true); return false; }
-  if (!navigator.onLine) {
-    boxeLocalDirty = true;
-    boxeSetCloudStatus('目前没有网络：存档暂留本机，联网后会自动补同步', true);
-    return false;
-  }
+  // Android WebView / 部分手机浏览器的 navigator.onLine 可能误报离线；
+  // 手动同步不以该标志拦截，直接请求 Supabase，让真实网络错误进入 catch 并显示。
   if (boxeCloudBusy) { boxeCloudAgain = true; window.boxeLastCloudError='已有一笔云端同步正在进行，请等待完成后再试'; boxeSetCloudStatus(window.boxeLastCloudError,true); return false; }
   boxeCloudBusy = true;
   try {
@@ -5167,7 +5164,7 @@ async function handleAuth() {
 
 async function manualCloudSync(){
   if(boxeOfflineMode||!boxeAuthUser){boxeSetCloudStatus('当前处于本机模式；请联网重新登录云端账号后同步',true);toast('当前没有可用的云端登录会话，请退出后重新登录云端账号');return;}
-  if(!navigator.onLine){boxeSetCloudStatus('设备当前处于离线状态；本机存档保留，联网后再同步',true);toast('目前没有网络连接');return;}
+  // 不用 navigator.onLine 阻止手动同步；移动浏览器可能误报离线，实际请求会返回准确错误。
   window.boxeLastCloudError='';
   boxeSetCloudStatus('正在同步账号存档…');
   const ok=await boxeSyncCurrentUser();
