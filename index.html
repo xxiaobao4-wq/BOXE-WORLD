@@ -2889,15 +2889,17 @@ function renderPoolPage() {
   if (poolFilter !== 'all') list = list.filter(it => it.rarity === poolFilter);
 
   const grid = `<div class="pp-grid">${list.map(it => {
+    // 给每张奖品卡明确附上所属奖池，确保 Apple Vault 官方单品图映射能够覆盖历史数据库占位图。
+    const displayItem = Object.assign({}, it, { poolId: it.poolId || p.id });
     let art;
-    if (p.style === 'card') art = `<div class="pp-card-art" style="padding:5px">${pkmCardHtml(it)}</div>`;
-    else art = `<div class="pp-card-art">${artImg(it)}</div>`;
+    if (p.style === 'card') art = `<div class="pp-card-art" style="padding:5px">${pkmCardHtml(displayItem)}</div>`;
+    else art = `<div class="pp-card-art">${artImg(displayItem)}</div>`;
     return `<div class="pp-card">
-      <span class="pp-badge ${RARITY[it.rarity].cls}"><span>${it.rarity}</span></span>
+      <span class="pp-badge ${RARITY[displayItem.rarity].cls}"><span>${displayItem.rarity}</span></span>
       ${art}
-      <div class="pp-card-name">${esc(it.name)}</div>
-      <div class="pp-card-val">RM ${fmt(it.displayPrice??it.value)}</div>
-      <div class="pp-card-sub">概率 ${it.prob}% · 回收 ◆${fmt(it.value)}</div>
+      <div class="pp-card-name">${esc(displayItem.name)}</div>
+      <div class="pp-card-val">RM ${fmt(displayItem.displayPrice??displayItem.value)}</div>
+      <div class="pp-card-sub">概率 ${displayItem.prob}% · 回收 ◆${fmt(displayItem.value)}</div>
     </div>`;
   }).join('')}</div>`;
 
