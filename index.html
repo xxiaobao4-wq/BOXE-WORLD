@@ -2131,13 +2131,17 @@ async function boxeSaveAdminUsers() {
   return skipped;
 }
 async function boxeSyncCurrentUser() {
-  if (!boxeSupabase || !boxeAuthUser || !DB.current || !DB.users[DB.current] || boxeOfflineMode) return false;
+  if (!boxeSupabase) { window.boxeLastCloudError='Supabase 客户端未初始化：请检查页面中的 Supabase URL 与 anon key 配置'; boxeSetCloudStatus(window.boxeLastCloudError,true); return false; }
+  if (!boxeAuthUser) { window.boxeLastCloudError='没有有效的 Supabase 登录会话：请退出后重新使用云端账号登录'; boxeSetCloudStatus(window.boxeLastCloudError,true); return false; }
+  if (boxeOfflineMode) { window.boxeLastCloudError='当前账号处于本机离线模式，不能执行云端同步'; boxeSetCloudStatus(window.boxeLastCloudError,true); return false; }
+  if (!DB.current) { window.boxeLastCloudError='本机当前账号标识为空，无法确定要同步的账号'; boxeSetCloudStatus(window.boxeLastCloudError,true); return false; }
+  if (!DB.users || !DB.users[DB.current]) { window.boxeLastCloudError='本机找不到当前账号存档：'+String(DB.current); boxeSetCloudStatus(window.boxeLastCloudError,true); return false; }
   if (!navigator.onLine) {
     boxeLocalDirty = true;
     boxeSetCloudStatus('目前没有网络：存档暂留本机，联网后会自动补同步', true);
     return false;
   }
-  if (boxeCloudBusy) { boxeCloudAgain = true; return false; }
+  if (boxeCloudBusy) { boxeCloudAgain = true; window.boxeLastCloudError='已有一笔云端同步正在进行，请等待完成后再试'; boxeSetCloudStatus(window.boxeLastCloudError,true); return false; }
   boxeCloudBusy = true;
   try {
     await boxeSaveUserState(DB.current, DB.users[DB.current]);
