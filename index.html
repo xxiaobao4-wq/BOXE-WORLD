@@ -2146,7 +2146,9 @@ async function boxeSyncCurrentUser() {
   } catch (e) {
     boxeLocalDirty = true;
     console.warn('BOXÉ 云端同步失败：', e);
-    const detail = String(e && (e.message || e) || '未知错误');
+    const detail = String(e && (e.message || e.details || e.hint || e) || '未知错误');
+    window.boxeLastCloudError = detail;
+    console.error('BOXÉ 云端同步详细错误：', detail, e);
     boxeSetCloudStatus('云端保存失败，已保留本机存档，等待重试：' + detail, true);
     return false;
   } finally {
@@ -4803,9 +4805,9 @@ function renderAdminSheetOriginal(tab) {
     });
     if(missingIds)issues.push('发现 '+missingIds+' 件仓库物品缺少唯一编号（不会自动修改）');
     if(negativeBalances)issues.push(negativeBalances+' 个账号余额为负数（请人工核查）');
-    const cloud=typeof boxeOfflineMode!=='undefined'&&boxeOfflineMode?'离线模式':(typeof boxeAuthUser!=='undefined'&&boxeAuthUser?'已登录云端会话':'未检测到云端会话');
+    const cloud=typeof boxeOfflineMode!=='undefined'&&boxeOfflineMode?'离线模式':(typeof boxeAuthUser!=='undefined'&&boxeAuthUser?'已登录云端会话':'未检测到云端会话');const cloudError=String(window.boxeLastCloudError||'');
     body = `<div class="admin-stat-grid"><div class="admin-stat"><div class="k">账号数</div><div class="v">${healthUsers.length}</div></div><div class="admin-stat"><div class="k">累计开盒</div><div class="v">${opens.toLocaleString('en-MY')}</div></div><div class="admin-stat"><div class="k">仓库物品</div><div class="v">${inv.toLocaleString('en-MY')}</div></div><div class="admin-stat"><div class="k">流水记录</div><div class="v">${records.toLocaleString('en-MY')}</div></div></div>
-      <div class="admin-odds-card"><b>检查结果</b><div class="admin-odds-row"><span>账号数据结构</span><b style="color:#27865d">已读取</b></div><div class="admin-odds-row"><span>云端会话状态</span><b>${esc(cloud)}</b></div><div class="admin-odds-row"><span>仓库唯一编号</span><b>${missingIds?'需核查':'未发现缺失'}</b></div><div class="admin-odds-row"><span>负数余额</span><b>${negativeBalances?'需核查':'未发现'}</b></div></div>
+      <div class="admin-odds-card"><b>检查结果</b><div class="admin-odds-row"><span>账号数据结构</span><b style="color:#27865d">已读取</b></div><div class="admin-odds-row"><span>云端会话状态</span><b>${esc(cloud)}</b></div>${cloudError?`<div class="admin-odds-row" style="align-items:flex-start"><span>最近同步错误</span><b style="max-width:65%;white-space:normal;overflow-wrap:anywhere;color:#c44b37">${esc(cloudError)}</b></div>`:''}<div class="admin-odds-row"><span>仓库唯一编号</span><b>${missingIds?'需核查':'未发现缺失'}</b></div><div class="admin-odds-row"><span>负数余额</span><b>${negativeBalances?'需核查':'未发现'}</b></div></div>
       <div class="admin-odds-card"><b>需要人工检查</b><div class="admin-mini">${issues.length?issues.map(x=>'• '+esc(x)).join('<br>'):'当前已加载数据未发现上述常见异常。此项为本地静态检查，不代表 Supabase 线上读写已验证。'}</div></div>
       <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="outline" style="flex:1" data-act="adminExport">导出备份</button><button class="primary" style="flex:1" data-act="manualCloudSync">尝试同步</button></div>`;
   }
@@ -5157,10 +5159,13 @@ async function handleAuth() {
 }
 
 async function manualCloudSync(){
-  if(boxeOfflineMode||!boxeAuthUser){boxeSetCloudStatus('当前处于本机模式；请联网重新登录云端账号后同步',true);toast('当前没有可用的云端登录会话');return;}
+  if(boxeOfflineMode||!boxeAuthUser){boxeSetCloudStatus('当前处于本机模式；请联网重新登录云端账号后同步',true);toast('当前没有可用的云端登录会话，请退出后重新登录云端账号');return;}
+  if(!navigator.onLine){boxeSetCloudStatus('设备当前处于离线状态；本机存档保留，联网后再同步',true);toast('目前没有网络连接');return;}
+  window.boxeLastCloudError='';
   boxeSetCloudStatus('正在同步账号存档…');
   const ok=await boxeSyncCurrentUser();
-  toast(ok?'云端存档同步成功':'云端同步失败，请检查网络与 Supabase 设置');
+  if(ok)toast('云端存档同步成功');
+  else {const detail=String(window.boxeLastCloudError||'未取得 Supabase 错误详情');toast('同步失败：'+detail.slice(0,150));}
 }
 
 function enterApp() {
