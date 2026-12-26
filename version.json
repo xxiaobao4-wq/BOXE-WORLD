@@ -1,4 +1,4 @@
 {
-  "version": "4.4.5",
-  "notes": "Apple奖品图片按型号匹配：iPhone 18 Pro、iPhone 18 Pro Max 与 MacBook Pro M5 使用各自对应商品图。"
+  "version": "4.4.6",
+  "notes": "修复 Apple Vault 配件商品图片映射；全站奖品照片仍在逐件补齐与核对中。"
 }
