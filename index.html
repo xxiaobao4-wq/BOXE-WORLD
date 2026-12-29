@@ -2758,7 +2758,9 @@ function addToInventory(u, item) {
   u.inventory.push({
     uid: uidNum(), itemId: item.id, poolId: item.poolId,
     name: item.name, icon: item.icon, rarity: item.rarity,
-    value: item.value, ts: Date.now()
+    value: item.value, ts: Date.now(),
+    drawNo: Number(item.drawNo)||0,
+    drawCode: String(item.drawCode||'')
   });
 }
 
@@ -2840,7 +2842,7 @@ function readShipments(){
       r.batchItems.forEach(it=>{
         if(!it||!it.name)return;
         const catalog=pool._items.find(x=>x.id===it.itemId||x.name===it.name);
-        rows.push({kind:'real',nick:String(r.userName||u.nick||u.name||'玩家'),pool:pool.name,item:String(it.name),rarity:String(it.rarity||catalog?.rarity||''),value:Number(catalog?.value??it.value)||0,ts:Number(r.ts)||0});
+        rows.push({kind:'real',nick:String(r.userName||u.nick||u.name||'玩家'),pool:pool.name,item:String(it.name),rarity:String(it.rarity||catalog?.rarity||''),value:Number(catalog?.value??it.value)||0,drawNo:Number(it.drawNo)||0,drawCode:String(it.drawCode||(Number(it.drawNo)?String(it.drawNo).padStart(7,'0'):'')),ts:Number(r.ts)||0});
       });
     });
   });
@@ -2848,8 +2850,8 @@ function readShipments(){
   return rows.sort((a,b)=>b.ts-a.ts).filter(x=>{const k=[x.nick,x.pool,x.item,x.ts].join('|');if(seen.has(k))return false;seen.add(k);return true;}).slice(0,100);
 }
 function pushShipment(entry){return entry;}
-function recordRealShipment(u,p,it){const ts=Date.now(),shipmentId='SHP-'+ts.toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase();if(!Array.isArray(u.prizeRecords))u.prizeRecords=[];const prize={id:shipmentId,poolId:p.id,pool:p.name,itemId:it.id,item:it.name,rarity:it.rarity,value:Number(it.value)||0,icon:it.icon||'',ts,shipping:{status:'待发货',carrier:'',trackingNo:'',updatedAt:ts,events:[{status:'待发货',note:'奖品已入库，等待管理员安排发货',ts}]}};u.prizeRecords.unshift(prize);if(u.prizeRecords.length>1000)u.prizeRecords.length=1000;addRecord(u,'prize',p.name+' · '+it.name,0,{id:shipmentId,ts,rarity:it.rarity,value:Number(it.value)||0,pool:p.name,item:it.name,status:'待发货',shipping:JSON.parse(JSON.stringify(prize.shipping))});}
-function shipmentHtml(limit=8,poolId=null,rarity=null){let list=readShipments();if(poolId)list=list.filter(x=>x.pool===POOL_MAP[poolId]?.name);if(rarity)list=list.filter(x=>x.rarity===rarity);if(!list.length)return `<div class="shipment-line">${rarity==='SP'?'暂时还没有 SP 出货记录':poolId?'这个盒子还没有出货记录':'完成抽取后，最新中奖动态会显示在这里'}</div>`;return list.slice(0,limit).map(x=>`<div class="shipment-line ${x.rarity==='SP'?'sp-shipment':''}"><b>${esc(x.nick)}</b><span>在 ${esc(x.pool)} 获得</span><b>${esc(x.item)}</b><span class="shipment-rarity">${esc(x.rarity)}</span><small>RM ${fmt(x.value||0)} · ${timeStr(x.ts)}</small></div>`).join('');}
+function recordRealShipment(u,p,it){const ts=Date.now(),shipmentId='SHP-'+ts.toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase();if(!Array.isArray(u.prizeRecords))u.prizeRecords=[];const prize={id:shipmentId,poolId:p.id,pool:p.name,itemId:it.id,item:it.name,rarity:it.rarity,value:Number(it.value)||0,icon:it.icon||'',drawNo:Number(it.drawNo)||0,drawCode:String(it.drawCode||''),ts,shipping:{status:'待发货',carrier:'',trackingNo:'',updatedAt:ts,events:[{status:'待发货',note:'奖品已入库，等待管理员安排发货',ts}]}};u.prizeRecords.unshift(prize);if(u.prizeRecords.length>1000)u.prizeRecords.length=1000;addRecord(u,'prize',p.name+' · '+it.name,0,{id:shipmentId,ts,rarity:it.rarity,value:Number(it.value)||0,pool:p.name,item:it.name,status:'待发货',shipping:JSON.parse(JSON.stringify(prize.shipping))});}
+function shipmentHtml(limit=8,poolId=null,rarity=null){let list=readShipments();if(poolId)list=list.filter(x=>x.pool===POOL_MAP[poolId]?.name);if(rarity)list=list.filter(x=>x.rarity===rarity);if(!list.length)return `<div class="shipment-line">${rarity==='SP'?'暂时还没有 SP 出货记录':poolId?'这个盒子还没有出货记录':'完成抽取后，最新中奖动态会显示在这里'}</div>`;return list.slice(0,limit).map(x=>`<div class="shipment-line ${x.rarity==='SP'?'sp-shipment':''}"><b>${esc(x.nick)}</b><span>在 ${esc(x.pool)} 获得</span><b>${esc(x.item)}</b><span class="shipment-rarity">${esc(x.rarity)}</span><small>${x.drawCode?'编号 '+esc(x.drawCode)+' · ':''}RM ${fmt(x.value||0)} · ${timeStr(x.ts)}</small></div>`).join('');}
 function marketActivityHtml(limit=5){
   const rows=(Array.isArray(DB.marketHistory)?DB.marketHistory:[]).filter(x=>x&&x.kind==='sale'&&x.ts).sort((a,b)=>Number(b.ts)-Number(a.ts)).slice(0,limit);
   if(!rows.length)return '<div class="shipment-line">商品成交后，会在这里显示买家与商品动态</div>';
@@ -2950,7 +2952,7 @@ function renderCollectionStats(){
   const rarityRows=Object.entries(byRarity).map(([k,v])=>`<div class="listrow"><span><b style="color:${rarityColor(k)}">${k}</b> 命中</span><b>${v} 次</b></div>`).join('');
   const poolRows=poolStats.length?poolStats.map(x=>`<div class="listrow"><span>${esc(x.name)}</span><b>${x.total.toLocaleString('en-MY')} 抽</b></div>`).join(''):'<div class="muted">完成抽取后，这里会显示各系列统计。</div>';
   const gapRows=poolStats.map(x=>{const st=u.drawStats[x.id]||{};const avgGap=a=>Array.isArray(a)&&a.length?Math.round(a.reduce((n,v)=>n+(Number(v)||0),0)/a.length):0;return `<div class="listrow"><span>${esc(x.name)} · SP / A 平均间隔</span><b>${avgGap(st.urGaps)||'—'} / ${avgGap(st.ssrGaps)||'—'} 抽</b></div>`}).join('')||'<div class="muted">暂无可计算的命中间隔。</div>';
-  const recent=drawRecords.slice(0,12).map(r=>`<div class="listrow"><span>${esc(r.title||'开盒')}<small class="muted" style="display:block">${timeStr(r.ts)} · ${Number(r.batchCount)||1} 次</small></span><b>${r.batchId?esc(r.batchId.slice(-8)):'已记录'}</b></div>`).join('')||'<div class="muted">暂无抽取记录</div>';
+  const recent=drawRecords.slice(0,12).map(r=>`<div class="listrow"><span>${esc(r.title||'开盒')}<small class="muted" style="display:block">${timeStr(r.ts)} · ${Number(r.batchCount)||1} 次 · 编号 ${String(r.drawStart||1).padStart(7,'0')}–${String(r.drawEnd||r.drawStart||1).padStart(7,'0')}</small></span><b>${r.batchId?esc(r.batchId.slice(-8)):'已记录'}</b></div>`).join('')||'<div class="muted">暂无抽取记录</div>';
   $('#stashBody').innerHTML=`<div class="collection-stat-grid"><div class="collection-stat"><b>${drawCount.toLocaleString('en-MY')}</b><span>记录累计抽数</span></div><div class="collection-stat"><b>${u.inventory.length.toLocaleString('en-MY')}</b><span>仓库物品</span></div><div class="collection-stat"><b>${records.length.toLocaleString('en-MY')}</b><span>交易与抽取记录</span></div></div><div class="collect-hub"><h3>📊 收藏与抽取数据中心</h3><p>统计来自当前账号保存的抽取流水与仓库数据。每批抽取记录保留抽取数量、奖品等级与时间。</p></div><section class="panel"><div class="sect-head"><h3>稀有度命中（可见记录）</h3></div>${rarityRows}<p class="muted" style="font-size:11px;margin-top:8px">提示：仅统计流水中保留的明细；早期没有逐件明细的旧记录不会被推算成命中。</p></section><section class="panel"><div class="sect-head"><h3>系列累计抽数</h3></div>${poolRows}</section><section class="panel"><div class="sect-head"><h3>SP / A 平均命中间隔</h3></div>${gapRows}</section><section class="panel"><div class="sect-head"><h3>最近抽取批次</h3></div>${recent}</section><button class="outline" style="width:100%;padding:12px;border-radius:13px;margin-top:10px" data-act="exportDrawStats">📥 导出抽取统计 JSON</button>`;
 }
 
@@ -3270,7 +3272,7 @@ function renderDrawRecordSheet(poolId) {
   const recentRows = recent.length ? recent.map(r => `
     <div class="dr-list-row">
       <div class="dr-thumb">${artImg({ name: r.name, icon: r.icon, poolId: poolId })}</div>
-      <div class="dr-list-main"><b>${esc(r.name)}</b><span>${r.rarity} · ${timeStr(r.ts)}${r.drawNo ? ' · 第 ' + fmt(r.drawNo) + ' 抽' : ''}</span></div>
+      <div class="dr-list-main"><b>${esc(r.name)}</b><span>${r.rarity} · 编号 ${String(r.drawNo||0).padStart(7,'0')} · ${timeStr(r.ts)}</span></div>
       <div class="dr-list-right" style="color:${rarityColor(r.rarity)}">◆${fmt(r.value)}</div>
     </div>`).join('') : `<div class="muted" style="text-align:center;padding:18px 0">暂无抽奖记录</div>`;
 
@@ -3909,11 +3911,13 @@ async function buyPool(poolId, n, confirmed = false) {
   const results = [];
   const dst = ensureDrawStats(u, poolId);
   for (let i = 0; i < n; i++) {
-    const it = rollItem(p);
+    const it = Object.assign({}, rollItem(p));
+    dst.total++;
+    it.drawNo = Number(dst.total)||1;
+    it.drawCode = String(it.drawNo).padStart(7,'0');
     results.push(it);
     addToInventory(u, it);
     recordRealShipment(u,p,it);
-    dst.total++;
     dst.sinceUR++;
     dst.sinceSSR++;
     if (it.rarity === 'SP') {
@@ -3949,7 +3953,7 @@ async function buyPool(poolId, n, confirmed = false) {
 
   dst.totalBatches = Number(dst.totalBatches || 0) + 1;
   const batchId = 'DRAW-' + Date.now() + '-' + Math.random().toString(36).slice(2,7).toUpperCase();
-  addRecord(u, pointsMode?'points_open':'open', p.name + ' · 开' + n + '次', -cost, { currency:pointsMode?'积分':'RM', batchId, poolId, batchCount:n, drawStart:Math.max(1, Number(dst.total||0)-n+1), drawEnd:Number(dst.total||0), batchItems:results.map((it,index)=>({index:index+1,name:String(it.name||'奖品'),value:Number(it.value||0),rarity:String(it.rarity||''),itemId:it.id||''})), batchReward:results.reduce((sum,it)=>sum+Number(it.value||0),0) });
+  addRecord(u, pointsMode?'points_open':'open', p.name + ' · 开' + n + '次', -cost, { currency:pointsMode?'积分':'RM', batchId, poolId, batchCount:n, drawStart:Math.max(1, Number(dst.total||0)-n+1), drawEnd:Number(dst.total||0), batchItems:results.map((it,index)=>({index:index+1,name:String(it.name||'奖品'),value:Number(it.value||0),rarity:String(it.rarity||''),itemId:it.id||'',drawNo:Number(it.drawNo)||0,drawCode:String(it.drawCode||'')})), batchReward:results.reduce((sum,it)=>sum+Number(it.value||0),0) });
   // 先排入本机存档（合并写入，不阻塞当前点击帧），确保余额、奖品、抽取流水在结果页显示前已进入保存队列。
   // 不在抽奖热路径重新渲染整张奖池，避免奖品网格较大时阻塞交互。
   persist();
@@ -4140,6 +4144,7 @@ function resultCardHtml(it, i, pool) {
     <div class="rcard-art">${imageHtml}<span class="result-rarity" style="background:${rc}">${esc(enriched.rarity || '')}</span></div>
     <div class="rcard-name">${esc(enriched.name)}</div>
     <div class="rcard-val">RM ${fmt(enriched.value)}</div>
+    <div class="rcard-serial" style="font-size:10px;color:#9a7444;font-weight:800;letter-spacing:1px;margin-top:4px">NO. ${esc(enriched.drawCode||String(enriched.drawNo||'').padStart(7,'0'))}</div>
   </article>`;
 }
 function revealResults(pool, results, instant = false) {
