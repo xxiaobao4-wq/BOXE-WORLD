@@ -840,6 +840,25 @@ button:disabled{cursor:default}
 .me-action-tile small{font-size:9px;color:#9b8b81;line-height:1.2}
 .me-action-tile #meMailEntryDot{position:absolute;top:9px;right:13px}
 @media(max-width:380px){.me-action-grid{gap:8px 5px}.me-action-tile{min-height:96px}.me-action-tile b{font-size:11px}}
+
+/* BOXÉ premium center feedback modal + tactile interactions */
+html{scroll-behavior:smooth}
+body{-webkit-tap-highlight-color:transparent}
+button,[data-act]{transition:transform .16s cubic-bezier(.2,.8,.2,1),filter .16s,box-shadow .16s}
+button:active,[data-act]:active{transform:scale(.965);filter:brightness(.97)}
+.success-overlay{position:fixed;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(34,22,18,.52);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);opacity:0;visibility:hidden;transition:opacity .22s ease,visibility .22s ease}
+.success-overlay.show{opacity:1;visibility:visible}
+.success-card{position:relative;overflow:hidden;width:min(350px,100%);padding:27px 23px 22px;border:1px solid rgba(255,255,255,.85);border-radius:27px;background:linear-gradient(155deg,#fffefa 0%,#fff6ed 58%,#f8edff 100%);text-align:center;box-shadow:0 24px 70px rgba(32,17,12,.28);transform:translateY(22px) scale(.94);transition:transform .32s cubic-bezier(.18,1.25,.35,1)}
+.success-overlay.show .success-card{transform:translateY(0) scale(1)}
+.success-glow{position:absolute;width:190px;height:190px;left:50%;top:-130px;transform:translateX(-50%);border-radius:50%;background:rgba(255,174,103,.27);filter:blur(8px);pointer-events:none}
+.success-mark{position:relative;display:grid;place-items:center;width:68px;height:68px;margin:0 auto 13px;border-radius:23px;background:linear-gradient(145deg,#ff9a55,#e94d27);color:white;font-size:34px;font-weight:1000;box-shadow:0 10px 24px rgba(225,82,39,.28),inset 0 1px 0 #ffffff80}
+.success-kicker{font-size:9px;font-weight:1000;letter-spacing:2px;color:#bd7657}
+.success-card h3{margin:7px 0 8px;font-size:21px;font-weight:1000;color:#34251f}
+.success-card p{margin:0;color:#88766d;font-size:13px;line-height:1.65;white-space:pre-line}
+.success-extra{margin-top:14px;padding:12px;border:1px solid #f1dfd2;border-radius:15px;background:#fff9f3;color:#9a482a;font-size:17px;font-weight:1000}
+.success-ok{width:100%;margin-top:20px;padding:14px 18px;border-radius:16px;background:linear-gradient(110deg,#ff8747,#e94a24);color:#fff;font-size:14px;font-weight:1000;box-shadow:0 9px 20px rgba(224,67,28,.24)}
+.success-ok:active{transform:scale(.975)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.success-overlay,.success-card{transition:none}}
 </style>
 <style id="boxe-premium-24">
 /* BOXÉ WORLD 2.4 PREMIUM full interface refresh */
@@ -1438,6 +1457,16 @@ button:focus-visible,[data-act]:focus-visible,input:focus-visible,select:focus-v
 
 <div class="toast" id="toast"></div>
 
+<div id="successOverlay" class="success-overlay" aria-hidden="true">
+  <div class="success-card" role="dialog" aria-modal="true" aria-labelledby="successTitle">
+    <div class="success-glow"></div><div class="success-mark" id="successIcon">✓</div>
+    <div class="success-kicker">BOXÉ WORLD · NOTICE</div>
+    <h3 id="successTitle">操作完成</h3>
+    <p id="successText">你的操作已成功完成。</p>
+    <div class="success-extra" id="successExtra" hidden></div>
+    <button type="button" class="success-ok" id="successOk">太好了</button>
+  </div>
+</div>
 <div id="confirmOverlay" class="confirm-overlay">
   <div class="confirm-box">
     <h3 id="confirmTitle">确认</h3>
@@ -3093,7 +3122,7 @@ function claimCollectionTask(id){
   const valid={view_album:true,unique_3:unique>=3,sp_card:ownedCards.some(x=>x.rarity==='SP')};
   const labels={view_album:'收藏观察员',unique_3:'初级卡牌收藏家',sp_card:'闪耀收藏家'};
   const key=today+'_'+id;if(!valid[id]||meta.claimed[key]){toast('任务尚未达成或已领取');return;}
-  meta.claimed[key]=true;if(!meta.badges.includes(labels[id]))meta.badges.push(labels[id]);persistNow();toast('徽章已加入收藏！');renderCollectionTasks();updateNotificationDots();
+  meta.claimed[key]=true;if(!meta.badges.includes(labels[id]))meta.badges.push(labels[id]);persistNow();showSuccessModal('徽章已收藏！','新的收藏徽章已经加入你的个人成就。',labels[id],'🏅');renderCollectionTasks();updateNotificationDots();
 }
 function renderCollectionRanking(){
   const rows=Object.values(DB.users||{}).map(u=>{const inv=Array.isArray(u.inventory)?u.inventory:[];const cards=inv.filter(x=>x.poolId==='pkm'||x.poolId==='card');return {nick:u.nick||u.name||'收藏家',unique:new Set(cards.map(x=>x.itemId||x.name)).size,total:cards.length,sp:cards.filter(x=>x.rarity==='SP').length}}).sort((a,b)=>b.unique-a.unique||b.sp-a.sp||b.total-a.total);
@@ -4622,9 +4651,7 @@ async function worldClaimMessage(id){
     return;
   }
   renderWorld();updateTop();
-  toast(boxeSupabase && boxeAuthUser && !boxeOfflineMode
-    ? '领取成功！获得 ◆ '+fmt(amount)+' 水晶，云端已保存'
-    : '领取成功！获得 ◆ '+fmt(amount)+' 水晶，本机已保存');
+  showSuccessModal('领取成功！','奖励已经加入你的账户余额。', '＋ '+fmt(amount)+' 水晶', '✓');
 }
 
 
@@ -4662,7 +4689,7 @@ async function worldClaimAllMessages(){
     renderWorld();updateTop();return;
   }
   renderWorld();renderMe();updateTop();
-  toast('一键领取成功！共获得 ◆ '+fmt(total)+' 水晶，领取 '+pending.length+' 封邮件');
+  showSuccessModal('奖励全部领取！','所有可领取邮件已处理完成。','＋ '+fmt(total)+' 水晶 · '+pending.length+' 封邮件','🎁');
 }
 
 
@@ -5598,6 +5625,25 @@ $('#searchInput').addEventListener('input', function() {
     renderMall();
   }, 220);
 });
+
+/* ========= Premium success feedback ========= */
+let successModalTimer=null;
+function showSuccessModal(title,message,extra,icon){
+  const overlay=$('#successOverlay');if(!overlay)return;
+  $('#successTitle').textContent=title||'操作完成';
+  $('#successText').textContent=message||'你的操作已成功完成。';
+  $('#successIcon').textContent=icon||'✓';
+  const ex=$('#successExtra');ex.textContent=extra||'';ex.hidden=!extra;
+  overlay.classList.add('show');overlay.setAttribute('aria-hidden','false');
+  clearTimeout(successModalTimer);
+}
+function closeSuccessModal(){
+  const overlay=$('#successOverlay');if(!overlay)return;
+  overlay.classList.remove('show');overlay.setAttribute('aria-hidden','true');
+}
+$('#successOk').addEventListener('click',closeSuccessModal);
+$('#successOverlay').addEventListener('click',e=>{if(e.target.id==='successOverlay')closeSuccessModal();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSuccessModal();});
 
 /* ========= Toast ========= */
 let toastTimer = null;
