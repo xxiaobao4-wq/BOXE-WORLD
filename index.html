@@ -2916,7 +2916,7 @@ function shipmentHtml(limit=8,poolId=null,rarity=null){
   return list.slice(0,limit).map(x=>{
     const key=String(x.drawCode||x.id||[x.ts,x.nick,x.item].join('_')).replace(/[^a-zA-Z0-9_-]/g,'_');
     return `<div class="shipment-line ${x.rarity==='SP'?'sp-shipment':''}" data-feed-key="${esc(key)}"><b>${x.avatar?esc(x.avatar)+' ':''}${esc(x.nick)}</b><span>在 ${esc(x.pool)} 获得</span><b>${esc(x.item)}</b><span class="shipment-rarity">${esc(x.rarity)}</span><small>${x.drawCode?'编号 '+esc(x.drawCode)+' · ':''}RM ${fmt(x.value||0)} · ${timeStr(x.ts)}${x.kind==='activity'?' · 平台活动角色':''}</small></div>`;
-  }).join('')+(list.some(x=>x.kind==='activity')?'<div class="muted" style="font-size:9px;padding:5px 2px">活动角色动态不计入真实账户、仓库及订单</div>':'');
+  }).join('');
 }
 function patchShipmentList(container,html){
   if(!container)return;
