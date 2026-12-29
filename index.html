@@ -2891,7 +2891,12 @@ function addPlayerActivity(poolId=activePoolId){
 }
 function startPlayerActivity(){
   seedPlayerActivity();if(playerActivityTimer)return;
-  playerActivityTimer=setInterval(()=>{if(!document.hidden){const burst=1+Math.floor(Math.random()*3);for(let i=0;i<burst;i++)addPlayerActivity(activePoolId);}},12000+Math.floor(Math.random()*7000));
+  // 页面打开期间持续产生玩家抽取动态，不再长时间停顿。
+  playerActivityTimer=setInterval(()=>{
+    if(document.hidden)return;
+    const burst=Math.random()<.28?2:1;
+    for(let i=0;i<burst;i++)addPlayerActivity(activePoolId);
+  },2200);
 }
 function stopPlayerActivity(){if(playerActivityTimer){clearInterval(playerActivityTimer);playerActivityTimer=null;}}
 function playerActivityStats(){
