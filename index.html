@@ -2883,19 +2883,20 @@ function seedPlayerActivity(){
   }
   rows.sort((a,b)=>b.ts-a.ts);savePlayerActivity(rows);return rows;
 }
-function addPlayerActivity(poolId=activePoolId){
+function addPlayerActivity(poolId=activePoolId,refresh=true){
   const rows=readPlayerActivity();const e=makePlayerActivity(poolId&&Math.random()<.82?poolId:null);
   if(!e)return;rows.unshift(e);savePlayerActivity(rows);addPlayerActivityTotal(e.poolId,1);
-  refreshShipmentPanels();
-  if(activePoolId)refreshBoxLiveStats(activePoolId);
+  if(refresh){refreshShipmentPanels();if(activePoolId)refreshBoxLiveStats(activePoolId);}
 }
 function startPlayerActivity(){
   seedPlayerActivity();if(playerActivityTimer)return;
-  // 固定每 0.5 秒产生两笔活动抽取，不随机改变频率或每批数量。
+  // 固定每 0.5 秒增加两笔；同一批只刷新一次界面，避免反复重建造成闪屏。
   playerActivityTimer=setInterval(()=>{
     if(document.hidden)return;
-    addPlayerActivity(activePoolId);
-    addPlayerActivity(activePoolId);
+    addPlayerActivity(activePoolId,false);
+    addPlayerActivity(activePoolId,false);
+    refreshShipmentPanels();
+    if(activePoolId)refreshBoxLiveStats(activePoolId);
   },500);
 }
 function stopPlayerActivity(){if(playerActivityTimer){clearInterval(playerActivityTimer);playerActivityTimer=null;}}
@@ -3131,7 +3132,12 @@ function boxLiveStatsHtml(poolId){
   const activityCount=getPlayerActivityTotal(poolId),realCount=fmt(getBoxCount(poolId));return `<div class="box-live-stats" id="boxLiveStats"><div><strong>${fmt(getBoxCount(poolId)+activityCount)}</strong><small>累计开盒参与</small></div><div style="text-align:center"><strong>${fmt(activityCount)}</strong><small>玩家活动抽取</small></div><div style="text-align:right"><strong>${fmt(readShipments().filter(x=>x.pool===POOL_MAP[poolId]?.name&&x.kind==='real').length)}</strong><small>真实出货记录</small></div><div style="grid-column:1/-1;text-align:center;font-size:9px;color:#9b8c82">真实开盒 ${realCount} 次 · 平台活动角色抽取 ${fmt(activityCount)} 次</div></div>`;
 }
 function refreshBoxLiveStats(poolId){
-  const el=$('#boxLiveStats');if(el&&activePoolId===poolId)el.outerHTML=boxLiveStatsHtml(poolId);
+  const el=$('#boxLiveStats');if(!el||activePoolId!==poolId)return;
+  const cells=el.children,activityCount=getPlayerActivityTotal(poolId),realCount=getBoxCount(poolId);
+  if(cells[0]?.querySelector('strong'))cells[0].querySelector('strong').textContent=fmt(realCount+activityCount);
+  if(cells[1]?.querySelector('strong'))cells[1].querySelector('strong').textContent=fmt(activityCount);
+  if(cells[2]?.querySelector('strong'))cells[2].querySelector('strong').textContent=fmt(readShipments().filter(x=>x.pool===POOL_MAP[poolId]?.name&&x.kind==='real').length);
+  if(cells[3])cells[3].textContent='真实开盒 '+fmt(realCount)+' 次 · 平台活动角色抽取 '+fmt(activityCount)+' 次';
 }
 let aiRoomTimer=null, aiRoomStepTimer=null;
 const AI_ROOM_NAMES=['Leo','Mika','小熊','阿杰','Kiki','Ken','小雨','收藏家'];
