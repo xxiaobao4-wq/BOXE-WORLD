@@ -829,6 +829,17 @@ button:disabled{cursor:default}
 
 #boxeUpdateNotice{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:260;display:none;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:#33233b;color:#fff;box-shadow:0 12px 32px #24152b55}
 #boxeUpdateNotice.show{display:flex}#boxeUpdateNotice .bu-copy{flex:1;min-width:0;font-size:12px}#boxeUpdateNotice button{background:#fff;color:#6c3b70;border-radius:12px;padding:9px 12px;font-weight:900;white-space:nowrap}
+
+/* BOXÉ personal hub: compact icon-first shortcuts */
+.me-tools-panel{padding:16px!important;background:linear-gradient(145deg,#fffdf9 0%,#fff7ef 100%);border:1px solid #f0e3d6}
+.me-action-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 8px;margin-top:13px}
+.me-action-tile{position:relative;display:flex;min-width:0;min-height:104px;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:11px 3px;border:1px solid #f0e6dd;border-radius:17px;background:linear-gradient(180deg,#fff 0%,#fffaf5 100%);color:var(--ink,#342b28);box-shadow:0 3px 10px rgba(83,55,35,.045);cursor:pointer}
+.me-action-tile:active{transform:scale(.97);background:#fff1e5}
+.me-action-icon{display:grid;place-items:center;width:43px;height:43px;border-radius:14px;font-size:22px}
+.me-action-tile b{font-size:12px;line-height:1.2;white-space:nowrap}
+.me-action-tile small{font-size:9px;color:#9b8b81;line-height:1.2}
+.me-action-tile #meMailEntryDot{position:absolute;top:9px;right:13px}
+@media(max-width:380px){.me-action-grid{gap:8px 5px}.me-action-tile{min-height:96px}.me-action-tile b{font-size:11px}}
 </style>
 <style id="boxe-premium-24">
 /* BOXÉ WORLD 2.4 PREMIUM full interface refresh */
@@ -1167,25 +1178,18 @@ button:focus-visible,[data-act]:focus-visible,input:focus-visible,select:focus-v
   <main id="page-me" class="page">
     <div class="page-title">我的</div>
     <section class="panel" id="meProfile"></section>
-    <section class="panel">
-      <div class="sect-head"><h2>会员与成长</h2><span class="muted">个人等级与收藏进度</span></div>
-      <div class="listrow me-entry" data-act="nav" data-page="level" style="cursor:pointer"><span><b>👑🏆 会员成长等级</b><small class="muted" style="display:block;margin-top:4px">VIP 与收藏家成长合并 · 60 级专属奖励</small></span><b>›</b></div>
-    </section>
-    <section class="panel">
-      <div class="sect-head"><h2>消息与服务</h2></div>
-      <div class="listrow me-entry" data-act="nav" data-page="mail" style="cursor:pointer"><span><b>📩 邮件中心</b><small class="muted" style="display:block;margin-top:4px">查看账户消息、领取奖励与管理邮件</small></span><b>›</b><span id="meMailEntryDot"></span></div>
-      <div class="listrow me-entry" data-act="nav" data-page="settings" style="cursor:pointer"><span><b>⚙️ 设置中心</b><small class="muted" style="display:block;margin-top:4px">云端同步、动画、音效、版本更新与安全设置</small></span><b>›</b></div>
-    </section>
-<section class="panel" id="meAdminPanel" style="display:none">
-      <div class="sect-head"><h2>管理员</h2><span class="vip-badge" style="background:#d84315">ADMIN</span></div>
-      <div class="listrow" data-act="openAdmin"><span>🛠️ 管理员后台 · 用户/爆率/记录</span><b>›</b></div>
-    </section>
-<section class="panel">
-      <div class="sect-head"><h2>功能</h2></div>
-      <div class="listrow" data-act="nav" data-page="wallet"><span>💰 我的钱包</span><b>›</b></div>
-      <div class="listrow" data-act="records"><span>📜 交易记录</span><b>›</b></div>
-      <div class="listrow" data-act="editNick"><span>✏️ 修改昵称</span><b>›</b></div>
-      <div class="listrow" data-act="logout"><span>🚪 退出登录</span><b>›</b></div>
+    <section class="panel me-tools-panel">
+      <div class="sect-head"><div><h2>快捷功能</h2><small class="muted">常用入口，一触即达</small></div><span class="vip-badge">BOXÉ HUB</span></div>
+      <div class="me-action-grid">
+        <button class="me-action-tile" data-act="nav" data-page="level"><span class="me-action-icon" style="background:#fff0dc">👑</span><b>会员成长</b><small>等级与奖励</small></button>
+        <button class="me-action-tile" data-act="nav" data-page="mail"><span class="me-action-icon" style="background:#f2eaff">📩</span><b>邮件中心</b><small>消息与礼物</small><i id="meMailEntryDot"></i></button>
+        <button class="me-action-tile" data-act="nav" data-page="settings"><span class="me-action-icon" style="background:#e8f3ff">⚙️</span><b>设置中心</b><small>偏好与安全</small></button>
+        <button class="me-action-tile" data-act="nav" data-page="wallet"><span class="me-action-icon" style="background:#e9f7ef">💎</span><b>我的钱包</b><small>余额与明细</small></button>
+        <button class="me-action-tile" data-act="records"><span class="me-action-icon" style="background:#fff0ed">📜</span><b>交易记录</b><small>收支查询</small></button>
+        <button class="me-action-tile" data-act="editNick"><span class="me-action-icon" style="background:#f4efff">✏️</span><b>修改昵称</b><small>个人资料</small></button>
+        <button class="me-action-tile" data-act="logout"><span class="me-action-icon" style="background:#f1f1f1">↪️</span><b>退出登录</b><small>安全退出</small></button>
+        <button class="me-action-tile" id="meAdminPanel" data-act="openAdmin" style="display:none"><span class="me-action-icon" style="background:#fff0dc">🛠️</span><b>管理后台</b><small>平台管理</small></button>
+      </div>
     </section>
   </main>
 
@@ -3141,7 +3145,7 @@ function renderMe() {
   if (as) as.classList.toggle('on', !!u.settings.anim);
   if (ss) ss.classList.toggle('on', !!u.settings.sound);
   if (fs) fs.classList.toggle('on', !!u.settings.fastMode);
-  $('#meAdminPanel').style.display = isAdmin(u) ? 'block' : 'none';
+  const adminTile=$('#meAdminPanel'); if(adminTile)adminTile.style.display = isAdmin(u) ? 'flex' : 'none';
 }
 
 
