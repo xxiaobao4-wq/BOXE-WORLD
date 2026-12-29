@@ -2936,7 +2936,7 @@ function renderStashItems() {
   if (!list.length) {
     body = `<div class="panel" style="text-align:center;color:#9a8880;padding:36px 16px"><div style="font-size:38px">📦</div><div style="margin-top:8px;font-weight:800">仓库空空如也</div><div class="muted" style="margin-top:4px">去商城开一个盲盒吧</div><button class="primary" style="margin-top:16px;padding:11px 22px;border-radius:14px" data-act="nav" data-page="mall">前往商城</button></div>`;
   } else {
-    body = `<div class="stash-grid">${list.map(it => { const isSel = selected.has(it.uid); const poolLabel=POOL_MAP[it.poolId]?.name||it.poolId||''; return `<div class="itemcard ${batchMode && isSel ? 'sel' : ''}" data-act="item" data-uid="${esc(it.uid)}" data-stash-search="${esc((it.name||'')+' '+poolLabel+' '+(it.rarity||''))}">${batchMode ? `<div class="selbox">${isSel ? '✓' : ''}</div>` : ''}<div class="iart">${artImg(it)}</div><div class="iname">${esc(it.name)}</div><div class="irar" style="color:${rarityColor(it.rarity)}">${it.locked?'🔒 ':''}${it.rarity}</div><div class="ival">◆ ${fmt(it.value)}</div></div>`; }).join('')}</div>`;
+    body = `<div class="stash-grid">${list.map(it => { const isSel = selected.has(it.uid); const poolLabel=POOL_MAP[it.poolId]?.name||it.poolId||''; return `<div class="itemcard ${batchMode && isSel ? 'sel' : ''}" data-act="item" data-uid="${esc(it.uid)}" data-stash-search="${esc((it.name||'')+' '+poolLabel+' '+(it.rarity||''))}">${batchMode ? `<div class="selbox">${isSel ? '✓' : ''}</div>` : ''}<div class="iart">${artImg(it)}</div><div class="iname">${esc(it.name)}</div><div class="irar" style="color:${rarityColor(it.rarity)}">${it.locked?'🔒 ':''}${it.rarity}</div>${it.drawCode||it.drawNo?'<div style="font-size:10px;color:#9a7444;font-weight:800;letter-spacing:.6px;margin-top:3px">NO. '+esc(it.drawCode||String(it.drawNo).padStart(7,'0'))+'</div>':''}<div class="ival">◆ ${fmt(it.value)}</div></div>`; }).join('')}</div>`;
   }
   $('#stashBody').innerHTML = filters + head + batchbar + body;
 }
@@ -2944,7 +2944,7 @@ function renderStashItems() {
 function renderCollectionStats(){
   const u=U();if(!u)return;
   const records=Array.isArray(u.records)?u.records:[];
-  const drawRecords=records.filter(r=>r&&r.type==='open'&&r.poolId);
+  const drawRecords=records.filter(r=>r&&['open','points_open'].includes(r.type)&&r.poolId);
   const drawCount=drawRecords.reduce((n,r)=>n+Math.max(0,Number(r.batchCount)||1),0);
   const byRarity={SP:0,A:0,B:0,C:0,D:0};
   for(const r of drawRecords){for(const it of (Array.isArray(r.batchItems)?r.batchItems:[])){const k=String(it.rarity||'');if(Object.prototype.hasOwnProperty.call(byRarity,k))byRarity[k]++;}}
@@ -2957,7 +2957,7 @@ function renderCollectionStats(){
 }
 
 function exportDrawStats(){
-  const u=U();if(!u)return;const payload={exportedAt:new Date().toISOString(),username:u.name,totalOpens:Number(u.opens)||0,drawStats:u.drawStats||{},drawRecords:(u.records||[]).filter(r=>r&&r.type==='open')};
+  const u=U();if(!u)return;const payload={exportedAt:new Date().toISOString(),username:u.name,totalOpens:Number(u.opens)||0,drawStats:u.drawStats||{},drawRecords:(u.records||[]).filter(r=>r&&['open','points_open'].includes(r.type))};
   const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='BOXE_WORLD_抽取统计_'+String(u.name||'player').replace(/[^a-z0-9_-]/gi,'_')+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('抽取统计已导出');
 }
 
