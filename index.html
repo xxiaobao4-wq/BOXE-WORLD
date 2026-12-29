@@ -5647,7 +5647,17 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSuccessModal();
 
 /* ========= Toast ========= */
 let toastTimer = null;
-function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2200); }
+function toast(msg) {
+  const el=$('#toast');if(el)el.classList.remove('show');
+  // 全站统一使用居中精致弹窗，不再显示底部黑色吐司提示。
+  if(typeof showSuccessModal==='function'&&$('#successOverlay')){
+    showSuccessModal('温馨提示',String(msg||''),'','✦');
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(()=>closeSuccessModal(),2800);
+    return;
+  }
+  if(el){el.textContent=msg;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2200);}
+}
 
 /* ========= 启动 ========= */
 (function boot() {
