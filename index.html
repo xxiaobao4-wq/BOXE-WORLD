@@ -2851,7 +2851,51 @@ function readShipments(){
 }
 function pushShipment(entry){return entry;}
 function recordRealShipment(u,p,it){const ts=Date.now(),shipmentId='SHP-'+ts.toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase();if(!Array.isArray(u.prizeRecords))u.prizeRecords=[];const prize={id:shipmentId,poolId:p.id,pool:p.name,itemId:it.id,item:it.name,rarity:it.rarity,value:Number(it.value)||0,icon:it.icon||'',drawNo:Number(it.drawNo)||0,drawCode:String(it.drawCode||''),ts,shipping:{status:'待发货',carrier:'',trackingNo:'',updatedAt:ts,events:[{status:'待发货',note:'奖品已入库，等待管理员安排发货',ts}]}};u.prizeRecords.unshift(prize);if(u.prizeRecords.length>1000)u.prizeRecords.length=1000;addRecord(u,'prize',p.name+' · '+it.name,0,{id:shipmentId,ts,rarity:it.rarity,value:Number(it.value)||0,pool:p.name,item:it.name,status:'待发货',shipping:JSON.parse(JSON.stringify(prize.shipping))});}
-function shipmentHtml(limit=8,poolId=null,rarity=null){let list=readShipments();if(poolId)list=list.filter(x=>x.pool===POOL_MAP[poolId]?.name);if(rarity)list=list.filter(x=>x.rarity===rarity);if(!list.length)return `<div class="shipment-line">${rarity==='SP'?'暂时还没有 SP 出货记录':poolId?'这个盒子还没有出货记录':'完成抽取后，最新中奖动态会显示在这里'}</div>`;return list.slice(0,limit).map(x=>`<div class="shipment-line ${x.rarity==='SP'?'sp-shipment':''}"><b>${esc(x.nick)}</b><span>在 ${esc(x.pool)} 获得</span><b>${esc(x.item)}</b><span class="shipment-rarity">${esc(x.rarity)}</span><small>${x.drawCode?'编号 '+esc(x.drawCode)+' · ':''}RM ${fmt(x.value||0)} · ${timeStr(x.ts)}</small></div>`).join('');}
+const PLAYER_ACTIVITY_KEY='boxe_player_activity_v1';
+const PLAYER_ACTIVITY_NAMES=['小熊软糖','Mika','Leo','阿杰','Kiki','Ken','奶油兔','Luna','小宇','Nana','Dylan','泡泡','橙子汽水','Momo','Ethan','小鹿','Yuki','阿哲','星星收藏家','Cookie','Ryan','小雨','可乐','Mia','小布丁','Noah','安安','Tina','豆豆','Kai','Lucky','奶盖','小七','Aiden','Coco','Jasper','小满','Emily','阿森','糖糖'];
+let playerActivityTimer=null;
+function readPlayerActivity(){
+  try{const v=JSON.parse(localStorage.getItem(PLAYER_ACTIVITY_KEY)||'[]');return Array.isArray(v)?v:[];}catch(e){return [];}
+}
+function savePlayerActivity(rows){try{localStorage.setItem(PLAYER_ACTIVITY_KEY,JSON.stringify(rows.slice(0,160)));}catch(e){}}
+function nextActivityNo(){
+  let n=1;try{n=Math.max(1,Number(localStorage.getItem(PLAYER_ACTIVITY_KEY+'_no'))||1);localStorage.setItem(PLAYER_ACTIVITY_KEY+'_no',String(n+1));}catch(e){}
+  return String(n).padStart(7,'0');
+}
+function makePlayerActivity(poolId){
+  const pool=POOL_MAP[poolId]||POOLS[Math.floor(Math.random()*POOLS.length)];
+  if(!pool||!pool._items||!pool._items.length)return null;
+  const total=pool._items.reduce((a,x)=>a+Math.max(0,Number(x.prob)||0),0)||100;
+  let roll=Math.random()*total,item=pool._items[pool._items.length-1];
+  for(const it of pool._items){roll-=Math.max(0,Number(it.prob)||0);if(roll<=0){item=it;break;}}
+  const names=PLAYER_ACTIVITY_NAMES;
+  return {kind:'activity',nick:names[Math.floor(Math.random()*names.length)],poolId:pool.id,pool:pool.name,item:item.name,rarity:item.rarity||'B',value:Number(item.value)||0,drawCode:nextActivityNo(),ts:Date.now(),avatar:['🧸','🐰','⭐','🎀','🐻','🍀','🌙','💎'][Math.floor(Math.random()*8)]};
+}
+function seedPlayerActivity(){
+  let rows=readPlayerActivity();if(rows.length)return rows;
+  const now=Date.now();
+  for(let i=0;i<12;i++){
+    const e=makePlayerActivity();if(e){e.ts=now-(12-i)*(2+Math.floor(Math.random()*7))*60000;rows.push(e);}
+  }
+  rows.sort((a,b)=>b.ts-a.ts);savePlayerActivity(rows);return rows;
+}
+function addPlayerActivity(){
+  const rows=readPlayerActivity();const e=makePlayerActivity(activePoolId&&Math.random()<.72?activePoolId:null);
+  if(!e)return;rows.unshift(e);savePlayerActivity(rows);
+  refreshShipmentPanels();
+  if(activePoolId)refreshBoxLiveStats(activePoolId);
+}
+function startPlayerActivity(){
+  seedPlayerActivity();if(playerActivityTimer)return;
+  playerActivityTimer=setInterval(()=>{if(!document.hidden)addPlayerActivity();},38000+Math.floor(Math.random()*22000));
+}
+function stopPlayerActivity(){if(playerActivityTimer){clearInterval(playerActivityTimer);playerActivityTimer=null;}}
+function playerActivityStats(){
+  const rows=readPlayerActivity(),map={};
+  rows.forEach(x=>{if(!x.poolId)return;const v=map[x.nick]||(map[x.nick]={nick:x.nick,opens:0,sp:0,items:0,spend:0,activity:true});v.opens++;v.items++;if(x.rarity==='SP')v.sp++;});
+  return Object.values(map).sort((a,b)=>b.opens-a.opens||b.sp-a.sp).slice(0,12);
+}
+function shipmentHtml(limit=8,poolId=null,rarity=null){let list=readShipments();const activity=readPlayerActivity().map(x=>({...x,kind:'activity'}));list=list.concat(activity);if(poolId)list=list.filter(x=>x.pool===POOL_MAP[poolId]?.name);if(rarity)list=list.filter(x=>x.rarity===rarity);list.sort((a,b)=>(Number(b.ts)||0)-(Number(a.ts)||0));if(!list.length)return `<div class="shipment-line">${rarity==='SP'?'暂时还没有 SP 出货记录':poolId?'这个盒子还没有出货记录':'完成抽取后，最新中奖动态会显示在这里'}</div>`;return list.slice(0,limit).map(x=>`<div class="shipment-line ${x.rarity==='SP'?'sp-shipment':''}"><b>${x.avatar?esc(x.avatar)+' ':''}${esc(x.nick)}</b><span>在 ${esc(x.pool)} 获得</span><b>${esc(x.item)}</b><span class="shipment-rarity">${esc(x.rarity)}</span><small>${x.drawCode?'编号 '+esc(x.drawCode)+' · ':''}RM ${fmt(x.value||0)} · ${timeStr(x.ts)}${x.kind==='activity'?' · 平台活动角色':''}</small></div>`).join('')+(list.some(x=>x.kind==='activity')?'<div class="muted" style="font-size:9px;padding:5px 2px">活动角色动态不计入真实账户、仓库及订单</div>':'');}
 function marketActivityHtml(limit=5){
   const rows=(Array.isArray(DB.marketHistory)?DB.marketHistory:[]).filter(x=>x&&x.kind==='sale'&&x.ts).sort((a,b)=>Number(b.ts)-Number(a.ts)).slice(0,limit);
   if(!rows.length)return '<div class="shipment-line">商品成交后，会在这里显示买家与商品动态</div>';
@@ -2864,11 +2908,13 @@ function refreshShipmentPanels(){
 }
 function startAiShipmentTicker(){
   if(document.hidden)return;
+  startPlayerActivity();
   refreshShipmentPanels();
   if(!aiShipmentTimer)aiShipmentTimer=setInterval(()=>{if(!document.hidden)refreshShipmentPanels();},5000);
 }
 function startAiHeatTicker(){refreshPoolCardCounts();}
 function stopAiActivityTimers(){
+  stopPlayerActivity();
   if(aiShipmentTimer){clearInterval(aiShipmentTimer);aiShipmentTimer=null;}
   if(aiHeatTimer){clearInterval(aiHeatTimer);aiHeatTimer=null;}
   aiHeatLast=Date.now();
@@ -3073,7 +3119,7 @@ function addBoxCount(poolId,n,kind='real'){
   refreshBoxLiveStats(poolId);refreshPoolCardCounts();
 }
 function boxLiveStatsHtml(poolId){
-  return `<div class="box-live-stats" id="boxLiveStats"><div><strong>${fmt(getBoxCount(poolId))}</strong><small>累计开盒次数</small></div><div style="text-align:right"><strong>${fmt(readShipments().filter(x=>x.pool===POOL_MAP[poolId]?.name).length)}</strong><small>近期出货记录</small></div></div>`;
+  const activityCount=readPlayerActivity().filter(x=>x.poolId===poolId).length;return `<div class="box-live-stats" id="boxLiveStats"><div><strong>${fmt(getBoxCount(poolId))}</strong><small>真实累计开盒</small></div><div style="text-align:center"><strong>${fmt(activityCount)}</strong><small>玩家活动动态</small></div><div style="text-align:right"><strong>${fmt(readShipments().filter(x=>x.pool===POOL_MAP[poolId]?.name).length)}</strong><small>真实出货记录</small></div></div>`;
 }
 function refreshBoxLiveStats(poolId){
   const el=$('#boxLiveStats');if(el&&activePoolId===poolId)el.outerHTML=boxLiveStatsHtml(poolId);
@@ -4377,8 +4423,8 @@ function renderWorld(){
     const sp=inv.filter(it=>it.rarity==='SP').length;
     const opens=Math.max(0,Number(x.opens)||0);
     return {nick:x.nick||x.name||'玩家',opens,sp,items:inv.length,spend};
-  }).sort((a,b)=>b.opens-a.opens||b.sp-a.sp||b.spend-a.spend).slice(0,50);
-  $('#worldRanks').innerHTML=ranks.length?`<div class="rank-board-head"><b>🏆 BOXÉ 玩家总榜</b><span class="muted">TOP ${ranks.length}</span></div>`+ranks.map((x,i)=>`<div class="listrow" style="gap:10px"><b style="width:30px;color:${i<3?'#c18a35':'var(--red)'}">#${i+1}</b><span style="flex:1;min-width:0"><b>${esc(x.nick)}</b><small class="muted" style="display:block">开盒 ${fmt(x.opens)} 次 · SP ${fmt(x.sp)} 件 · 收藏 ${fmt(x.items)} 件</small></span><b style="white-space:nowrap">◆ ${fmt(x.spend)}</b></div>`).join(''):'<div class="muted">暂无排行数据</div>';
+  }).concat(playerActivityStats()).sort((a,b)=>b.opens-a.opens||b.sp-a.sp||b.spend-a.spend).slice(0,50);
+  $('#worldRanks').innerHTML=ranks.length?`<div class="rank-board-head"><b>🏆 BOXÉ 玩家总榜</b><span class="muted">TOP ${ranks.length}</span></div>`+ranks.map((x,i)=>`<div class="listrow" style="gap:10px"><b style="width:30px;color:${i<3?'#c18a35':'var(--red)'}">#${i+1}</b><span style="flex:1;min-width:0"><b>${esc(x.nick)}</b><small class="muted" style="display:block">开盒 ${fmt(x.opens)} 次 · SP ${fmt(x.sp)} 件 · 收藏 ${fmt(x.items)} 件${x.activity?' · 活动角色':''}</small></span><b style="white-space:nowrap">◆ ${fmt(x.spend)}</b></div>`).join(''):'<div class="muted">暂无排行数据</div>';
 
   const room=(u.inventory||[]).slice().sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,12);
   $('#worldRoom').innerHTML=room.length?`<div class="stash-grid">${room.map(it=>`<div class="itemcard" style="cursor:default"><div class="item-art">${esc(it.icon||'🎁')}</div><b>${esc(it.name||it.itemName||'收藏品')}</b><div class="muted">${esc(it.rarity||'')}</div></div>`).join('')}</div>`:'<div class="muted" style="text-align:center;padding:18px">你的收藏室还空着，开出第一件藏品后就会在这里展示。</div>';
