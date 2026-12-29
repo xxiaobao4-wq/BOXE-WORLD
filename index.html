@@ -4401,11 +4401,12 @@ function worldSpendTotal(u){
   return records.reduce((sum,r)=>{
     if(!r||Number(r.amount)>=0)return sum;
     const type=String(r.type||r.category||'').toLowerCase();
-    // 积分盲盒使用积分结算，不折算成RM消费；普通盲盒抽奖按RM实际扣款累计。
-    if(type==='points_open'||String(r.currency||'').toLowerCase()==='积分')return sum;
-    const isDraw=type==='open'||type==='draw'||type==='开盒消费'||type==='抽奖消费';
+    const currency=String(r.currency||'RM').trim().toUpperCase();
+    // 排除积分抽奖；其余带奖池/抽奖批次标识的RM扣款均计入消费积分，兼容旧记录类型。
+    if(type==='points_open'||currency==='积分'||currency==='POINTS')return sum;
+    const isDraw=type==='open'||type==='draw'||type==='开盒消费'||type==='抽奖消费'||
+      !!(r.poolId||r.batchId||r.batchItems||r.drawStart||r.drawEnd);
     if(!isDraw)return sum;
-    const currency=String(r.currency||'RM').toUpperCase();
     if(currency!=='RM'&&currency!=='MYR')return sum;
     return sum+Math.abs(Number(r.amount)||0);
   },0);
