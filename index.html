@@ -1809,6 +1809,10 @@ const PHOTO_OVERRIDES = {
   'SP RM275': 'https://i.ebayimg.com/00/s/MTU0MFgxNjAw/z/9nAAAeSw9ktpvQz1/%24_57.PNG?set_id=880000500F',
   'SP RM265': 'https://i.ebayimg.com/images/g/jO8AAOSwtoplbDbZ/s-l1200.jpg',
   'B 级贴纸': 'https://reytorra.com/cdn/shop/files/3_869d8e14-783d-4500-9310-cf8a2e08fff0.jpg?v=1756928025&width=1946',
+  'Jellycat 巴塞罗熊': 'https://150067361.cdn6.editmysite.com/uploads/1/5/0/0/150067361/3T2Y2FEXCNQI6RSIBUVNBRG5.jpeg',
+  'Jellycat 奶油兔': 'https://shop.sheridannurseries.com/cdn/shop/files/G6362-1024-1024-01_6a4c3d68-1562-4c07-b45a-43767be1277e_2000x.jpg?v=1746735779',
+  'Jellycat Bashful 龙': 'https://cdn11.bigcommerce.com/s-dt3q8edcif/images/stencil/1000w/products/1391/2003/BAS3DGN__37147.1752079550.jpg?c=1',
+  'Jellycat Amuseables Bean': 'https://cdn11.bigcommerce.com/s-23s5gfmhr7/images/stencil/1000w/products/211/48613/A6B_1__03493.1732743386.jpg?c=1',
 };
 const PKM_ARTWORK = {
   '妙蛙种子': 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1.png',
@@ -1994,7 +1998,7 @@ const OLD_RARITY_MAP = { UR: 'SP', SSR: 'A', SR: 'B', R: 'C' };
 
 /* ========= 22 个奖池 ========= */
 const POOLS_RAW = [
-  { id: 'hotbox', name: '热门盒子 · SP 限定', icon: '🔥', price: 30, cats: ['hot', 'limited'], tag: '首位推荐 · SP 专属', theme: 'linear-gradient(135deg,#fff0bd,#ffd3a8 55%,#ffc7d8)', desc: '每次 RM30 · 仅 SP / B 两级 · 4 款 SP 各 2.5%，B 贴纸 90%。', heroTop: ['SP RM300', '🏆', 300], featured: true, items: [['SP RM300', '🏆', 'UR', 300], ['SP RM285', '💎', 'UR', 285], ['SP RM275', '🌟', 'UR', 275], ['SP RM265', '✨', 'UR', 265], ['B 级贴纸', '🏷️', 'SR', 3]] },
+  { id: 'hotbox', name: '热门盒子 · SP 限定', icon: '🔥', price: 30, cats: ['hot', 'limited'], tag: '首位推荐 · SP 专属', theme: 'linear-gradient(135deg,#fff0bd,#ffd3a8 55%,#ffc7d8)', desc: '每次 RM30 · 仅 SP / B 两级 · 4 款 SP 各 2.5%，B 贴纸 90%。', heroTop: ['Jellycat 巴塞罗熊', '🧸', 300], featured: true, items: [['Jellycat 巴塞罗熊', '🧸', 'UR', 300], ['Jellycat 奶油兔', '🐰', 'UR', 285], ['Jellycat Bashful 龙', '🐉', 'UR', 275], ['Jellycat Amuseables Bean', '🫘', 'UR', 265], ['B 级贴纸', '🏷️', 'SR', 3]] },
   { id: 'apple', name: 'Apple Vault', icon: '📱', price: 99, cats: ['hot', 'limited'], tag: '最高 RM9,969', theme: 'linear-gradient(135deg,#ffe6d2,#ffd3e2 55%,#e6d6ff)', desc: 'Apple 全系旗舰与配件，最高奖品 RM9,969。', heroTop: ['iPhone 18 Pro Max 2TB', '📱', 10969], items: [['保护壳', '🛡️', 'R', 6], ['钢化膜', '📱', 'R', 8], ['数据线', '🔌', 'R', 12], ['充电头', '🔋', 'R', 15], ['MagSafe 支架', '📐', 'R', 25], ['AirPods 4', '🎧', 'SR', 399], ['Apple Watch S10', '⌚', 'SR', 1499], ['iPad Air 11', '📲', 'SR', 2199], ['iPhone 18 Pro 256G', '📱', 'SSR', 5999], ['iPhone 18 Pro Max 2TB', '📱', 'UR', 10969]] },
   { id: 'pkm', name: 'PKM 卡牌珍藏盒', icon: '🃏', price: 68, cats: ['hot', 'new'], tag: '真实卡面 · 闪卡', style: 'card', theme: 'linear-gradient(135deg,#fff1c9,#ffd9c9 55%,#d9e8ff)', desc: '集换式卡牌盲盒，SP/A 带金边与全息闪膜。', heroTop: ['初版闪金龙卡 PSA10', '🐉', 8888], items: [['妙蛙种子', '🌱', 'R', 15], ['小火龙', '🔥', 'R', 18], ['杰尼龟', '💧', 'R', 18], ['皮卡丘', '⚡', 'R', 25], ['伊布', '🦊', 'R', 22], ['耿鬼', '👻', 'SR', 160], ['快龙', '🐲', 'SR', 220], ['喷火龙', '🐉', 'SR', 280], ['超梦', '🔮', 'SSR', 1800], ['初版闪金龙卡 PSA10', '🐉', 'UR', 8888]] },
   { id: 'card', name: '动漫卡牌收藏盒', icon: '🎌', price: 45, cats: ['hot'], tag: '二次元卡面', style: 'card', theme: 'linear-gradient(135deg,#ffd6e8,#e0d6ff)', desc: '原创二次元角色卡，SP 金闪角色卡。', heroTop: ['创世神绘卷 金闪', '📜', 3888], items: [['樱色少女', '🌸', 'R', 12], ['海风少年', '🌊', 'R', 12], ['月影剑客', '⚔️', 'R', 16], ['星轨魔术师', '🎩', 'R', 18], ['雷光机娘', '⚡', 'R', 20], ['时空旅者', '🕰️', 'SR', 120], ['暗夜魔女', '🌙', 'SR', 150], ['圣光骑士', '🛡️', 'SR', 180], ['星界王', '👑', 'SSR', 1100], ['创世神绘卷 金闪', '📜', 'UR', 3888]] },
