@@ -277,7 +277,7 @@ h1,h2,h3,h4{margin:0}
 .pp-tab.active{background:linear-gradient(135deg,#e8542a,#c83713);color:#fff;box-shadow:0 6px 16px rgba(200,60,20,.26)}
 
 .pp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;padding:0 10px}
-.pp-card{background:#fff;border-radius:14px;padding:7px;box-shadow:0 8px 22px rgba(160,85,60,.08);border:1px solid #f8e8e1;position:relative;overflow:hidden;contain:content}
+.pp-card{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;background:#fff;border-radius:14px;padding:7px;box-shadow:0 8px 22px rgba(160,85,60,.08);border:1px solid #f8e8e1;position:relative;overflow:hidden;contain:content}
 .pp-card-art{height:clamp(92px,27vw,150px);border-radius:14px;display:grid;place-items:center;position:relative;overflow:hidden;font-size:52px;background:#f8ede7}
 .pp-card-art .art-img{width:100%;height:100%;object-fit:contain;background:#fff;padding:4px;box-sizing:border-box}
 .pp-badge{position:absolute;top:8px;left:8px;padding:4px 10px;border-radius:8px;color:#fff;font-weight:900;font-style:italic;font-size:11px;transform:skewX(-8deg);z-index:4;box-shadow:0 4px 10px rgba(0,0,0,.18)}
@@ -1539,7 +1539,7 @@ const PHOTO_OVERRIDES = {
   '指甲油': 'https://pngpix.com/images/hd/dark-red-nail-polish-bottle-png-06292024-usldz9n66xjo4ih4.jpg',
   '香薰片': 'https://summercay.com/cdn/shop/files/rn-image_picker_lib_temp_e86651d2-9f98-4602-a16b-3f42ccf59db7.jpg?v=1763746141&width=1445',
   '迷你车': 'https://limahobbies.vteximg.com.br/arquivos/ids/221967/Miniatura-Carro-Mini-Cooper-1967-1-64-Azul.jpg?v=638372814779130000',
-  'iPhone 18 Pro Max 2TB': 'https://shop.switch.com.my/cdn/shop/files/IMG-21444005_m_jpeg_1_65287cb9-8ac7-4c7e-8ece-1c52fc699c74.jpg?v=1788983803&width=823',
+  'iPhone 18 Pro Max 2TB': 'https://www.apple.com/newsroom/images/2026/09/apple-debuts-iphone-18-pro-and-iphone-18-pro-max/article/Apple-iPhone-18-Pro-2up-260909_inline.jpg.large.jpg',
   'iPhone 18 Pro Max 1TB': 'https://storage.alifshop.tj/media/images/alifshop/65932/iphone-18-pro-max-1-tb-esim-esim-bordovyy-1789217288067-UeLbYIUq.png',
   'iPhone 18 Pro 256G': 'https://shop.switch.com.my/cdn/shop/files/IMG-21444016_m_jpeg_1_c0ef7370-67d3-420e-a4b2-480e727d20f4.jpg?v=1788983436&width=823',
   'MacBook Pro M5': 'https://assets.umart.com.au/newsite/images/202511/source_img/Apple-MacBook-Pro-Apple-14-inch-MacBook-Pro-Apple-M5-10-Core-CPU-10-Core-GPU-512GB-SSD-16GB-RAM-Silver-MDE44X-A-4.webp',
@@ -3100,6 +3100,26 @@ function closePoolPage() {
   updateTop();
 }
 
+function openPrizeDetail(poolId, prizeName) {
+  const p = POOL_MAP[poolId];
+  if (!p) { toast('奖池资料不存在'); return; }
+  const it = p._items.find(x => x.name === prizeName);
+  if (!it) { toast('奖品资料不存在'); return; }
+  const item = Object.assign({}, it, { poolId: it.poolId || p.id });
+  const art = p.style === 'card'
+    ? '<div style="width:min(62vw,230px);margin:0 auto">' + pkmCardHtml(item) + '</div>'
+    : '<div style="width:min(62vw,230px);height:230px;margin:0 auto;border-radius:20px;overflow:hidden;background:#fff7f2;border:1px solid #f0e1dc">' + artImg(item) + '</div>';
+  openSheet(`<div class="sheet-head"><div><h2>奖品详情</h2><div class="muted" style="font-size:11px;margin-top:3px">${esc(p.name)}</div></div><button class="close" data-act="closeSheet">×</button></div>
+    <div style="padding:12px 0 4px;text-align:center">${art}<div style="font-size:19px;font-weight:900;margin-top:14px">${esc(item.name)}</div><span class="vip-badge" style="display:inline-block;margin-top:7px;background:${rarityColor(item.rarity)}">${rarityLabel(item.rarity)}</span></div>
+    <div class="oddsbox" style="margin-top:16px">
+      <div class="listrow" style="cursor:default"><span>奖品价值</span><b class="cost">RM ${fmt(item.displayPrice??item.value)}</b></div>
+      <div class="listrow" style="cursor:default"><span>中奖概率</span><b>${Number(item.prob||0)}%</b></div>
+      <div class="listrow" style="cursor:default"><span>回收价值</span><b>◆ ${fmt(item.value)}</b></div>
+      <div class="listrow" style="cursor:default"><span>所属奖池</span><b>${esc(p.name)}</b></div>
+    </div><div class="notice" style="margin-top:12px">奖品资料与当前奖池一致；回收按页面显示价值计算。</div>
+    <button class="primary" style="width:100%;padding:14px;border-radius:15px;margin-top:12px" data-act="closeSheet">完成</button>`);
+}
+
 function renderPoolPage() {
   const p = POOL_MAP[activePoolId]; if (!p) return;
   const u = U(); if (u) { ensureSettings(u); updatePoolAccountBar(); }
@@ -3135,7 +3155,7 @@ function renderPoolPage() {
     let art;
     if (p.style === 'card') art = `<div class="pp-card-art" style="padding:5px">${pkmCardHtml(displayItem)}</div>`;
     else art = `<div class="pp-card-art">${artImg(displayItem)}</div>`;
-    return `<div class="pp-card">
+    return `<div class="pp-card" role="button" tabindex="0" data-act="prizeDetail" data-pool-id="${esc(p.id)}" data-prize-name="${esc(displayItem.name)}" aria-label="查看奖品详情：${esc(displayItem.name)}">
       <span class="pp-badge ${RARITY[displayItem.rarity].cls}"><span>${displayItem.rarity}</span></span>
       ${art}
       <div class="pp-card-name">${esc(displayItem.name)}</div>
@@ -5233,6 +5253,7 @@ document.addEventListener('click', function(e) {
     case 'openPool': openPoolPage(el.dataset.id); break;
     case 'closePoolPage': closePoolPage(); break;
     case 'poolFilter': poolFilter = el.dataset.v; renderPoolPage(); break;
+    case 'prizeDetail': openPrizeDetail(el.dataset.poolId, el.dataset.prizeName); break;
     case 'buyPool': buyPool(el.dataset.id, Number(el.dataset.n)).catch(err => { console.error('开盒失败：', err); toast('开盒失败：' + String(err && err.message || err).slice(0,100)); }); break;
     case 'confirmBuyPool': confirmBuyPool(el.dataset.id, Number(el.dataset.n)); break;
     case 'poolRecords': openPoolRecords(el.dataset.id); break;
