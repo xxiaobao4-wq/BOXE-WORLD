@@ -2891,12 +2891,13 @@ function addPlayerActivity(poolId=activePoolId){
 }
 function startPlayerActivity(){
   seedPlayerActivity();if(playerActivityTimer)return;
-  // 页面打开期间持续产生玩家抽取动态，不再长时间停顿。
+  // 页面打开期间高频持续产生玩家抽取动态，营造热闹的活动现场。
   playerActivityTimer=setInterval(()=>{
     if(document.hidden)return;
-    const burst=Math.random()<.28?2:1;
+    const r=Math.random();
+    const burst=r<.12?3:(r<.42?2:1);
     for(let i=0;i<burst;i++)addPlayerActivity(activePoolId);
-  },2200);
+  },500);
 }
 function stopPlayerActivity(){if(playerActivityTimer){clearInterval(playerActivityTimer);playerActivityTimer=null;}}
 function playerActivityStats(){
