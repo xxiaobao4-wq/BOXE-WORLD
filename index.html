@@ -4397,14 +4397,17 @@ function worldReward(amount,reason){
 }
 
 function worldSpendTotal(u){
-  const records=u.records||[];
+  const records=Array.isArray(u&&u.records)?u.records:[];
   return records.reduce((sum,r)=>{
-    const type=String(r.type||'').toLowerCase();
-    const label=String(r.desc||r.title||'').toLowerCase();
-    const spendType=['open','开盒消费','抽奖消费','draw','purchase','开盒'].includes(type) ||
-      /开盒|抽取|盲盒/.test(label);
-    const amt=Math.abs(Number(r.amount)||0);
-    return sum+(spendType&&Number(r.amount)<0?amt:0);
+    if(!r||Number(r.amount)>=0)return sum;
+    const type=String(r.type||r.category||'').toLowerCase();
+    // 积分盲盒使用积分结算，不折算成RM消费；普通盲盒抽奖按RM实际扣款累计。
+    if(type==='points_open'||String(r.currency||'').toLowerCase()==='积分')return sum;
+    const isDraw=type==='open'||type==='draw'||type==='开盒消费'||type==='抽奖消费';
+    if(!isDraw)return sum;
+    const currency=String(r.currency||'RM').toUpperCase();
+    if(currency!=='RM'&&currency!=='MYR')return sum;
+    return sum+Math.abs(Number(r.amount)||0);
   },0);
 }
 function ensureWorldProgress(u){
