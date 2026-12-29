@@ -2905,15 +2905,40 @@ function playerActivityStats(){
   rows.forEach(x=>{if(!x.poolId)return;const v=map[x.nick]||(map[x.nick]={nick:x.nick,opens:0,sp:0,items:0,spend:0,activity:true});v.opens++;v.items++;if(x.rarity==='SP')v.sp++;});
   return Object.values(map).sort((a,b)=>b.opens-a.opens||b.sp-a.sp).slice(0,12);
 }
-function shipmentHtml(limit=8,poolId=null,rarity=null){let list=readShipments();const activity=readPlayerActivity().map(x=>({...x,kind:'activity'}));list=list.concat(activity);if(poolId)list=list.filter(x=>x.pool===POOL_MAP[poolId]?.name);if(rarity)list=list.filter(x=>x.rarity===rarity);list.sort((a,b)=>(Number(b.ts)||0)-(Number(a.ts)||0));if(!list.length)return `<div class="shipment-line">${rarity==='SP'?'暂时还没有 SP 出货记录':poolId?'这个盒子还没有出货记录':'完成抽取后，最新中奖动态会显示在这里'}</div>`;return list.slice(0,limit).map(x=>`<div class="shipment-line ${x.rarity==='SP'?'sp-shipment':''}"><b>${x.avatar?esc(x.avatar)+' ':''}${esc(x.nick)}</b><span>在 ${esc(x.pool)} 获得</span><b>${esc(x.item)}</b><span class="shipment-rarity">${esc(x.rarity)}</span><small>${x.drawCode?'编号 '+esc(x.drawCode)+' · ':''}RM ${fmt(x.value||0)} · ${timeStr(x.ts)}${x.kind==='activity'?' · 平台活动角色':''}</small></div>`).join('')+(list.some(x=>x.kind==='activity')?'<div class="muted" style="font-size:9px;padding:5px 2px">活动角色动态不计入真实账户、仓库及订单</div>':'');}
+function shipmentHtml(limit=8,poolId=null,rarity=null){
+  let list=readShipments();
+  const activity=readPlayerActivity().map(x=>({...x,kind:'activity'}));
+  list=list.concat(activity);
+  if(poolId)list=list.filter(x=>x.pool===POOL_MAP[poolId]?.name);
+  if(rarity)list=list.filter(x=>x.rarity===rarity);
+  list.sort((a,b)=>(Number(b.ts)||0)-(Number(a.ts)||0));
+  if(!list.length)return `<div class="shipment-line"> ${rarity==='SP'?'暂时还没有 SP 出货记录':poolId?'这个盒子还没有出货记录':'完成抽取后，最新中奖动态会显示在这里'}</div>`;
+  return list.slice(0,limit).map(x=>{
+    const key=String(x.drawCode||x.id||[x.ts,x.nick,x.item].join('_')).replace(/[^a-zA-Z0-9_-]/g,'_');
+    return `<div class="shipment-line ${x.rarity==='SP'?'sp-shipment':''}" data-feed-key="${esc(key)}"><b>${x.avatar?esc(x.avatar)+' ':''}${esc(x.nick)}</b><span>在 ${esc(x.pool)} 获得</span><b>${esc(x.item)}</b><span class="shipment-rarity">${esc(x.rarity)}</span><small>${x.drawCode?'编号 '+esc(x.drawCode)+' · ':''}RM ${fmt(x.value||0)} · ${timeStr(x.ts)}${x.kind==='activity'?' · 平台活动角色':''}</small></div>`;
+  }).join('')+(list.some(x=>x.kind==='activity')?'<div class="muted" style="font-size:9px;padding:5px 2px">活动角色动态不计入真实账户、仓库及订单</div>':'');
+}
+function patchShipmentList(container,html){
+  if(!container)return;
+  const template=document.createElement('template');template.innerHTML=html;
+  const old=new Map();
+  Array.from(container.children).forEach(node=>{const k=node.getAttribute('data-feed-key');if(k)old.set(k,node);});
+  const next=[];
+  Array.from(template.content.children).forEach(fresh=>{
+    const k=fresh.getAttribute('data-feed-key'),keep=k&&old.get(k);
+    if(keep){old.delete(k);next.push(keep);}else next.push(fresh);
+  });
+  next.forEach(node=>container.appendChild(node));
+  old.forEach(node=>node.remove());
+}
 function marketActivityHtml(limit=5){
   const rows=(Array.isArray(DB.marketHistory)?DB.marketHistory:[]).filter(x=>x&&x.kind==='sale'&&x.ts).sort((a,b)=>Number(b.ts)-Number(a.ts)).slice(0,limit);
   if(!rows.length)return '<div class="shipment-line">商品成交后，会在这里显示买家与商品动态</div>';
   return rows.map(x=>`<div class="shipment-line"><b>${esc(x.buyerNick||x.buyer||'买家')}</b><span>购买了</span><b>${esc(x.itemName||'收藏品')}</b><small>卖家 ${esc(x.sellerNick||x.seller||'卖家')} · ◆ ${fmt(x.price||0)} · ${timeStr(x.ts)}</small></div>`).join('');
 }
 function refreshShipmentPanels(){
-  const h=$('#homeShipmentTicker');if(h)h.innerHTML=shipmentHtml(5);
-  const f=$('#poolShipmentFeed');if(f)f.innerHTML=shipmentHtml(5,activePoolId);
+  const h=$('#homeShipmentTicker');if(h)patchShipmentList(h,shipmentHtml(5));
+  const f=$('#poolShipmentFeed');if(f)patchShipmentList(f,shipmentHtml(5,activePoolId));
   const m=$('#homeMarketTicker');if(m)m.innerHTML=marketActivityHtml(5);
 }
 function startAiShipmentTicker(){
