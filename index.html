@@ -2923,23 +2923,27 @@ function patchShipmentList(container,html){
   const template=document.createElement('template');template.innerHTML=html;
   const old=new Map();
   Array.from(container.children).forEach(node=>{const k=node.getAttribute('data-feed-key');if(k)old.set(k,node);});
-  const next=[];
-  Array.from(template.content.children).forEach(fresh=>{
+  const desired=Array.from(template.content.children).map(fresh=>{
     const k=fresh.getAttribute('data-feed-key'),keep=k&&old.get(k);
-    if(keep){old.delete(k);next.push(keep);}else next.push(fresh);
+    if(keep){old.delete(k);return keep;}
+    return fresh;
   });
-  next.forEach(node=>container.appendChild(node));
-  old.forEach(node=>node.remove());
+  // 只在位置确实变化时移动节点；已有记录不再每次整组 append，避免手机浏览器闪动。
+  desired.forEach((node,index)=>{
+    const current=container.children[index]||null;
+    if(current!==node)container.insertBefore(node,current);
+  });
+  while(container.children.length>desired.length)container.lastElementChild.remove();
 }
 function marketActivityHtml(limit=5){
   const rows=(Array.isArray(DB.marketHistory)?DB.marketHistory:[]).filter(x=>x&&x.kind==='sale'&&x.ts).sort((a,b)=>Number(b.ts)-Number(a.ts)).slice(0,limit);
-  if(!rows.length)return '<div class="shipment-line">商品成交后，会在这里显示买家与商品动态</div>';
-  return rows.map(x=>`<div class="shipment-line"><b>${esc(x.buyerNick||x.buyer||'买家')}</b><span>购买了</span><b>${esc(x.itemName||'收藏品')}</b><small>卖家 ${esc(x.sellerNick||x.seller||'卖家')} · ◆ ${fmt(x.price||0)} · ${timeStr(x.ts)}</small></div>`).join('');
+  if(!rows.length)return '<div class="shipment-line" data-feed-key="market-empty">商品成交后，会在这里显示买家与商品动态</div>';
+  return rows.map(x=>`<div class="shipment-line" data-feed-key="sale-${esc(x.id||x.ts+'_'+(x.itemName||''))}"><b>${esc(x.buyerNick||x.buyer||'买家')}</b><span>购买了</span><b>${esc(x.itemName||'收藏品')}</b><small>卖家 ${esc(x.sellerNick||x.seller||'卖家')} · ◆ ${fmt(x.price||0)} · ${timeStr(x.ts)}</small></div>`).join('');
 }
 function refreshShipmentPanels(){
   const h=$('#homeShipmentTicker');if(h)patchShipmentList(h,shipmentHtml(5));
   const f=$('#poolShipmentFeed');if(f)patchShipmentList(f,shipmentHtml(5,activePoolId));
-  const m=$('#homeMarketTicker');if(m)m.innerHTML=marketActivityHtml(5);
+  const m=$('#homeMarketTicker');if(m)patchShipmentList(m,marketActivityHtml(5));
 }
 function startAiShipmentTicker(){
   if(document.hidden)return;
