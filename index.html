@@ -2831,16 +2831,13 @@ function readShipments(){
   Object.values(DB.users||{}).forEach(u=>{
     const records=Array.isArray(u&&u.records)?u.records:[];
     records.forEach(r=>{
-      if(!r||r.type!=='open'||!r.poolId||!Array.isArray(r.batchItems))return;
+      if(!r||!['open','points_open'].includes(r.type)||!r.poolId||!Array.isArray(r.batchItems))return;
       const pool=POOL_MAP[r.poolId];if(!pool)return;
       r.batchItems.forEach(it=>{
         if(!it||!it.name)return;
-        rows.push({kind:'real',nick:String(r.userName||u.nick||u.name||'玩家'),pool:pool.name,item:String(it.name),rarity:String(it.rarity||''),value:Number(it.value)||0,ts:Number(r.ts)||0});
+        const catalog=pool._items.find(x=>x.id===it.itemId||x.name===it.name);
+        rows.push({kind:'real',nick:String(r.userName||u.nick||u.name||'玩家'),pool:pool.name,item:String(it.name),rarity:String(it.rarity||catalog?.rarity||''),value:Number(catalog?.value??it.value)||0,ts:Number(r.ts)||0});
       });
-    });
-    (Array.isArray(u&&u.prizeRecords)?u.prizeRecords:[]).forEach(p=>{
-      if(!p||!p.item)return;
-      rows.push({kind:'real',nick:String(u.nick||u.name||'玩家'),pool:String(p.pool||POOL_MAP[p.poolId]?.name||'盲盒'),item:String(p.item),rarity:String(p.rarity||''),value:Number(p.value)||0,ts:Number(p.ts)||0});
     });
   });
   const seen=new Set();
