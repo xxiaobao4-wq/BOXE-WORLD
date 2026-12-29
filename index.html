@@ -2852,12 +2852,16 @@ function readShipments(){
 function pushShipment(entry){return entry;}
 function recordRealShipment(u,p,it){const ts=Date.now(),shipmentId='SHP-'+ts.toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase();if(!Array.isArray(u.prizeRecords))u.prizeRecords=[];const prize={id:shipmentId,poolId:p.id,pool:p.name,itemId:it.id,item:it.name,rarity:it.rarity,value:Number(it.value)||0,icon:it.icon||'',drawNo:Number(it.drawNo)||0,drawCode:String(it.drawCode||''),ts,shipping:{status:'待发货',carrier:'',trackingNo:'',updatedAt:ts,events:[{status:'待发货',note:'奖品已入库，等待管理员安排发货',ts}]}};u.prizeRecords.unshift(prize);if(u.prizeRecords.length>1000)u.prizeRecords.length=1000;addRecord(u,'prize',p.name+' · '+it.name,0,{id:shipmentId,ts,rarity:it.rarity,value:Number(it.value)||0,pool:p.name,item:it.name,status:'待发货',shipping:JSON.parse(JSON.stringify(prize.shipping))});}
 const PLAYER_ACTIVITY_KEY='boxe_player_activity_v1';
+const PLAYER_ACTIVITY_TOTAL_KEY='boxe_player_activity_totals_v1';
 const PLAYER_ACTIVITY_NAMES=['小熊软糖','Mika','Leo','阿杰','Kiki','Ken','奶油兔','Luna','小宇','Nana','Dylan','泡泡','橙子汽水','Momo','Ethan','小鹿','Yuki','阿哲','星星收藏家','Cookie','Ryan','小雨','可乐','Mia','小布丁','Noah','安安','Tina','豆豆','Kai','Lucky','奶盖','小七','Aiden','Coco','Jasper','小满','Emily','阿森','糖糖'];
 let playerActivityTimer=null;
 function readPlayerActivity(){
   try{const v=JSON.parse(localStorage.getItem(PLAYER_ACTIVITY_KEY)||'[]');return Array.isArray(v)?v:[];}catch(e){return [];}
 }
 function savePlayerActivity(rows){try{localStorage.setItem(PLAYER_ACTIVITY_KEY,JSON.stringify(rows.slice(0,160)));}catch(e){}}
+function readPlayerActivityTotals(){try{return JSON.parse(localStorage.getItem(PLAYER_ACTIVITY_TOTAL_KEY)||'{}')||{};}catch(e){return {};}}
+function addPlayerActivityTotal(poolId,n=1){const totals=readPlayerActivityTotals();totals[poolId]=(Number(totals[poolId])||0)+Math.max(1,Number(n)||1);try{localStorage.setItem(PLAYER_ACTIVITY_TOTAL_KEY,JSON.stringify(totals));}catch(e){}}
+function getPlayerActivityTotal(poolId){return Math.max(0,Number(readPlayerActivityTotals()[poolId])||0);}
 function nextActivityNo(){
   let n=1;try{n=Math.max(1,Number(localStorage.getItem(PLAYER_ACTIVITY_KEY+'_no'))||1);localStorage.setItem(PLAYER_ACTIVITY_KEY+'_no',String(n+1));}catch(e){}
   return String(n).padStart(7,'0');
@@ -2875,19 +2879,19 @@ function seedPlayerActivity(){
   let rows=readPlayerActivity();if(rows.length)return rows;
   const now=Date.now();
   for(let i=0;i<12;i++){
-    const e=makePlayerActivity();if(e){e.ts=now-(12-i)*(2+Math.floor(Math.random()*7))*60000;rows.push(e);}
+    const e=makePlayerActivity();if(e){e.ts=now-(12-i)*(2+Math.floor(Math.random()*7))*60000;rows.push(e);addPlayerActivityTotal(e.poolId,1);}
   }
   rows.sort((a,b)=>b.ts-a.ts);savePlayerActivity(rows);return rows;
 }
-function addPlayerActivity(){
-  const rows=readPlayerActivity();const e=makePlayerActivity(activePoolId&&Math.random()<.72?activePoolId:null);
-  if(!e)return;rows.unshift(e);savePlayerActivity(rows);
+function addPlayerActivity(poolId=activePoolId){
+  const rows=readPlayerActivity();const e=makePlayerActivity(poolId&&Math.random()<.82?poolId:null);
+  if(!e)return;rows.unshift(e);savePlayerActivity(rows);addPlayerActivityTotal(e.poolId,1);
   refreshShipmentPanels();
   if(activePoolId)refreshBoxLiveStats(activePoolId);
 }
 function startPlayerActivity(){
   seedPlayerActivity();if(playerActivityTimer)return;
-  playerActivityTimer=setInterval(()=>{if(!document.hidden)addPlayerActivity();},38000+Math.floor(Math.random()*22000));
+  playerActivityTimer=setInterval(()=>{if(!document.hidden){const burst=1+Math.floor(Math.random()*3);for(let i=0;i<burst;i++)addPlayerActivity(activePoolId);}},12000+Math.floor(Math.random()*7000));
 }
 function stopPlayerActivity(){if(playerActivityTimer){clearInterval(playerActivityTimer);playerActivityTimer=null;}}
 function playerActivityStats(){
@@ -3119,7 +3123,7 @@ function addBoxCount(poolId,n,kind='real'){
   refreshBoxLiveStats(poolId);refreshPoolCardCounts();
 }
 function boxLiveStatsHtml(poolId){
-  const activityCount=readPlayerActivity().filter(x=>x.poolId===poolId).length;return `<div class="box-live-stats" id="boxLiveStats"><div><strong>${fmt(getBoxCount(poolId))}</strong><small>真实累计开盒</small></div><div style="text-align:center"><strong>${fmt(activityCount)}</strong><small>玩家活动动态</small></div><div style="text-align:right"><strong>${fmt(readShipments().filter(x=>x.pool===POOL_MAP[poolId]?.name).length)}</strong><small>真实出货记录</small></div></div>`;
+  const activityCount=getPlayerActivityTotal(poolId),realCount=fmt(getBoxCount(poolId));return `<div class="box-live-stats" id="boxLiveStats"><div><strong>${fmt(getBoxCount(poolId)+activityCount)}</strong><small>累计开盒参与</small></div><div style="text-align:center"><strong>${fmt(activityCount)}</strong><small>玩家活动抽取</small></div><div style="text-align:right"><strong>${fmt(readShipments().filter(x=>x.pool===POOL_MAP[poolId]?.name&&x.kind==='real').length)}</strong><small>真实出货记录</small></div><div style="grid-column:1/-1;text-align:center;font-size:9px;color:#9b8c82">真实开盒 ${realCount} 次 · 平台活动角色抽取 ${fmt(activityCount)} 次</div></div>`;
 }
 function refreshBoxLiveStats(poolId){
   const el=$('#boxLiveStats');if(el&&activePoolId===poolId)el.outerHTML=boxLiveStatsHtml(poolId);
