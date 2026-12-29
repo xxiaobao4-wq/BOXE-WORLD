@@ -4076,10 +4076,11 @@ async function buyPool(poolId, n, confirmed = false) {
 
   dst.totalBatches = Number(dst.totalBatches || 0) + 1;
   const batchId = 'DRAW-' + Date.now() + '-' + Math.random().toString(36).slice(2,7).toUpperCase();
-  addRecord(u, pointsMode?'points_open':'open', p.name + ' · 开' + n + '次', -cost, { currency:pointsMode?'积分':'RM', batchId, poolId, batchCount:n, drawStart:Math.max(1, Number(dst.total||0)-n+1), drawEnd:Number(dst.total||0), batchItems:results.map((it,index)=>({index:index+1,name:String(it.name||'奖品'),value:Number(it.value||0),rarity:String(it.rarity||''),itemId:it.id||'',drawNo:Number(it.drawNo)||0,drawCode:String(it.drawCode||'')})), batchReward:results.reduce((sum,it)=>sum+Number(it.value||0),0) });
+  addRecord(u, pointsMode?'points_open':'open', p.name + ' · 开' + n + '次', -cost, { currency:pointsMode?'积分':'水晶', batchId, poolId, batchCount:n, drawStart:Math.max(1, Number(dst.total||0)-n+1), drawEnd:Number(dst.total||0), batchItems:results.map((it,index)=>({index:index+1,name:String(it.name||'奖品'),value:Number(it.value||0),rarity:String(it.rarity||''),itemId:it.id||'',drawNo:Number(it.drawNo)||0,drawCode:String(it.drawCode||'')})), batchReward:results.reduce((sum,it)=>sum+Number(it.value||0),0) });
   // 先排入本机存档（合并写入，不阻塞当前点击帧），确保余额、奖品、抽取流水在结果页显示前已进入保存队列。
   // 不在抽奖热路径重新渲染整张奖池，避免奖品网格较大时阻塞交互。
   persist();
+  updateTop(); // 扣除水晶并写入抽奖流水后，立即刷新积分与余额显示。
   showStage(p, results);
   const finishDrawBackground = () => {
     try {
@@ -4401,13 +4402,12 @@ function worldSpendTotal(u){
   return records.reduce((sum,r)=>{
     if(!r||Number(r.amount)>=0)return sum;
     const type=String(r.type||r.category||'').toLowerCase();
-    const currency=String(r.currency||'RM').trim().toUpperCase();
-    // 排除积分抽奖；其余带奖池/抽奖批次标识的RM扣款均计入消费积分，兼容旧记录类型。
+    const currency=String(r.currency||'').trim().toUpperCase();
+    // 水晶是本应用的开盒消费货币；排除积分盒，只统计真实开盒扣款。
     if(type==='points_open'||currency==='积分'||currency==='POINTS')return sum;
     const isDraw=type==='open'||type==='draw'||type==='开盒消费'||type==='抽奖消费'||
       !!(r.poolId||r.batchId||r.batchItems||r.drawStart||r.drawEnd);
     if(!isDraw)return sum;
-    if(currency!=='RM'&&currency!=='MYR')return sum;
     return sum+Math.abs(Number(r.amount)||0);
   },0);
 }
