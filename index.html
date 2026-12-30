@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#fff2ed">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>BOXÉ WORLD 4.4 · 高级潮玩收藏平台</title>
+<title>BOXÉ WORLD 4.5.2 · 高级潮玩收藏平台</title>
 <style>
 :root{
   --red:#d84315;
@@ -1147,7 +1147,7 @@ button:focus-visible,[data-act]:focus-visible,input:focus-visible,select:focus-v
     </section>
     <section class="panel" data-act="nav" data-page="updates" style="margin:10px 0 12px;padding:12px 14px!important;border:1px solid #ead8bd;background:linear-gradient(110deg,#fff8eb,#fff 68%,#faf4ff);cursor:pointer">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
-        <div style="min-width:0"><div class="eyebrow">LATEST RELEASE · v4.5.1</div><b style="display:block;color:#634d68;font-size:13px;margin:3px 0">📢 最新更新公告</b><small class="muted">闪屏优化 · 最新公告同步 · 完整更新历史</small></div>
+        <div style="min-width:0"><div class="eyebrow">LATEST RELEASE · v4.5.2</div><b style="display:block;color:#634d68;font-size:13px;margin:3px 0">📢 最新更新公告</b><small class="muted">闪屏优化 · 最新公告同步 · 完整更新历史</small></div>
         <b style="color:#9a7aab;white-space:nowrap">查看 ›</b>
       </div>
     </section>
@@ -1158,6 +1158,10 @@ button:focus-visible,[data-act]:focus-visible,input:focus-visible,select:focus-v
     <section class="shipment-strip" aria-label="最新市场成交" style="margin-top:10px">
       <div class="shipment-head"><span>🛍️ 最新市场成交</span><span>成交后实时更新</span></div>
       <div class="shipment-list" id="homeMarketTicker"><div class="shipment-line">暂无成交记录</div></div>
+    </section>
+    <section class="panel" style="margin:12px 18px;padding:15px;border:1px solid #f0dfd1;background:linear-gradient(135deg,#fffdf7,#fff7f0)">
+      <div class="sect-head"><h2>🔥 热门商品榜</h2><button class="link" data-act="nav" data-page="world">进入交易市场 ›</button></div>
+      <div id="homeHotMarket"><div class="muted">正在整理热门商品…</div></div>
     </section>
     <section class="hero">
       <div class="eyebrow">COLLECT YOUR FAVORITES</div>
@@ -1179,6 +1183,15 @@ button:focus-visible,[data-act]:focus-visible,input:focus-visible,select:focus-v
       </div>
     </section>
 
+    <section class="section">
+      <div class="sect-head"><h2>🏅 社区中心</h2><span class="muted">成就与消息</span></div>
+      <div class="panel" style="margin:0;padding:12px!important">
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px">
+          <button class="outline" data-act="nav" data-page="world" style="padding:13px 8px;border-radius:14px">🏆 成就荣誉墙与排行榜</button>
+          <button class="outline" data-act="nav" data-page="mail" style="padding:13px 8px;border-radius:14px">🔔 消息通知中心</button>
+        </div>
+      </div>
+    </section>
     <section class="section">
       <div class="sect-head"><h2>分类导航</h2></div>
       <div class="cats" id="cats"></div>
@@ -1320,14 +1333,21 @@ button:focus-visible,[data-act]:focus-visible,input:focus-visible,select:focus-v
     <button type="button" class="outline" data-act="openReleaseAnnouncement" style="width:100%;margin:0 0 12px;padding:12px;border-radius:13px">🔔 重新打开本次更新弹窗</button>
     <section class="panel" style="background:linear-gradient(135deg,#fff4e7,#fff);border:1px solid #ead8bd">
       <div class="eyebrow">BOXÉ WORLD · RELEASE NOTES</div>
-      <h2 style="font-size:21px;margin:7px 0">版本 v4.5.1</h2>
-      <div class="muted">更新日期：2026年12月30日　｜　更新时间：21:54（马来西亚时间，GMT+8）</div>
-      <p style="line-height:1.8;margin:10px 0 0">修复首页动态频繁刷新造成的闪屏；主页只展示最新公告，设置中心保留完整版本更新历史。</p>
+      <h2 style="font-size:21px;margin:7px 0">版本 v4.5.2</h2>
+      <div class="muted">更新日期：2026年12月30日　｜　更新时间：22:02（马来西亚时间，GMT+8）</div>
+      <p style="line-height:1.8;margin:10px 0 0">新增热门商品榜、成就与消息快捷入口；强化市场购买二次校验，并锁定已签收订单的物流时间修改。</p>
     </section>
     <section class="panel">
       <div class="sect-head"><h2>✨ 本次新增</h2><span class="vip-badge">NEW</span></div>
-      <div class="listrow"><div><b>🛍️ 市场热闹动态</b><div class="muted">新增持续滚动的世界角色购买动态，与真实成交记录一起展示。</div></div></div>
-      <div class="listrow"><div><b>📢 应用内更新公告中心</b><div class="muted">保留独立公告页面与首次进入自动弹窗。</div></div></div>
+      <div class="listrow"><div><b>🔥 热门商品榜</b><div class="muted">主页汇总当前上架商品，优先展示有成交记录及近期上架的商品，可直接查看商品详情。</div></div></div>
+      <div class="listrow"><div><b>🏆 成就荣誉墙快捷入口</b><div class="muted">主页增加社区入口，可直接进入世界中心查看成就与排行榜。</div></div></div>
+      <div class="listrow"><div><b>🔔 消息通知中心快捷入口</b><div class="muted">主页增加消息中心入口，集中查看奖励邮件及市场交易通知。</div></div></div>
+    </section>
+    <section class="panel">
+      <div class="sect-head"><h2>🛠️ 本次优化</h2></div>
+      <div class="listrow"><div><b>市场购买安全校验</b><div class="muted">确认购买后再次核对商品状态与余额，降低快速连点或并发确认造成重复购买的风险。</div></div></div>
+      <div class="listrow"><div><b>订单签收锁定</b><div class="muted">已签收订单不允许再修改物流时间轴记录。</div></div></div>
+      <div class="listrow"><div><b>热门榜局部更新</b><div class="muted">热门商品榜只在主页渲染时更新，不加入高频动态计时器。</div></div></div>
     </section>
     <section class="panel">
       <div class="sect-head"><h2>🛠️ 本次优化</h2></div>
@@ -1340,6 +1360,7 @@ button:focus-visible,[data-act]:focus-visible,input:focus-visible,select:focus-v
     </section>
     <section class="panel">
       <div class="sect-head"><h2>📚 历史更新记录</h2></div>
+      <div class="listrow"><div><b>v4.5.1 · 2026-12-30 21:54（GMT+8）</b><div class="muted">出货与市场动态分开局部刷新；主页新增最新公告入口；设置中心补齐更新历史。</div></div></div>
       <div class="listrow"><div><b>v4.5.0 · 2026-12-30 21:48（GMT+8）</b><div class="muted">新增市场世界角色购买动态；市场动态持续滚动，且不影响真实余额、库存和订单。</div></div></div>
       <div class="listrow"><div><b>v4.4.9 · 2026-12-30 21:38（GMT+8）</b><div class="muted">新增应用内更新公告中心、版本更新记录页、新版本首次进入自动公告弹窗与设置中心查看入口。</div></div></div>
       <div class="listrow"><div><b>v4.4.7 及之前版本</b><div class="muted">此前版本持续进行功能维护、体验优化与问题修复。由于旧版本未逐条整理为公告，本页不补写未经核实的具体项目。</div></div></div>
@@ -3276,10 +3297,21 @@ document.addEventListener('visibilitychange',()=>{
   else if(curPage==='home'||$('#poolPage')?.classList.contains('show'))startAiShipmentTicker();
 });
 
+function renderHomeHighlights(){
+  const host=document.getElementById('homeHotMarket');if(!host)return;
+  const listings=Array.isArray(DB.marketListings)?DB.marketListings:[];
+  const history=Array.isArray(DB.marketHistory)?DB.marketHistory:[];
+  const soldCount={};
+  history.filter(x=>x&&x.kind==='sale').forEach(x=>{const k=String(x.itemName||'');if(k)soldCount[k]=(soldCount[k]||0)+1;});
+  const rows=listings.filter(x=>x&&x.status==='上架'&&x.item).sort((a,b)=>(soldCount[b.itemName]||0)-(soldCount[a.itemName]||0)||(Number(b.ts)||0)-(Number(a.ts)||0)).slice(0,3);
+  if(!rows.length){host.innerHTML='<div class="muted" style="padding:8px 2px">市场商品上架后，会在这里展示热门商品。</div>';return;}
+  host.innerHTML=rows.map((x,i)=>'<div class="listrow" data-act="worldListingDetail" data-id="'+esc(x.id)+'" style="gap:10px;cursor:pointer"><span style="width:25px;color:#b17b45;font-weight:950">#'+(i+1)+'</span><span style="flex:1;min-width:0"><b>'+esc(x.itemName||'收藏品')+'</b><small class="muted" style="display:block">卖家 '+esc(x.ownerNick||x.owner||'玩家')+' · '+(soldCount[x.itemName]||0)+' 次成交</small></span><b class="cost">◆ '+fmt(x.price||0)+'</b></div>').join('');
+}
 function renderHome() {
   const u = U(); if (!u) return; updateTop();
   refreshShipmentPanels();
   startAiShipmentTicker();
+  renderHomeHighlights();
   $('#heroArt').innerHTML = artImg({ name: 'Apple Vault', icon: '📱', poolId: 'apple' }).replace('loading="lazy"', 'loading="eager"').replace('fetchpriority="low"', 'fetchpriority="high"');
   $('#cats').innerHTML = HOME_CATS.map(c => `<div class="cat" data-act="cat" data-cat="${c.key}"><div class="ci">${c.icon}</div><div class="cn">${c.name}</div></div>`).join('');
   const hot = POOLS.filter(p => p.cats.includes('hot')).slice(0, 4);
@@ -4945,6 +4977,10 @@ async function worldBuy(id){
   if((Number(u.balance)||0)<price){toast('水晶余额不足');return;}
   const ok=await customConfirm('确认购买',`购买「${x.itemName}」需要 ◆ ${fmt(x.price)} 水晶。`, '确认购买','取消');
   if(!ok)return;
+  // 二次确认后重新检查商品状态，避免快速连点或并发确认导致重复购买。
+  const liveListing=DB.marketListings.find(v=>v.id===id);
+  if(!liveListing||liveListing.status!=='上架'){toast('该商品刚刚已售出或下架，请刷新市场');return;}
+  if((Number(u.balance)||0)<price){toast('水晶余额不足');return;}
   const sellerKey=worldUserKey(x.owner);const seller=sellerKey?DB.users[sellerKey]:null;if(!x.npcSeller&&!seller){toast('卖家账号不存在');return;}
   // 买家付款；平台收取 5% 交易服务费，剩余款项进入卖家邮件领取。
   const sellerPayout=Math.max(0,Math.floor(price*0.95));
@@ -5628,7 +5664,7 @@ let adminEditingShipment=null;
 function adminPrintShipment(account,index){if(!isAdmin(U())){toast('无权限');return;}const user=DB.users&&DB.users[account],pr=user&&Array.isArray(user.prizeRecords)?user.prizeRecords[Number(index)]:null,sh=pr&&pr.shipping;if(!pr||!sh||!sh.requestedAt){toast('订单资料不存在');return;}const w=window.open('','_blank');if(!w){toast('请允许浏览器打开打印窗口');return;}w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>BOXÉ WORLD 发货单</title><style>body{font:15px Arial;padding:30px;color:#222}h1{font-size:22px}section{border:1px solid #ddd;border-radius:12px;padding:16px;margin:14px 0}</style></head><body><h1>BOXÉ WORLD · 奖品发货单</h1><section><b>订单编号：</b>'+esc(pr.id||'—')+'<br><b>奖品：</b>'+esc(pr.item||'')+'<br><b>系列：</b>'+esc(pr.pool||'')+'</section><section><h3>收件资料</h3>'+esc(sh.recipient||'')+'<br>'+esc(sh.phone||'')+'<br>'+esc([sh.country,sh.state,sh.city,sh.postcode,sh.address].filter(Boolean).join(' '))+'</section><section><h3>物流资料</h3>'+esc(sh.carrier||'待填写')+'<br>'+esc(sh.trackingNo||'待填写')+'<br>'+esc(sh.status||'待审核')+'</section></body></html>');w.document.close();w.focus();w.print();}
 function adminEditShipment(account,id,index){if(!isAdmin(U())){toast('只有管理员可以处理发货订单');return;}const user=DB.users&&DB.users[account],pr=user&&Array.isArray(user.prizeRecords)?(Number.isInteger(Number(index))?user.prizeRecords[Number(index)]:user.prizeRecords.find(x=>String(x.id)===String(id))):null;if(!pr||!pr.shipping){toast('找不到这笔发货申请');return;}if(pr.shipping.status==='已签收'){toast('订单已签收并锁定，不能再修改');return;}adminEditingShipment={account,index:Number(index)};renderAdminSheet('records');const status=document.getElementById('adminShipStatus');if(status)status.value=pr.shipping.status||'待审核';}
 function adminCancelShipmentEdit(){adminEditingShipment=null;renderAdminSheet('records');}
-function adminSaveShipmentEvent(account,index,eventIndex,button){if(!isAdmin(U())){toast('无权限');return;}const user=DB.users&&DB.users[account],pr=user&&Array.isArray(user.prizeRecords)?user.prizeRecords[Number(index)]:null,sh=pr&&pr.shipping,events=sh&&Array.isArray(sh.events)?sh.events:null,ev=events&&events[Number(eventIndex)];if(!pr||!sh||!ev){toast('找不到这条物流记录');return;}const row=button&&button.closest('.ship-admin-row'),input=row&&row.querySelector('input[type="datetime-local"]'),value=String(input&&input.value||'').trim(),ts=value?new Date(value).getTime():NaN;if(!input){toast('没有找到这条记录的时间输入框');return;}if(!Number.isFinite(ts)||ts<=0||ts>Date.now()+5*60*1000){toast('时间无效，不能设置未来时间');return;}ev.ts=ts;sh.updatedAt=Date.now();pr.shipping=sh;const ledger=(user.records||[]).find(x=>x&&String(x.id)===String(pr.id));if(ledger){ledger.shipping=JSON.parse(JSON.stringify(sh));ledger.status=sh.status;}persistNow();renderAdminSheet('records');toast('已保存：'+timeStr(ts));}
+function adminSaveShipmentEvent(account,index,eventIndex,button){if(!isAdmin(U())){toast('无权限');return;}const user=DB.users&&DB.users[account],pr=user&&Array.isArray(user.prizeRecords)?user.prizeRecords[Number(index)]:null,sh=pr&&pr.shipping;if(sh&&sh.status==='已签收'){toast('订单已签收并锁定，不能再修改');return;}const events=sh&&Array.isArray(sh.events)?sh.events:null,ev=events&&events[Number(eventIndex)];if(!pr||!sh||!ev){toast('找不到这条物流记录');return;}const row=button&&button.closest('.ship-admin-row'),input=row&&row.querySelector('input[type="datetime-local"]'),value=String(input&&input.value||'').trim(),ts=value?new Date(value).getTime():NaN;if(!input){toast('没有找到这条记录的时间输入框');return;}if(!Number.isFinite(ts)||ts<=0||ts>Date.now()+5*60*1000){toast('时间无效，不能设置未来时间');return;}ev.ts=ts;sh.updatedAt=Date.now();pr.shipping=sh;const ledger=(user.records||[]).find(x=>x&&String(x.id)===String(pr.id));if(ledger){ledger.shipping=JSON.parse(JSON.stringify(sh));ledger.status=sh.status;}persistNow();renderAdminSheet('records');toast('已保存：'+timeStr(ts));}
 function adminSaveShipment(account,id,index){if(!isAdmin(U())){toast('无权限');return;}const user=DB.users&&DB.users[account],pr=user&&Array.isArray(user.prizeRecords)?(Number.isInteger(Number(index))?user.prizeRecords[Number(index)]:user.prizeRecords.find(x=>String(x.id)===String(id))):null;if(!pr||!pr.shipping||!pr.shipping.requestedAt){toast('找不到这笔发货申请，请刷新订单列表');return;}if(pr.shipping.status==='已签收'){adminEditingShipment=null;renderAdminSheet('records');toast('订单已签收并锁定，不能再修改');return;}const val=id=>String(document.getElementById(id)?.value||'').trim();const carrier=val('adminShipCarrier')||val('adminShipCarrierChoice'),trackingNo=val('adminShipTracking'),status=val('adminShipStatus'),note=val('adminShipNote')||val('adminShipNoteChoice');const statuses=['待审核','待发货','已发货','运输中','派送中','已签收'];if(!statuses.includes(status)){toast('请选择有效的订单状态');return;}const flow=['待审核','待发货','已发货','运输中','派送中','已签收'];if(flow.indexOf(status)<flow.indexOf(pr.shipping.status||'待审核')){toast('订单状态不能倒退，请按流程更新');return;}if(['已发货','运输中','派送中','已签收'].includes(status)&&(!carrier||!trackingNo)){toast('发货后请填写快递公司和物流单号');return;}const old=pr.shipping||{},timeValue=val('adminShipEventTime'),parsedTime=timeValue?new Date(timeValue).getTime():Date.now();if(!Number.isFinite(parsedTime)||parsedTime<=0||parsedTime>Date.now()+5*60*1000){toast('物流时间无效，不能设置未来时间');return;}const ts=parsedTime,shipping={...old,carrier,trackingNo,status,updatedAt:Date.now(),events:Array.isArray(old.events)?old.events.slice():[]};shipping.events.push({status,note:note||status,ts,createdAt:Date.now()});if(shipping.events.length>30)shipping.events.length=30;pr.shipping=shipping;const ledger=(user.records||[]).find(x=>x&&String(x.id)===String(pr.id));if(ledger){ledger.shipping=JSON.parse(JSON.stringify(shipping));ledger.status=status;}persistNow();adminEditingShipment=null;renderAdminSheet('records');toast('订单与物流资料已保存');}
 
 function adminEditPrizeValue(poolId,itemId,button){
@@ -6182,7 +6218,7 @@ function renderAdminSheet(tab){
 
 /* ========= 新版本首次进入自动公告 ========= */
 (function boxeReleaseAnnouncement(){
-  const RELEASE_VERSION='4.5.1';
+  const RELEASE_VERSION='4.5.2';
   const SEEN_KEY='boxe_release_seen_'+RELEASE_VERSION;
   function close(markSeen){
     const modal=document.getElementById('boxeReleaseModal');if(!modal)return;
@@ -6216,7 +6252,7 @@ function renderAdminSheet(tab){
  
 /* ========= 在线版本检查（仅更新网页，不改动玩家存档） ========= */
 (function boxeOnlineUpdater(){
-  const APP_VERSION='4.5.1';
+  const APP_VERSION='4.5.2';
   const MANIFEST_URL='./version.json';
   const label=()=>document.getElementById('appVersionLabel');
   let updateReady=false;
