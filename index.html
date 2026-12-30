@@ -4711,9 +4711,17 @@ function renderWorld(){
     const id='BX-'+String(Array.from(nick).reduce((n,c)=>n+c.codePointAt(0),0)%900000+100000);
     return {nick,id,opens,sp,items:inv.length,spend,points:memberPointsBalance(x)};
   }).concat(playerActivityStats()).sort((a,b)=>b.opens-a.opens||b.sp-a.sp||b.spend-a.spend).slice(0,50);
-  $('#worldRanks').innerHTML=ranks.length?'<div class="rank-board-head"><b>🏆 BOXÉ 玩家总榜</b><span class="muted">TOP '+ranks.length+' · '+fmt(ranks.reduce((n,x)=>n+x.opens,0))+' 次累计开盒</span></div>'+ranks.map((x,i)=>{
-    const id=x.id||('BX-'+String(Array.from(x.nick||'玩家').reduce((n,c)=>n+c.codePointAt(0),0)%900000+100000));
-    return '<div class="listrow" style="gap:10px;align-items:flex-start"><b style="width:30px;padding-top:3px;color:'+(i<3?'#c18a35':'var(--red)')+'">#'+String(i+1).padStart(2,'0')+'</b><span style="flex:1;min-width:0"><b>'+esc(x.nick)+'</b><small class="muted" style="display:block;font-size:10px;letter-spacing:.35px">'+id+' · 玩家编号</small><small class="muted" style="display:block">开盒 '+fmt(x.opens)+' 次 · SP '+fmt(x.sp)+' 件 · 收藏 '+fmt(x.items)+' 件</small><small class="muted" style="display:block">累计消费 ◆'+fmt(x.spend)+' · 积分 '+fmt(x.points||0)+' · 抽取编号 #'+String(Math.max(1,Number(x.opens)||1)).padStart(7,'0')+'</small></span><b style="white-space:nowrap">◆ '+fmt(x.spend)+'</b></div>';
+  $('#worldRanks').innerHTML=ranks.length?'<div class="rank-board-head"><b>🏆 BOXÉ 玩家总榜</b><span class="muted">TOP '+ranks.length+' · '+fmt(ranks.reduce((n,x)=>n+x.opens,0))+' 次累计开盒</span></div><div class="muted" style="font-size:10px;margin:4px 0 9px">玩家数据展示：真实账号数据与世界角色资料分开展示</div>'+ranks.map((x,i)=>{
+    const seed=Array.from(x.nick||'玩家').reduce((n,c)=>((n*31)+c.codePointAt(0))>>>0,7);
+    const id=x.id||('BW-'+String(seed%900000+100000));
+    const role=!!x.activity;
+    const level=role?8+(seed%43):Math.max(1,Number(x.level)||1);
+    const crystals=role?500+(seed*97)%28500:Math.max(0,Number(x.crystals??x.balance)||0);
+    const points=role?120+(seed*37)%9800:Math.max(0,Number(x.points)||0);
+    const wins=role?Math.max(1,Math.min(Number(x.opens)||1,Math.floor((Number(x.opens)||1)*(0.08+(seed%18)/100)))):Math.max(0,Number(x.wins)||0);
+    const weekly=role?80+(seed*13)%6800:Math.max(0,Number(x.weeklySpend)||0);
+    const rankTag=role?'世界角色':'注册玩家';
+    return '<div class="listrow" style="gap:10px;align-items:flex-start"><b style="width:30px;padding-top:3px;color:'+(i<3?'#c18a35':'var(--red)')+'">#'+String(i+1).padStart(2,'0')+'</b><span style="flex:1;min-width:0"><b>'+esc(x.nick)+'</b><small class="muted" style="display:block;font-size:10px;letter-spacing:.35px">'+id+' · '+rankTag+' · LV.'+level+'</small><small class="muted" style="display:block">开盒 '+fmt(x.opens)+' 次 · 中奖 '+fmt(wins)+' 次 · SP '+fmt(x.sp)+' 件 · 收藏 '+fmt(x.items)+' 件</small><small class="muted" style="display:block">水晶 '+fmt(crystals)+' · 积分 '+fmt(points)+' · 本周消费 ◆'+fmt(weekly)+'</small><small class="muted" style="display:block">累计消费 ◆'+fmt(x.spend)+' · 抽取编号 #'+String(Math.max(1,Number(x.opens)||1)).padStart(7,'0')+'</small></span><b style="white-space:nowrap">◆ '+fmt(x.spend)+'</b></div>';
   }).join(''):'<div class="muted">暂无排行数据</div>';
 
   const room=(u.inventory||[]).slice().sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,12);
