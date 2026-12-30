@@ -2218,11 +2218,12 @@ function memberLevelPointsReward(level) { return 1+Math.floor((Math.max(1,Number
 /* 积分中心：累计消费积分 + 已领取等级积分 - 已兑换积分；兼容历史开盒消费记录。 */
 function memberPointsBalance(u) {
   const totalSpend=Math.max(0,worldSpendTotal(u));
-  // 首次升级时锁定旧规则已赚积分；旧积分保留，之后新增消费按 RM10=1积分。
+  // 升级时保留旧积分；后续每笔水晶消费在扣款交易中即时入账，避免依赖流水格式推算。
   if(!Number.isFinite(Number(u.memberPointsRateVersion)) || Number(u.memberPointsRateVersion)<2) {
     u.memberPointsSpendBase=totalSpend;
     u.memberPointsEarnedBase=Math.floor(totalSpend/10);
     u.memberPointsRateVersion=2;
+    u.memberCrystalSpendRemainder=0;
     if(typeof persist==='function') persist();
   }
   const baseSpend=Math.max(0,Number(u.memberPointsSpendBase)||0);
@@ -2231,6 +2232,17 @@ function memberPointsBalance(u) {
   const claimed=Array.isArray(u.memberLevelRewardsClaimed)?u.memberLevelRewardsClaimed:[];
   const levelPoints=claimed.reduce((sum,lv)=>sum+memberLevelPointsReward(lv),0);
   return Math.max(0,baseEarned+newSpendPoints+levelPoints-Math.max(0,Number(u.memberPointsSpent)||0));
+}
+function addCrystalSpendPoints(u,amount) {
+  if(!u || !(Number(amount)>0)) return 0;
+  // 将本笔消费并入已结算基数，避免同时被流水累计逻辑重复计算。
+  u.memberPointsSpendBase=Math.max(0,Number(u.memberPointsSpendBase)||0)+Number(amount);
+  const carry=Math.max(0,Number(u.memberCrystalSpendRemainder)||0)+Number(amount);
+  const earned=Math.floor(carry/10);
+  u.memberCrystalSpendRemainder=carry%10;
+  u.memberPointsEarnedBase=Math.max(0,Number(u.memberPointsEarnedBase)||0)+earned;
+  u.memberPointsRateVersion=2;
+  return earned;
 }
 function memberRedeemCatalog() {
   const all=POOLS.filter(p=>p.id!=='pointsbox').flatMap(p=>(p._items||[]).map(it=>({...it,boxName:p.name})))
@@ -4018,7 +4030,7 @@ async function buyPool(poolId, n, confirmed = false) {
   const cost = n === 10 ? p._ten : (n === 5 ? p._multi : p.price);
   const pointsMode=!!p.pointsCurrency;
   const availablePoints=pointsMode?memberPointsBalance(u):0;
-  const currencyLabel=pointsMode?'积分':'RM';
+  const currencyLabel=pointsMode?'积分':'水晶';
   const after=pointsMode?availablePoints-cost:Number(u.balance)-Number(cost);
   if (!u.settings.fastMode && !confirmed) {
     openSheet(`<div class="sheet-head"><div><h2>确认开盒</h2><div class="muted">请确认盒子、次数和扣款金额</div></div><button class="close" data-act="closeSheet">×</button></div>
@@ -4077,6 +4089,7 @@ async function buyPool(poolId, n, confirmed = false) {
   dst.totalBatches = Number(dst.totalBatches || 0) + 1;
   const batchId = 'DRAW-' + Date.now() + '-' + Math.random().toString(36).slice(2,7).toUpperCase();
   addRecord(u, pointsMode?'points_open':'open', p.name + ' · 开' + n + '次', -cost, { currency:pointsMode?'积分':'水晶', batchId, poolId, batchCount:n, drawStart:Math.max(1, Number(dst.total||0)-n+1), drawEnd:Number(dst.total||0), batchItems:results.map((it,index)=>({index:index+1,name:String(it.name||'奖品'),value:Number(it.value||0),rarity:String(it.rarity||''),itemId:it.id||'',drawNo:Number(it.drawNo)||0,drawCode:String(it.drawCode||'')})), batchReward:results.reduce((sum,it)=>sum+Number(it.value||0),0) });
+  if(!pointsMode) addCrystalSpendPoints(u,cost); // 每笔水晶扣款直接累计，10水晶=1积分，不等流水重新统计。
   // 先排入本机存档（合并写入，不阻塞当前点击帧），确保余额、奖品、抽取流水在结果页显示前已进入保存队列。
   // 不在抽奖热路径重新渲染整张奖池，避免奖品网格较大时阻塞交互。
   persist();
