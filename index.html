@@ -5721,9 +5721,12 @@ function toast(msg) {
   const el=$('#toast');if(el)el.classList.remove('show');
   // 全站统一使用居中精致弹窗，不再显示底部黑色吐司提示。
   if(typeof showSuccessModal==='function'&&$('#successOverlay')){
-    showSuccessModal('温馨提示',String(msg||''),'','✦');
+    const message=String(msg||'');
+    const failed=/失败|未完成|错误|不足|无效|无法|请重试/.test(message);
+    const completed=/成功|已领取|已保存|已更新|已兑换|已上架|已出售|已购买|已到账/.test(message);
+    showSuccessModal(failed?'操作未完成':completed?'操作成功':'温馨提示',message,'',failed?'!':completed?'✓':'✦');
     clearTimeout(toastTimer);
-    toastTimer=setTimeout(()=>closeSuccessModal(),2800);
+    // 不自动关闭：保留足够时间阅读，由用户点击按钮关闭。
     return;
   }
   if(el){el.textContent=msg;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2200);}
@@ -5855,5 +5858,21 @@ function renderAdminSheet(tab){
   setInterval(()=>{if(document.visibilityState==='visible')check(true);},60000);
 })();
 </script>
+
+<style id="boxe-premium-notice-refresh">
+/* Premium notice dialog refinement */
+.success-overlay{z-index:1500;padding:22px;background:rgba(31,23,31,.56);backdrop-filter:blur(13px) saturate(1.12);-webkit-backdrop-filter:blur(13px) saturate(1.12)}
+.success-card{width:min(390px,100%);padding:32px 26px 25px;border:1px solid rgba(255,255,255,.94);border-radius:30px;background:radial-gradient(circle at 50% 0%,rgba(255,224,190,.42),transparent 42%),linear-gradient(150deg,#fffefa 0%,#fff8f0 58%,#f8f0ff 100%);box-shadow:0 28px 90px rgba(36,20,30,.30),inset 0 1px 0 #fff;transform:translateY(28px) scale(.92)}
+.success-overlay.show .success-card{transform:translateY(0) scale(1)}
+.success-glow{width:240px;height:210px;top:-145px;background:rgba(255,180,111,.32);filter:blur(12px)}
+.success-mark{width:78px;height:78px;margin:0 auto 17px;border-radius:26px;background:linear-gradient(145deg,#ff9d55 0%,#f15a32 72%,#df482c 100%);font-size:39px;box-shadow:0 13px 28px rgba(225,82,39,.25),inset 0 2px 0 #ffffff90}
+.success-kicker{font-size:9px;letter-spacing:2.4px;color:#b47d65}
+.success-card h3{margin:10px 0 10px;font-size:25px;letter-spacing:-.6px;color:#30252d}
+.success-card p{font-size:14px;line-height:1.8;color:#81736e}
+.success-extra{margin-top:16px;padding:14px 15px;border:1px solid #f0dfd4;border-radius:17px;background:rgba(255,255,255,.78);color:#a34f31;font-size:18px}
+.success-ok{margin-top:23px;min-height:54px;padding:15px 18px;border-radius:17px!important;background:linear-gradient(105deg,#ff914d,#eb4b2b)!important;box-shadow:0 11px 24px rgba(224,67,28,.22),inset 0 1px 0 #ffffff65;font-size:16px;letter-spacing:.2px}
+.success-ok:focus-visible{outline:3px solid #f4c7a7;outline-offset:3px}
+</style>
+
 </body>
 </html>
