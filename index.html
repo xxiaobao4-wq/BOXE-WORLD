@@ -829,6 +829,21 @@ button:disabled{cursor:default}
   *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
 }
 
+#boxeReleaseModal{position:fixed;inset:0;z-index:520;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(35,23,39,.58);backdrop-filter:blur(7px)}
+#boxeReleaseModal.show{display:flex}
+#boxeReleaseModal .brm-card{position:relative;width:min(100%,430px);max-height:min(82vh,720px);overflow:auto;border:1px solid #ead8bd;border-radius:25px;padding:22px;background:linear-gradient(155deg,#fffaf3,#fff 58%,#fbf4ff);box-shadow:0 24px 70px #1b102b55}
+#boxeReleaseModal .brm-close{position:absolute;right:13px;top:12px;width:34px;height:34px;border:0;border-radius:50%;background:#f2eaf0;color:#674b62;font-size:22px}
+#boxeReleaseModal .brm-kicker{font-size:10px;letter-spacing:2px;color:#9b754e;font-weight:900}
+#boxeReleaseModal .brm-card h2{font-size:23px;margin:8px 36px 5px 0;color:#49334a}
+#boxeReleaseModal .brm-date{font-size:11px;color:#9a8795}
+#boxeReleaseModal .brm-section{margin-top:15px;padding:12px 13px;border:1px solid #f0e5dc;border-radius:15px;background:#fffdfb}
+#boxeReleaseModal .brm-section b{display:block;margin-bottom:6px;color:#654a65;font-size:13px}
+#boxeReleaseModal .brm-section p{margin:4px 0;font-size:12px;line-height:1.65;color:#776878}
+#boxeReleaseModal .brm-actions{display:flex;gap:9px;margin-top:17px}
+#boxeReleaseModal .brm-actions button{flex:1;padding:12px;border-radius:13px;font-weight:900}
+#boxeReleaseModal .brm-primary{border:0;background:linear-gradient(135deg,#a779b4,#76518b);color:#fff}
+#boxeReleaseModal .brm-secondary{border:1px solid #e5d7e4;background:#fff;color:#765b75}
+
 #boxeUpdateNotice{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:260;display:none;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:#33233b;color:#fff;box-shadow:0 12px 32px #24152b55}
 #boxeUpdateNotice.show{display:flex}#boxeUpdateNotice .bu-copy{flex:1;min-width:0;font-size:12px}#boxeUpdateNotice button{background:#fff;color:#6c3b70;border-radius:12px;padding:9px 12px;font-weight:900;white-space:nowrap}
 
@@ -1296,6 +1311,7 @@ button:focus-visible,[data-act]:focus-visible,input:focus-visible,select:focus-v
 
   <main id="page-updates" class="page">
     <div class="page-title">📢 BOXÉ WORLD 更新公告</div>
+    <button type="button" class="outline" data-act="openReleaseAnnouncement" style="width:100%;margin:0 0 12px;padding:12px;border-radius:13px">🔔 重新打开本次更新弹窗</button>
     <section class="panel" style="background:linear-gradient(135deg,#fff4e7,#fff);border:1px solid #ead8bd">
       <div class="eyebrow">BOXÉ WORLD · RELEASE NOTES</div>
       <h2 style="font-size:21px;margin:7px 0">版本 v4.4.8</h2>
@@ -1683,6 +1699,18 @@ button:focus-visible,[data-act]:focus-visible,input:focus-visible,select:focus-v
   </div>
 </div>
 
+<div id="boxeReleaseModal" aria-hidden="true">
+  <section class="brm-card" role="dialog" aria-modal="true" aria-labelledby="brmTitle">
+    <button type="button" class="brm-close" id="boxeReleaseClose" aria-label="关闭更新公告">×</button>
+    <div class="brm-kicker">BOXÉ WORLD · WHAT'S NEW</div>
+    <h2 id="brmTitle">🎉 版本更新公告</h2>
+    <div class="brm-date">v4.4.8　｜　2026年12月30日</div>
+    <div class="brm-section"><b>✨ 新增功能</b><p>• 应用内更新公告中心，可从设置中心随时查看。</p><p>• 版本更新记录页面，集中整理每次更新内容。</p></div>
+    <div class="brm-section"><b>🛠️ 功能优化</b><p>• 更新内容按新增、优化、修复分类展示。</p><p>• 新版本首次进入应用时自动弹出公告。</p></div>
+    <div class="brm-section"><b>🔧 问题修复</b><p>• 本次主要上线公告功能，没有将未经验证的问题列为已修复。</p></div>
+    <div class="brm-actions"><button type="button" class="brm-secondary" id="boxeReleaseLater">稍后再看</button><button type="button" class="brm-primary" id="boxeReleaseGotIt">知道了</button></div>
+  </section>
+</div>
 <div id="boxeUpdateNotice" role="status" aria-live="polite"><div class="bu-copy"><b>发现新版本</b><div id="boxeUpdateText">更新已准备好，刷新即可使用。</div></div><button type="button" id="boxeApplyUpdate">立即更新</button></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -6126,6 +6154,37 @@ function renderAdminSheet(tab){
 }
 
 
+/* ========= 新版本首次进入自动公告 ========= */
+(function boxeReleaseAnnouncement(){
+  const RELEASE_VERSION='4.4.8';
+  const SEEN_KEY='boxe_release_seen_'+RELEASE_VERSION;
+  function close(markSeen){
+    const modal=document.getElementById('boxeReleaseModal');if(!modal)return;
+    modal.classList.remove('show');modal.setAttribute('aria-hidden','true');
+    if(markSeen)try{localStorage.setItem(SEEN_KEY,'1');}catch(e){}
+  }
+  function open(){
+    const modal=document.getElementById('boxeReleaseModal');if(!modal)return;
+    modal.classList.add('show');modal.setAttribute('aria-hidden','false');
+  }
+  window.boxeOpenReleaseAnnouncement=open;
+  function check(){
+    try{
+      if(typeof U==='function'&&U()&&!localStorage.getItem(SEEN_KEY))open();
+    }catch(e){}
+  }
+  document.addEventListener('click',function(e){
+    if(e.target.closest('#boxeReleaseClose,#boxeReleaseGotIt')){close(true);return;}
+    if(e.target.closest('#boxeReleaseLater')){close(false);return;}
+    if(e.target.closest('[data-act="openReleaseAnnouncement"]')){open();return;}
+    if(e.target.id==='boxeReleaseModal')close(false);
+  });
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')close(false);});
+  let tries=0;
+  const timer=setInterval(()=>{check();tries++;if(tries>=120||document.getElementById('boxeReleaseModal')?.classList.contains('show'))clearInterval(timer);},500);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});
+})();
+ 
 /* ========= 在线版本检查（仅更新网页，不改动玩家存档） ========= */
 (function boxeOnlineUpdater(){
   const APP_VERSION='4.4.8';
