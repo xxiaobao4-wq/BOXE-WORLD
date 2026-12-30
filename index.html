@@ -4535,12 +4535,17 @@ function renderWorld(){
   const ranks=allUsers.map(x=>{
     const inv=Array.isArray(x.inventory)?x.inventory:[];
     const records=Array.isArray(x.records)?x.records:[];
-    const spend=records.reduce((sum,r)=>sum+((['open','points_open'].includes(r.type)&&Number(r.amount)<0)?Math.abs(Number(r.amount)||0):0),0);
+    const spend=records.reduce((sum,r)=>sum+((r.type==='open'&&Number(r.amount)<0&&String(r.currency||'水晶').toUpperCase()!=='积分')?Math.abs(Number(r.amount)||0):0),0);
     const sp=inv.filter(it=>it.rarity==='SP').length;
     const opens=Math.max(0,Number(x.opens)||0);
-    return {nick:x.nick||x.name||'玩家',opens,sp,items:inv.length,spend};
+    const nick=x.nick||x.name||'玩家';
+    const id='BX-'+String(Array.from(nick).reduce((n,c)=>n+c.codePointAt(0),0)%900000+100000);
+    return {nick,id,opens,sp,items:inv.length,spend,points:memberPointsBalance(x)};
   }).concat(playerActivityStats()).sort((a,b)=>b.opens-a.opens||b.sp-a.sp||b.spend-a.spend).slice(0,50);
-  $('#worldRanks').innerHTML=ranks.length?`<div class="rank-board-head"><b>🏆 BOXÉ 玩家总榜</b><span class="muted">TOP ${ranks.length}</span></div>`+ranks.map((x,i)=>`<div class="listrow" style="gap:10px"><b style="width:30px;color:${i<3?'#c18a35':'var(--red)'}">#${i+1}</b><span style="flex:1;min-width:0"><b>${esc(x.nick)}</b><small class="muted" style="display:block">开盒 ${fmt(x.opens)} 次 · SP ${fmt(x.sp)} 件 · 收藏 ${fmt(x.items)} 件${x.activity?' · 活动角色':''}</small></span><b style="white-space:nowrap">◆ ${fmt(x.spend)}</b></div>`).join(''):'<div class="muted">暂无排行数据</div>';
+  $('#worldRanks').innerHTML=ranks.length?'<div class="rank-board-head"><b>🏆 BOXÉ 玩家总榜</b><span class="muted">TOP '+ranks.length+' · '+fmt(ranks.reduce((n,x)=>n+x.opens,0))+' 次累计开盒</span></div>'+ranks.map((x,i)=>{
+    const id=x.id||('BX-'+String(Array.from(x.nick||'玩家').reduce((n,c)=>n+c.codePointAt(0),0)%900000+100000));
+    return '<div class="listrow" style="gap:10px;align-items:flex-start"><b style="width:30px;padding-top:3px;color:'+(i<3?'#c18a35':'var(--red)')+'">#'+String(i+1).padStart(2,'0')+'</b><span style="flex:1;min-width:0"><b>'+esc(x.nick)+'</b><small class="muted" style="display:block;font-size:10px;letter-spacing:.35px">'+id+' · 玩家编号</small><small class="muted" style="display:block">开盒 '+fmt(x.opens)+' 次 · SP '+fmt(x.sp)+' 件 · 收藏 '+fmt(x.items)+' 件</small><small class="muted" style="display:block">累计消费 ◆'+fmt(x.spend)+' · 积分 '+fmt(x.points||0)+' · 抽取编号 #'+String(Math.max(1,Number(x.opens)||1)).padStart(7,'0')+'</small></span><b style="white-space:nowrap">◆ '+fmt(x.spend)+'</b></div>';
+  }).join(''):'<div class="muted">暂无排行数据</div>';
 
   const room=(u.inventory||[]).slice().sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,12);
   $('#worldRoom').innerHTML=room.length?`<div class="stash-grid">${room.map(it=>`<div class="itemcard" style="cursor:default"><div class="item-art">${esc(it.icon||'🎁')}</div><b>${esc(it.name||it.itemName||'收藏品')}</b><div class="muted">${esc(it.rarity||'')}</div></div>`).join('')}</div>`:'<div class="muted" style="text-align:center;padding:18px">你的收藏室还空着，开出第一件藏品后就会在这里展示。</div>';
