@@ -1128,6 +1128,21 @@ button:focus-visible,[data-act]:focus-visible,input:focus-visible,select:focus-v
 #page-home .searchbar{border:1px solid #eee1d6;border-radius:16px;background:#fff;box-shadow:0 5px 16px rgba(110,81,100,.05)}
 @media(max-width:380px){#page-home .home-brand-hero{padding:17px 15px;min-height:225px}#page-home .home-brand-hero h1{font-size:25px}#page-home .home-brand-hero p{font-size:10.5px}#page-home .home-brand-hero .hero-art{right:8px;width:108px;height:126px}}
 </style>
+
+<style id="boxe-brand-colors-455">
+/* BOXÉ WORLD 4.5.5 · restore champagne / lilac palette without changing layout */
+:root{--red:#8c6ab0;--red2:#b28bc9;--ink:#332b3a;--muted:#827783;--shadow:0 8px 26px rgba(89,61,93,.075);--shadow2:0 6px 18px rgba(126,91,155,.13)}
+body{background:radial-gradient(ellipse at 4% 0%,#fff0f1 0,transparent 30%),radial-gradient(ellipse at 96% 7%,#f0eaff 0,transparent 32%),#faf8fc;color:#332b3a}
+.primary,button.primary{background:linear-gradient(135deg,#a88be5,#c7a9ed)!important;color:#fff!important;border:1px solid #b99ce9!important;box-shadow:0 7px 18px rgba(130,87,170,.18)!important}
+.outline,button.outline{background:#fff!important;color:#715b89!important;border:1px solid #e7dcef!important}
+button:focus-visible,[data-act]:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline-color:#b99adf!important}
+.cost,.page-title,.sect-head h2{color:#554568}
+#page-home{background:linear-gradient(180deg,#fff9f2 0%,#fff 46%,#faf7ff 100%)}
+#page-home .home-brand-hero{background:radial-gradient(circle at 84% 20%,rgba(255,255,255,.8),transparent 26%),linear-gradient(128deg,#f8e8cb 0%,#f8e6ef 52%,#e9e0ff 100%)}
+#page-home .home-brand-hero h1 em{color:#8c6ab0}
+#page-home .home-brand-hero .cta{background:linear-gradient(110deg,#c6a66e,#9674b5)!important;color:#fff!important}
+#page-home .home-brand-hero .hero-art{background:#fff;border-color:rgba(255,255,255,.98)}
+</style>
 </head>
 <body>
 
@@ -1190,8 +1205,8 @@ button:focus-visible,[data-act]:focus-visible,input:focus-visible,select:focus-v
     <section class="hero home-brand-hero">
       <div class="home-brand-mark"><span class="home-brand-symbol">B</span><span>BOXÉ <i>WORLD</i></span></div>
       <div class="eyebrow">THE WORLD OF COLLECTIBLES</div>
-      <h1>打开惊喜，<br><em>收藏心动。</em></h1>
-      <p>探索精选盲盒 · 珍藏潮流好物 · 开启每一次心动时刻</p>
+      <h1>把热爱，<br><em>变成值得珍藏的惊喜。</em></h1>
+      <p>BOXÉ WORLD · 好物有惊喜，热爱有归属。<br>每一次开启，都值得被珍藏。</p>
       <button class="cta" data-act="openPool" data-id="apple">探索 Apple Vault <span>↗</span></button>
       <div class="hero-art" id="heroArt"></div>
       <div class="home-brand-foot"><span>CURATED COLLECTIONS</span><span>EST. BOXÉ WORLD</span></div>
@@ -1379,9 +1394,9 @@ button:focus-visible,[data-act]:focus-visible,input:focus-visible,select:focus-v
     <button type="button" class="outline" data-act="openReleaseAnnouncement" style="width:100%;margin:0 0 12px;padding:12px;border-radius:13px">🔔 重新打开本次更新弹窗</button>
     <section class="panel" style="background:linear-gradient(135deg,#fff4e7,#fff);border:1px solid #ead8bd">
       <div class="eyebrow">BOXÉ WORLD · RELEASE NOTES</div>
-      <h2 style="font-size:21px;margin:7px 0">版本 v4.5.4</h2>
+      <h2 style="font-size:21px;margin:7px 0">版本 v4.5.5</h2>
       <div class="muted">更新日期：2026年12月30日　｜　更新时间：22:20（马来西亚时间，GMT+8）</div>
-      <p style="line-height:1.8;margin:10px 0 0">主页品牌招牌与整体布局升级，首页、盲盒、收藏、市场、我的五大入口上移。</p>
+      <p style="line-height:1.8;margin:10px 0 0">恢复 BOXÉ WORLD 原有香槟金与柔紫配色；保留现有主页排版与入口；加入品牌专属标语，并将 Apple Vault 首页图片换为真实 iPhone 17 Pro 产品照片。</p>
     </section>
     <section class="panel">
       <div class="sect-head"><h2>✨ 本次新增</h2><span class="vip-badge">NEW</span></div>
@@ -3358,7 +3373,7 @@ function renderHome() {
   refreshShipmentPanels();
   startAiShipmentTicker();
   renderHomeHighlights();
-  $('#heroArt').innerHTML = artImg({ name: 'Apple Vault', icon: '📱', poolId: 'apple' }).replace('loading="lazy"', 'loading="eager"').replace('fetchpriority="low"', 'fetchpriority="high"');
+  $('#heroArt').innerHTML = '<img src="https://cdn.multitronic.fi/images/prod/9/5/MG8G4QN-A-1.webp" alt="Apple iPhone 17 Pro 实物产品照片" loading="eager" decoding="async" style="width:100%;height:100%;object-fit:contain;background:#fff;border-radius:18px;padding:5px">';
   $('#cats').innerHTML = HOME_CATS.map(c => `<div class="cat" data-act="cat" data-cat="${c.key}"><div class="ci">${c.icon}</div><div class="cn">${c.name}</div></div>`).join('');
   const hot = POOLS.filter(p => p.cats.includes('hot')).slice(0, 4);
   const nw = POOLS.filter(p => p.cats.includes('new')).slice(0, 4);
