@@ -6216,17 +6216,12 @@ function renderAdminSheet(tab){
 }
 
 
-/* ========= 新版本首次进入自动公告 ========= */
+/* ========= 每次进入应用自动显示最新更新公告 ========= */
 (function boxeReleaseAnnouncement(){
-  const RELEASE_VERSION='4.5.2';
-  const SEEN_KEY='boxe_release_seen_'+RELEASE_VERSION;
-  function close(markSeen){
+  let shownThisVisit=false;
+  function close(){
     const modal=document.getElementById('boxeReleaseModal');if(!modal)return;
     modal.classList.remove('show');modal.setAttribute('aria-hidden','true');
-    try{
-      if(markSeen)localStorage.setItem(SEEN_KEY,'1');
-      else sessionStorage.setItem(SEEN_KEY+'_dismissed','1');
-    }catch(e){}
   }
   function open(){
     const modal=document.getElementById('boxeReleaseModal');if(!modal)return;
@@ -6234,19 +6229,22 @@ function renderAdminSheet(tab){
   }
   window.boxeOpenReleaseAnnouncement=open;
   function check(){
+    if(shownThisVisit)return;
     try{
-      if(typeof U==='function'&&U()&&!localStorage.getItem(SEEN_KEY)&&!sessionStorage.getItem(SEEN_KEY+'_dismissed'))open();
+      if(typeof U==='function'&&U()){
+        shownThisVisit=true;
+        open();
+      }
     }catch(e){}
   }
   document.addEventListener('click',function(e){
-    if(e.target.closest('#boxeReleaseClose,#boxeReleaseGotIt')){close(true);return;}
-    if(e.target.closest('#boxeReleaseLater')){close(false);return;}
+    if(e.target.closest('#boxeReleaseClose,#boxeReleaseGotIt,#boxeReleaseLater')){close();return;}
     if(e.target.closest('[data-act="openReleaseAnnouncement"]')){open();return;}
-    if(e.target.id==='boxeReleaseModal')close(false);
+    if(e.target.id==='boxeReleaseModal')close();
   });
-  document.addEventListener('keydown',e=>{if(e.key==='Escape')close(false);});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
   let tries=0;
-  const timer=setInterval(()=>{check();tries++;if(tries>=120||document.getElementById('boxeReleaseModal')?.classList.contains('show'))clearInterval(timer);},500);
+  const timer=setInterval(()=>{check();tries++;if(tries>=120||shownThisVisit)clearInterval(timer);},500);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});
 })();
  
