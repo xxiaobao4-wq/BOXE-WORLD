@@ -5021,6 +5021,9 @@ function renderPage(page) {
   else if (page === 'storage') renderStorageCenter();
   else if (page === 'me') { renderMe(); renderWorld(); }
   else if (page === 'level' || page === 'settings') renderMe();
+  else if (page === 'legal' || page === 'about') {
+    // 静态内容页无需重绘；由 go() 切换对应 main.page.active。
+  }
   else if (page === 'mail') { renderMe(); renderWorld(); const u=U(); const inbox=u?worldInboxFor(worldUserKey(DB.current)||worldUserKey(u.name)||u.name):[]; const pending=inbox.filter(x=>!x.claimed&&Math.floor(Number(x.crystals)||0)>0); const summary=document.getElementById('meMailSummary'); if(summary)summary.textContent=`共 ${inbox.length} 封邮件 · ${pending.length} 封待领取奖励`; }
   else if (page === 'freedraw') renderFreeDraw();
   else if (page === 'world') renderWorld();
@@ -5495,16 +5498,29 @@ async function adminWipe() {
   $('#app').style.display = 'none'; $('#auth').classList.add('show');
 }
 
-/* 法律政策与关于页面：捕获阶段优先处理，避免旧事件监听器吞掉点击 */
+/* 法律与关于入口：独立导航处理，并对目标页做显式渲染分支 */
 document.addEventListener('click', function(e) {
   const target = e.target instanceof Element ? e.target : null;
-  const entry = target && target.closest('#page-settings [data-act="nav"][data-page]');
-  if (!entry) return;
-  const page = entry.dataset.page;
+  if (!target) return;
+  const settingsRoot = document.getElementById('page-settings');
+  const entry = settingsRoot && target.closest('#page-settings .listrow[data-page]');
+  if (!entry || !settingsRoot.contains(entry)) return;
+  const page = entry.getAttribute('data-page');
   if (page !== 'legal' && page !== 'about') return;
   e.preventDefault();
   e.stopImmediatePropagation();
-  if (typeof go === 'function') go(page);
+  try {
+    go(page);
+  } catch (err) {
+    console.error('政策页面导航失败：', err);
+    const destination = document.getElementById('page-' + page);
+    if (destination) {
+      document.querySelectorAll('main.page').forEach(node => node.classList.remove('active'));
+      destination.classList.add('active');
+      curPage = page;
+      window.scrollTo(0, 0);
+    }
+  }
 }, true);
 
 /* 管理员独立后台导航：在捕获阶段处理，避免被旧弹层/页面事件接管 */
