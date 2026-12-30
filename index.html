@@ -2679,19 +2679,25 @@ function makeLedgerId(prefix='TX') { return prefix + Date.now().toString().slice
 function addRecord(u, type, title, amount, meta = {}) {
   if (!u) return null;
   if (!Array.isArray(u.records)) u.records = [];
+  const numericAmount=Number(amount)||0;
+  const isCrystalSpend=type==='open' && numericAmount<0 && String(meta.currency||'水晶').toUpperCase()!=='积分';
+  // 先初始化旧账户积分基数，再写入本笔消费，确保旧流水不会重复发放。
+  if(isCrystalSpend) memberPointsBalance(u);
   const ts = Number(meta.ts) || Date.now();
   const rec = {
     ...meta,
+    currency: meta.currency || (type==='open'?'水晶':undefined),
     id: meta.id || makeLedgerId('TX'),
     orderId: meta.orderId || makeLedgerId('ORD'),
     type, category: type,
     title: String(title || RECORD_LABEL[type] || type),
-    amount: Number(amount) || 0,
+    amount: numericAmount,
     ts, status: meta.status || '已完成',
     account: u.name || '', userName: u.nick || u.name || '未知账号',
     isDemo: true
   };
   u.records.unshift(rec);
+  if(isCrystalSpend) addCrystalSpendPoints(u,Math.abs(numericAmount));
   if (u.records.length > 1000) u.records.length = 1000;
   return rec;
 }
@@ -4089,7 +4095,6 @@ async function buyPool(poolId, n, confirmed = false) {
   dst.totalBatches = Number(dst.totalBatches || 0) + 1;
   const batchId = 'DRAW-' + Date.now() + '-' + Math.random().toString(36).slice(2,7).toUpperCase();
   addRecord(u, pointsMode?'points_open':'open', p.name + ' · 开' + n + '次', -cost, { currency:pointsMode?'积分':'水晶', batchId, poolId, batchCount:n, drawStart:Math.max(1, Number(dst.total||0)-n+1), drawEnd:Number(dst.total||0), batchItems:results.map((it,index)=>({index:index+1,name:String(it.name||'奖品'),value:Number(it.value||0),rarity:String(it.rarity||''),itemId:it.id||'',drawNo:Number(it.drawNo)||0,drawCode:String(it.drawCode||'')})), batchReward:results.reduce((sum,it)=>sum+Number(it.value||0),0) });
-  if(!pointsMode) addCrystalSpendPoints(u,cost); // 每笔水晶扣款直接累计，10水晶=1积分，不等流水重新统计。
   // 先排入本机存档（合并写入，不阻塞当前点击帧），确保余额、奖品、抽取流水在结果页显示前已进入保存队列。
   // 不在抽奖热路径重新渲染整张奖池，避免奖品网格较大时阻塞交互。
   persist();
