@@ -374,8 +374,8 @@ h1,h2,h3,h4{margin:0}
 .flash{position:fixed;inset:0;z-index:125;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.95),rgba(255,255,255,0) 70%);animation:flash .7s ease-out forwards}
 @keyframes flash{from{opacity:1}to{opacity:0}}
 
-.toast{position:fixed;z-index:300;bottom:104px;left:50%;transform:translateX(-50%) translateY(10px);background:#2e211d;color:#fff;padding:11px 18px;border-radius:30px;font-size:12.5px;opacity:0;pointer-events:none;transition:.25s;max-width:88vw;text-align:center}
-.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast{position:fixed;z-index:1300;bottom:calc(94px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) translateY(8px) scale(.98);background:linear-gradient(135deg,#fffefa,#fff4e9);color:#594236;padding:9px 15px;border:1px solid rgba(218,177,139,.55);border-radius:18px;font-size:12px;font-weight:800;line-height:1.4;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s ease,transform .18s ease,visibility .18s;max-width:min(78vw,300px);width:max-content;text-align:center;box-shadow:0 8px 24px rgba(65,39,25,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.toast.show{opacity:1;visibility:visible;transform:translateX(-50%) translateY(0) scale(1)}
 
 .vip-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:20px;font-size:11px;font-weight:900;letter-spacing:.8px;color:#fff}
 .profile{display:flex;align-items:center;gap:13px}
@@ -5895,18 +5895,14 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSuccessModal();
 /* ========= Toast ========= */
 let toastTimer = null;
 function toast(msg) {
-  const el=$('#toast');if(el)el.classList.remove('show');
-  // 全站统一使用居中精致弹窗，不再显示底部黑色吐司提示。
-  if(typeof showSuccessModal==='function'&&$('#successOverlay')){
-    const message=String(msg||'');
-    const failed=/失败|未完成|错误|不足|无效|无法|请重试/.test(message);
-    const completed=/成功|已领取|已保存|已更新|已兑换|已上架|已出售|已购买|已到账/.test(message);
-    showSuccessModal(failed?'操作未完成':completed?'操作成功':'温馨提示',message,'',failed?'!':completed?'✓':'✦');
-    clearTimeout(toastTimer);
-    // 不自动关闭：保留足够时间阅读，由用户点击按钮关闭。
-    return;
-  }
-  if(el){el.textContent=msg;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2200);}
+  const el=$('#toast');
+  if(!el)return;
+  el.textContent=String(msg||'');
+  el.classList.remove('show');
+  clearTimeout(toastTimer);
+  requestAnimationFrame(()=>el.classList.add('show'));
+  // 轻量提示自动消失，不遮罩页面、不拦截用户继续操作。
+  toastTimer=setTimeout(()=>el.classList.remove('show'),1900);
 }
 
 /* ========= 启动 ========= */
