@@ -4754,19 +4754,26 @@ function renderWorld(){
   setWorldTab(worldTab);
 }
 
+function worldMarketPriceCap(item){
+  const base=Math.max(1,Math.round(Number(item&&item.value)||100));
+  return Math.max(10,Math.min(5000,Math.ceil(base*1.5)));
+}
 function worldListItem(){
   const u=U();if(!u)return;
   const items=(u.inventory||[]).filter(x=>!x.locked);
   if(!items.length){toast('没有可上架的物品；已锁定收藏请先解锁');return;}
   const options=items.map(it=>`<option value="${esc(it.uid)}">${esc(it.name||it.itemName||'收藏品')} · ${esc(it.rarity||'普通')} · 估值 ◆${fmt(it.value||0)}</option>`).join('');
-  openSheet(`<div class="sheet-head"><div><div class="eyebrow">SELL YOUR COLLECTIBLE</div><h2>上架收藏品</h2></div><button class="close" data-act="closeSheet">×</button></div><div class="oddsbox" style="margin-top:12px"><label class="muted" for="marketItemSelect">选择要上架的收藏品</label><select id="marketItemSelect" class="inp" style="margin-top:7px">${options}</select><label class="muted" for="marketItemPrice" style="display:block;margin-top:13px">出售价格（水晶）</label><input id="marketItemPrice" class="inp" type="number" min="1" max="10000000" step="1" value="${Math.max(1,Math.round(Number(items[0].value)||100))}" style="margin-top:7px"><div class="muted" style="font-size:10px;margin-top:7px">上架后会从仓库暂时移出；成交或撤下后才会重新进入仓库。</div></div><div style="display:flex;gap:9px;margin-top:13px"><button class="outline" style="flex:1;padding:13px;border-radius:13px" data-act="closeSheet">取消</button><button class="primary" style="flex:1;padding:13px;border-radius:13px" data-act="worldListItemConfirm">确认上架</button></div>`);
+  const cap=worldMarketPriceCap(items[0]);
+  openSheet(`<div class="sheet-head"><div><div class="eyebrow">SELL YOUR COLLECTIBLE</div><h2>上架收藏品</h2></div><button class="close" data-act="closeSheet">×</button></div><div class="oddsbox" style="margin-top:12px"><label class="muted" for="marketItemSelect">选择要上架的收藏品</label><select id="marketItemSelect" class="inp" style="margin-top:7px">${options}</select><label class="muted" for="marketItemPrice" style="display:block;margin-top:13px">出售价格（水晶）</label><input id="marketItemPrice" class="inp" type="number" min="1" max="${cap}" step="1" value="${Math.min(cap,Math.max(1,Math.round(Number(items[0].value)||100)))}" style="margin-top:7px"><div class="muted" style="font-size:10px;margin-top:7px">售价上限为奖品估值的 150%，单件最高 ◆5,000。上架后会从仓库暂时移出；成交或撤下后才会重新进入仓库。</div></div><div style="display:flex;gap:9px;margin-top:13px"><button class="outline" style="flex:1;padding:13px;border-radius:13px" data-act="closeSheet">取消</button><button class="primary" style="flex:1;padding:13px;border-radius:13px" data-act="worldListItemConfirm">确认上架</button></div>`);
 }
 function worldListItemConfirm(){
   const u=U();if(!u)return;const select=document.getElementById('marketItemSelect'),priceInput=document.getElementById('marketItemPrice');
   const idx=(u.inventory||[]).findIndex(x=>x.uid===select?.value);const price=Number(priceInput?.value);
   if(idx<0){toast('请选择有效的收藏品');return;}
-  if(!Number.isFinite(price)||!Number.isInteger(price)||price<=0||price>10000000){toast('请输入 1 至 10,000,000 的整数价格');return;}
-  const it=u.inventory[idx];if(it.locked){toast('已锁定收藏不能上架');return;}
+  const it=u.inventory[idx];
+  const cap=worldMarketPriceCap(it);
+  if(!Number.isFinite(price)||!Number.isInteger(price)||price<=0||price>cap){toast('售价不能超过奖品估值上限 ◆ '+fmt(cap));return;}
+  if(it.locked){toast('已锁定收藏不能上架');return;}
   u.inventory.splice(idx,1);
   DB.marketListings.unshift({id:'M'+uidNum(),owner:u.name,ownerNick:u.nick,itemName:it.name||it.itemName||'收藏品',icon:it.icon||'🎁',rarity:it.rarity||'普通',price,ts:Date.now(),item:it,status:'上架'});
   persistNow();closeSheet();renderWorld();renderStash();toast('奖品已上架');
@@ -4774,7 +4781,8 @@ function worldListItemConfirm(){
 
 function worldListingDetail(id){
   const x=(DB.marketListings||[]).find(v=>String(v.id)===String(id));if(!x){toast('商品不存在或已下架');return;}
-  openSheet(`<div class="sheet-head"><div><div class="eyebrow">MARKET ITEM</div><h2>${esc(x.itemName||'收藏品')}</h2></div><button class="close" data-act="closeSheet">×</button></div><div style="width:100%;max-width:220px;margin:14px auto">${artImg(x.item||{name:x.itemName,icon:x.icon||'🎁',rarity:x.rarity})}</div><div class="oddsbox"><div class="listrow"><span>稀有度</span><b>${esc(x.rarity||'普通')}</b></div><div class="listrow"><span>卖家</span><b>${esc(x.ownerNick||x.owner)}</b></div><div class="listrow"><span>上架时间</span><b>${timeStr(x.ts)}</b></div><div class="listrow"><span>当前售价</span><b style="color:#b65b3d">◆ ${fmt(x.price)}</b></div><div class="listrow"><span>状态</span><b>${esc(x.status||'上架')}</b></div></div>${x.owner===DB.current?'<div class="notice">这是你上架的商品，可以撤下并放回仓库。</div>':`<button class="primary" style="width:100%;padding:13px;border-radius:13px;margin-top:12px" data-act="worldBuy" data-id="${esc(x.id)}">确认购买 · ◆ ${fmt(x.price)}</button>`}`);
+  const own=worldUserKey(x.owner)===worldUserKey(DB.current);
+  openSheet(`<div class="sheet-head"><div><div class="eyebrow">MARKET ITEM</div><h2>${esc(x.itemName||'收藏品')}</h2></div><button class="close" data-act="closeSheet">×</button></div><div style="width:100%;max-width:220px;margin:14px auto">${artImg(x.item||{name:x.itemName,icon:x.icon||'🎁',rarity:x.rarity})}</div><div class="oddsbox"><div class="listrow"><span>稀有度</span><b>${esc(x.rarity||'普通')}</b></div><div class="listrow"><span>卖家</span><b>${esc(x.ownerNick||x.owner)}</b></div><div class="listrow"><span>上架时间</span><b>${timeStr(x.ts)}</b></div><div class="listrow"><span>当前售价</span><b style="color:#b65b3d">◆ ${fmt(x.price)}</b></div><div class="listrow"><span>状态</span><b>${esc(x.status||'上架')}</b></div></div>${own?'<div class="notice">这是你上架的商品，可以撤下并放回仓库。</div>':`<button class="primary" style="width:100%;padding:13px;border-radius:13px;margin-top:12px" data-act="worldBuy" data-id="${esc(x.id)}">确认购买 · ◆ ${fmt(x.price)}</button>`}`);
 }
 function worldCancelListing(id){
   const u=U();if(!u)return;const x=(DB.marketListings||[]).find(v=>String(v.id)===String(id)&&v.status==='上架');
@@ -4789,24 +4797,29 @@ async function worldBuy(id){
   const u=U();if(!u)return;worldEnsure();
   const x=DB.marketListings.find(v=>v.id===id&&v.status==='上架');
   if(!x){toast('商品已售出或已下架');return;}
-  if(x.owner===u.name){toast('不能购买自己的商品');return;}
-  if((Number(u.balance)||0)<x.price){toast('水晶余额不足');return;}
+  if(worldUserKey(x.owner)===worldUserKey(DB.current)){toast('不能购买自己的商品');return;}
+  const price=Math.floor(Number(x.price)||0);
+  const cap=worldMarketPriceCap(x.item||{value:100});
+  if(!Number.isSafeInteger(price)||price<=0||price>cap){toast('该商品售价超过市场限制，请卖家调整价格');return;}
+  if(!x.item||typeof x.item!=='object'){toast('商品资料不完整，暂时无法购买');return;}
+  if((Number(u.balance)||0)<price){toast('水晶余额不足');return;}
   const ok=await customConfirm('确认购买',`购买「${x.itemName}」需要 ◆ ${fmt(x.price)} 水晶。`, '确认购买','取消');
   if(!ok)return;
-  const seller=DB.users[x.owner];if(!seller){toast('卖家账号不存在');return;}
-  // 买家付款，卖家款项先进入成交邮件；卖家主动领取后才计入余额。
-  u.balance-=x.price; addCrystalSpendPoints(u,x.price);
+  const sellerKey=worldUserKey(x.owner);const seller=sellerKey?DB.users[sellerKey]:null;if(!seller){toast('卖家账号不存在');return;}
+  // 买家付款；平台收取 5% 交易服务费，剩余款项进入卖家邮件领取，避免市场成为无限刷水晶通道。
+  const sellerPayout=Math.max(0,Math.floor(price*0.95));
+  u.balance-=price; addCrystalSpendPoints(u,price);
   u.inventory=u.inventory||[];u.inventory.push({...x.item,uid:'trade-'+uidNum(),ts:Date.now(),name:x.itemName,rarity:x.rarity});
   x.status='已售出';x.buyer=u.name;x.soldAt=Date.now();x.payoutClaimed=false;
   DB.marketHistory=Array.isArray(DB.marketHistory)?DB.marketHistory:[];
-  DB.marketHistory.unshift({kind:'sale',itemName:x.itemName,price:Number(x.price)||0,seller:x.owner,sellerNick:x.ownerNick,buyer:u.name,buyerNick:u.nick,ts:x.soldAt});
+  DB.marketHistory.unshift({kind:'sale',itemName:x.itemName,price,seller:x.owner,sellerNick:x.ownerNick,buyer:u.name,buyerNick:u.nick,ts:x.soldAt,fee:price-sellerPayout,sellerPayout});
   if(DB.marketHistory.length>300)DB.marketHistory.length=300;
   u.records=u.records||[];seller.records=seller.records||[];
-  u.records.unshift({id:'BUY'+uidNum(),type:'市场购买',amount:-x.price,desc:x.itemName,ts:Date.now(),status:'已完成'});
-  seller.records.unshift({id:'SELL'+uidNum(),type:'市场出售待领取',amount:0,desc:x.itemName+' · 成交款 ◆'+fmt(x.price)+' 已发送至邮件',ts:Date.now(),status:'待领取'});
-  worldInboxFor(x.owner).unshift({id:'sold-'+uidNum(),title:'商品已售出 · 款项待领取',body:'你的「'+x.itemName+'」已成交。请领取本邮件中的 ◆ '+fmt(x.price)+' 水晶，领取后才会进入余额。',crystals:Math.floor(Number(x.price)||0),claimed:false,ts:Date.now(),type:'market',listingId:x.id});
+  u.records.unshift({id:'BUY'+uidNum(),type:'市场购买',amount:-price,desc:x.itemName,ts:Date.now(),status:'已完成'});
+  seller.records.unshift({id:'SELL'+uidNum(),type:'市场出售待领取',amount:0,desc:x.itemName+' · 扣除 5% 服务费后可领取 ◆'+fmt(sellerPayout),ts:Date.now(),status:'待领取'});
+  worldInboxFor(sellerKey).unshift({id:'sold-'+uidNum(),title:'商品已售出 · 款项待领取',body:'你的「'+x.itemName+'」已成交。扣除 5% 市场服务费后，可领取 ◆ '+fmt(sellerPayout)+' 水晶。',crystals:sellerPayout,claimed:false,ts:Date.now(),type:'market',listingId:x.id});
   worldInboxFor(u.name).unshift({id:'bought-'+uidNum(),title:'购买成功',body:'你已获得「'+x.itemName+'」，奖品已放入仓库。',crystals:0,claimed:true,ts:Date.now(),type:'market'});
-  persistNow();renderWorld();renderStash();updateTop();toast('购买成功！卖家款项已发送至邮件');
+  persistNow();renderWorld();renderStash();updateTop();toast('购买成功！卖家净得 ◆ '+fmt(sellerPayout)+' 水晶');
 }
 
 async function worldDeleteMessage(id){
