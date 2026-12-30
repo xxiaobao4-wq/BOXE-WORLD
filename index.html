@@ -691,6 +691,7 @@ h1,h2,h3,h4{margin:0}
 .collect-hub-actions button,.collect-tab{border:1px solid #f0d9c8;background:#fff;border-radius:13px;padding:11px 8px;color:#765344;font-weight:850;font-size:12px}
 .collect-tab.active{background:#fff0e5;border-color:#e8a77e;color:#c54d27}
 .collect-tabs{display:flex;gap:7px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.collect-tabs button{white-space:nowrap;flex:0 0 auto}
+.stash-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;overflow:visible;padding:0 0 12px}.stash-tabs .collect-tab{min-width:0;white-space:nowrap;padding:11px 5px;font-size:12px}.stash-tabs .stash-more{appearance:none;text-align:center;width:100%;font-weight:850;color:#765344}.stash-tabs .collect-tab.active{box-shadow:0 3px 10px #d88b5b20}
 .album-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .album-card{background:#fff;border:1px solid #f0dfd3;border-radius:15px;padding:8px;box-shadow:0 5px 14px #98684b12;cursor:pointer;min-width:0}
 .album-card .collectible-card-face{width:100%;max-width:220px;margin:auto;pointer-events:none}
@@ -1199,14 +1200,11 @@ button:focus-visible,[data-act]:focus-visible,input:focus-visible,select:focus-v
   <main id="page-stash" class="page">
     <div class="page-title">我的仓库</div>
     <section class="section">
-      <div class="collect-tabs">
-        <button class="collect-tab active" data-act="stashTab" data-tab="items">📦 仓库</button>
+      <div class="collect-tabs stash-tabs">
+        <button class="collect-tab" data-act="stashTab" data-tab="items">📦 我的奖品</button>
         <button class="collect-tab" data-act="stashTab" data-tab="album">🎴 卡牌册</button>
-        <button class="collect-tab" data-act="stashTab" data-tab="book">🗂️ 全图鉴</button>
-        <button class="collect-tab" data-act="stashTab" data-tab="duplicates">🔁 重复卡</button>
-        <button class="collect-tab" data-act="stashTab" data-tab="tasks">🎁 每日任务</button>
-        <button class="collect-tab" data-act="stashTab" data-tab="ranking">🏆 收藏榜</button>
-        <button class="collect-tab" data-act="stashTab" data-tab="stats">📊 数据中心</button>
+        <button class="collect-tab" data-act="stashTab" data-tab="book">🗂️ 图鉴</button>
+        <select class="collect-tab stash-more" data-act="stashTabSelect" aria-label="更多仓库功能"><option value="more">更多功能</option><option value="duplicates">重复卡</option><option value="tasks">每日任务</option><option value="ranking">收藏榜</option><option value="stats">数据统计</option></select>
       </div>
       <div id="stashBody"></div>
     </section>
@@ -3251,7 +3249,7 @@ function renderStashItems() {
   if (!list.length) {
     body = `<div class="panel" style="text-align:center;color:#9a8880;padding:36px 16px"><div style="font-size:38px">📦</div><div style="margin-top:8px;font-weight:800">仓库空空如也</div><div class="muted" style="margin-top:4px">去商城开一个盲盒吧</div><button class="primary" style="margin-top:16px;padding:11px 22px;border-radius:14px" data-act="nav" data-page="mall">前往商城</button></div>`;
   } else {
-    body = `<div class="stash-grid">${list.map(it => { const isSel = selected.has(it.uid); const poolLabel=POOL_MAP[it.poolId]?.name||it.poolId||''; return `<div class="itemcard ${batchMode && isSel ? 'sel' : ''}" data-act="item" data-uid="${esc(it.uid)}" data-stash-search="${esc((it.name||'')+' '+poolLabel+' '+(it.rarity||''))}">${batchMode ? `<div class="selbox">${isSel ? '✓' : ''}</div>` : ''}<div class="iart">${artImg(it)}</div><div class="iname">${esc(it.name)}</div><div class="irar" style="color:${rarityColor(it.rarity)}">${it.locked?'🔒 ':''}${it.rarity}</div>${it.drawCode||it.drawNo?'<div style="font-size:10px;color:#9a7444;font-weight:800;letter-spacing:.6px;margin-top:3px">NO. '+esc(it.drawCode||String(it.drawNo).padStart(7,'0'))+'</div>':''}<div class="ival">◆ ${fmt(it.value)}</div></div>`; }).join('')}</div>`;
+    body = `<div class="stash-grid">${list.map(it => { const isSel = selected.has(it.uid); const poolLabel=POOL_MAP[it.poolId]?.name||it.poolId||''; return `<div class="itemcard ${batchMode && isSel ? 'sel' : ''}" data-act="item" data-uid="${esc(it.uid)}" data-stash-search="${esc((it.name||'')+' '+poolLabel+' '+(it.rarity||''))}">${batchMode ? `<div class="selbox">${isSel ? '✓' : ''}</div>` : ''}<div class="iart">${artImg(it)}</div><div class="iname">${esc(it.name)}</div><div class="irar" style="color:${rarityColor(it.rarity)}">${it.locked||(()=>{const pr=findPrizeRecordForItem(u,it);return !!(pr&&pr.shipping&&pr.shipping.requestedAt);})()?'🔒 ':''}${it.rarity}</div>${it.drawCode||it.drawNo?'<div style="font-size:10px;color:#9a7444;font-weight:800;letter-spacing:.6px;margin-top:3px">NO. '+esc(it.drawCode||String(it.drawNo).padStart(7,'0'))+'</div>':''}<div class="ival">◆ ${fmt(it.value)}</div></div>`; }).join('')}</div>`;
   }
   const shippingOrders=(u.inventory||[]).map(it=>({it,pr:findPrizeRecordForItem(u,it)})).filter(x=>x.pr&&x.pr.shipping&&x.pr.shipping.requestedAt).sort((a,b)=>Number(b.pr.shipping.updatedAt||b.pr.shipping.requestedAt||0)-Number(a.pr.shipping.updatedAt||a.pr.shipping.requestedAt||0));
   const shippingPanel=shippingOrders.length?'<div class="panel" style="margin:0 0 14px;padding:14px"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><b>📦 我的发货订单</b><span class="muted">'+shippingOrders.length+' 笔</span></div>'+shippingOrders.map(({it,pr})=>{const sh=pr.shipping||{};return '<div data-act="item" data-uid="'+esc(it.uid)+'" style="margin-top:10px;padding:12px;border:1px solid #eee2d8;border-radius:13px;background:#fffdf9;cursor:pointer"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>'+esc(it.name||pr.item||'奖品')+'</b><b style="color:'+(sh.status==='已签收'?'#27966a':'#a87538')+'">'+esc(sh.status||'待审核')+'</b></div><div class="muted" style="margin-top:5px">'+(sh.carrier?'快递：'+esc(sh.carrier):'等待管理员安排快递')+(sh.trackingNo?' · 单号：'+esc(sh.trackingNo):'')+'</div><div class="muted" style="margin-top:4px">更新：'+esc(timeStr(sh.updatedAt||sh.requestedAt))+' · 点击查看物流详情 ›</div></div>';}).join('')+'</div>':'';
@@ -5776,6 +5774,7 @@ document.addEventListener('click', function(e) {
     case 'saveNick': saveNick(); break;
     case 'logout': doLogout().catch(err => { console.error('退出登录失败', err); toast('退出登录失败，请再试一次'); }); break;
     case 'stashTab': stashTab = el.dataset.tab; renderStash(); break;
+    case 'stashTabSelect': if(el.value&&el.value!=='more'){stashTab=el.value;renderStash();} break;
     case 'exportDrawStats': exportDrawStats(); break;
     case 'zoomInventoryCard': { const u=U(); const it=u&&u.inventory.find(x=>x.uid===el.dataset.uid); if(it)openCardZoom(it); break; }
     case 'toggleItemLock': { const u=U(),it=u&&u.inventory.find(x=>x.uid===el.dataset.uid);if(it){it.locked=!it.locked;persistNow();openItemSheet(it.uid);toast(it.locked?'已锁定收藏，防止误出售':'已解锁收藏');}break; }
