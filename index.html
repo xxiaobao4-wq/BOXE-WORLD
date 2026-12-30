@@ -4656,6 +4656,7 @@ function renderWorldExtras(){
   if(achHost)achHost.innerHTML=achievements.map(a=>{const claimed=!!w.achievements[a.id];return `<div class="world-achievement-row"><div class="world-achievement-icon">${a.icon}</div><div class="world-achievement-info"><b>${a.name}</b><small>${a.desc}</small><small>奖励：◆ ${a.reward}</small></div><button data-act="worldAchievement" data-id="${a.id}" data-reward="${a.reward}" data-label="${a.name}" ${(!a.done||claimed)?'disabled':''}>${claimed?'已解锁':a.done?'领取成就':'未达成'}</button></div>`}).join('');
   const eventHost=document.getElementById('worldEvents');
   if(eventHost){const startDate=new Date('2026-12-20T00:00:00');const endDate=new Date('2027-01-05T23:59:59');const now=Date.now();const active=now>=startDate.getTime()&&now<=endDate.getTime();const days=Math.max(0,Math.ceil((endDate.getTime()-now)/86400000));const progress=Math.min(5,Number(u.opens)||0);eventHost.innerHTML=`<div class="world-event-card"><div class="eyebrow">LIMITED COLLECTION EVENT</div><h3>❄️ 冬日收藏季</h3><p>活动期间累计开盒达到 5 次，可领取限定活动徽章与水晶奖励。进度按账号累计开盒次数计算。</p><div class="world-progress"><span style="width:${progress/5*100}%"></span></div><p style="margin-top:7px">活动进度：${progress}/5 · ${active?'距离结束约 '+days+' 天':'活动已结束'}</p><button class="primary" style="margin-top:12px;padding:10px 14px;border-radius:11px" data-act="worldEventClaim" ${!active||w.achievements.winter_event||progress<5?'disabled':''}>${w.achievements.winter_event?'已领取活动奖励':!active?'活动已结束':progress>=5?'领取限定奖励':'继续完成开盒任务'}</button></div><div class="notice">活动奖励每个账号只能领取一次；活动状态随账号云端存档保存。</div>`;}
+  updateNotificationDots();
 }
 function setWorldTab(tab){
   const allowed=['market','tasks','events','achievements','ranking'];if(!allowed.includes(tab))return;
@@ -4862,7 +4863,7 @@ async function worldClaimMessage(id){
     renderWorld();updateTop();
     return;
   }
-  renderWorld();updateTop();
+  renderWorld();updateTop();updateNotificationDots();
   showSuccessModal('领取成功！','奖励已经加入你的账户余额。', '＋ '+fmt(amount)+' 水晶', '✓');
 }
 
@@ -4900,7 +4901,7 @@ async function worldClaimAllMessages(){
     toast('批量领取未完成，数据已回滚：'+String(e&&(e.message||e)||'云端保存失败').slice(0,100));
     renderWorld();updateTop();return;
   }
-  renderWorld();renderMe();updateTop();
+  renderWorld();renderMe();updateTop();updateNotificationDots();
   showSuccessModal('奖励全部领取！','所有可领取邮件已处理完成。','＋ '+fmt(total)+' 水晶 · '+pending.length+' 封邮件','🎁');
 }
 
@@ -4959,33 +4960,35 @@ function go(page) {
 function updateNotificationDots(){
   const u=U();
   const setNav=(key,on)=>{const el=document.querySelector(`[data-notify="${key}"]`);if(el)el.classList.toggle('on',!!on);};
-  const mark=(el,on)=>{if(!el)return;let dot=el.querySelector(':scope > .bw-inline-dot');if(on&&!dot){dot=document.createElement('span');dot.className='bw-inline-dot';dot.setAttribute('aria-label','有可处理事项');el.appendChild(dot);}else if(!on&&dot)dot.remove();};
-  if(!u){['stash','world','me'].forEach(k=>setNav(k,false));return;}
+  const mark=(el,on)=>{if(!el)return;let dot=el.querySelector(':scope > .bw-inline-dot');if(on&&!dot){dot=document.createElement('span');dot.className='bw-inline-dot';dot.setAttribute('aria-label','有可领取事项');el.appendChild(dot);}else if(!on&&dot)dot.remove();};
+  if(!u){['stash','world','me'].forEach(k=>setNav(k,false));document.querySelectorAll('.bw-inline-dot').forEach(x=>x.remove());return;}
   const today=todayStr();let collectionReady=false,taskReady=false,achievementReady=false,eventReady=false,pendingMail=false;
+  let inbox=[];
   try{
     const meta=u.collectionMeta||{claimed:{}};const claimed=meta.claimed||{};
-    const unique=new Set((u.inventory||[]).filter(x=>x.poolId==='pkm'||x.poolId==='card').map(x=>x.itemId||x.name)).size;
-    collectionReady=(unique>=3&&!claimed[today+'_unique_3'])||((u.inventory||[]).some(x=>(x.poolId==='pkm'||x.poolId==='card')&&x.rarity==='SP')&&!claimed[today+'_sp_card']);
+    const cards=(u.inventory||[]).filter(x=>x.poolId==='pkm'||x.poolId==='card');
+    const unique=new Set(cards.map(x=>x.itemId||x.name)).size;
+    collectionReady=(unique>=3&&!claimed[today+'_unique_3'])||(cards.some(x=>x.rarity==='SP')&&!claimed[today+'_sp_card']);
     const w=ensureWorldProgress(u);const claims=w.taskClaims||{};
     taskReady=worldTaskDefinitions(u).some(t=>t.progress>=t.target&&!claims[today+'_'+t.id]);
     const checks={first_open:(Number(u.opens)||0)>=1,collector_10:(u.inventory||[]).length>=10,sp_collector:(u.inventory||[]).some(x=>x.rarity==='SP'),open_100:(Number(u.opens)||0)>=100,open_500:(Number(u.opens)||0)>=500,collector_50:(u.inventory||[]).length>=50,collector_100:(u.inventory||[]).length>=100,a_collector:(u.inventory||[]).some(x=>x.rarity==='A'),multi_series:new Set((u.inventory||[]).map(x=>x.poolId).filter(Boolean)).size>=3,sp_three:(u.inventory||[]).filter(x=>x.rarity==='SP').length>=3,market_list:(DB.marketListings||[]).some(x=>(x.seller===u.name||x.sellerName===u.name)&&x.status==='上架')};
     achievementReady=Object.keys(checks).some(id=>checks[id]&&!w.achievements?.[id]);
     const now=Date.now(),active=now>=new Date('2026-12-20T00:00:00').getTime()&&now<=new Date('2027-01-05T23:59:59').getTime();
     eventReady=active&&!w.achievements?.winter_event&&(Number(u.opens)||0)>=5;
-    const inbox=worldInboxFor(worldUserKey(DB.current)||worldUserKey(u.name)||u.name);
+    inbox=worldInboxFor(worldUserKey(DB.current)||worldUserKey(u.name)||u.name);
     pendingMail=inbox.some(m=>!m.claimed&&Math.floor(Number(m.crystals)||0)>0);
   }catch(e){console.warn('通知状态更新失败',e);}
   setNav('stash',collectionReady);setNav('world',taskReady||achievementReady||eventReady);setNav('me',pendingMail);
-  // 红点沿着实际入口显示：收藏任务、市场任务/成就/活动、邮件中心及可领取按钮。
   mark(document.querySelector('.collect-tab[data-tab="tasks"]'),collectionReady);
   mark(document.querySelector('.world-tab[data-tab="tasks"]'),taskReady);
   mark(document.querySelector('.world-tab[data-tab="achievements"]'),achievementReady);
   mark(document.querySelector('.world-tab[data-tab="events"]'),eventReady);
-  const mailHead=document.querySelector('#meMailCenter .sect-head h2');mark(mailHead,pendingMail);
+  mark(document.querySelector('#meMailCenter .sect-head h2'),pendingMail);
   mark(document.querySelector('#meMailCenter [data-act="worldClaimAll"]'),pendingMail);
-  document.querySelectorAll('#worldInbox [data-act="worldClaimMessage"]').forEach(btn=>mark(btn,true));
-  document.querySelectorAll('#worldTasks [data-act="worldTaskClaim"]').forEach(btn=>{const ready=!btn.disabled&&btn.textContent.includes('领取');mark(btn,ready);});
-  document.querySelectorAll('#worldAchievements [data-act]').forEach(btn=>{const ready=!btn.disabled&&btn.textContent.includes('领取');mark(btn,ready);});
+  const pendingIds=new Set(inbox.filter(m=>!m.claimed&&Math.floor(Number(m.crystals)||0)>0).map(m=>String(m.id)));
+  document.querySelectorAll('#worldInbox [data-act="worldClaimMessage"]').forEach(btn=>mark(btn,!btn.disabled&&pendingIds.has(String(btn.dataset.id))));
+  document.querySelectorAll('#worldTasks [data-act="worldTaskClaim"]').forEach(btn=>mark(btn,!btn.disabled&&btn.textContent.includes('领取')));
+  document.querySelectorAll('#worldAchievements [data-act]').forEach(btn=>mark(btn,!btn.disabled&&btn.textContent.includes('领取')));
 }
 function renderSecurityCenter(){
   const u=U();if(!u)return;
