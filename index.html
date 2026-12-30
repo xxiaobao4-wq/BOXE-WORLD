@@ -1282,7 +1282,7 @@ button:focus-visible,[data-act]:focus-visible,input:focus-visible,select:focus-v
     <section class="panel">
       <div class="sect-head"><div><h2>📚 关于与法律政策</h2><small class="muted">平台规则、权益说明与隐私政策</small></div><span class="vip-badge">BOXÉ POLICY</span></div>
       <div class="listrow" data-act="nav" data-page="legal"><div><b>📄 法律与政策中心</b><div class="muted">服务协议、隐私、充值积分、抽奖、配送及退款规则</div></div><b>›</b></div>
-      <div class="listrow" data-act="nav" data-page="legal"><div><b>ℹ️ 关于 BOXÉ WORLD</b><div class="muted">平台介绍、版本信息与更新说明</div></div><b>›</b></div>
+      <div class="listrow" data-act="nav" data-page="about"><div><b>ℹ️ 关于 BOXÉ WORLD</b><div class="muted">平台介绍、版本信息与更新说明</div></div><b>›</b></div>
     </section>
   </main>
 
@@ -1370,6 +1370,45 @@ button:focus-visible,[data-act]:focus-visible,input:focus-visible,select:focus-v
       <div class="sect-head"><h2>更新记录</h2></div>
       <div class="listrow"><span>政策中心初始版本</span><b>v1.0</b></div>
       <div class="muted">日期：2026年12月30日。正式生效日期及后续修订，应在运营方完成审核后另行确认。</div>
+    </section>
+  </main>
+
+  <main id="page-about" class="page">
+    <div class="page-title">ℹ️ 关于 BOXÉ WORLD</div>
+    <section class="panel" style="background:linear-gradient(135deg,#fff4e7,#fff);border:1px solid #ead8bd">
+      <div class="eyebrow">WELCOME TO BOXÉ WORLD</div>
+      <h2 style="font-size:24px;margin:8px 0">BOXÉ WORLD</h2>
+      <p style="line-height:1.8;margin:0">开启收藏的惊喜世界。这里集合盲盒体验、潮流收藏、积分奖励与玩家互动，让每一次探索都有记录，每一份收藏都值得珍藏。</p>
+    </section>
+    <section class="panel">
+      <div class="sect-head"><h2>平台介绍</h2><span class="vip-badge">ABOUT US</span></div>
+      <div class="muted" style="line-height:1.9">
+        <p>BOXÉ WORLD 是一个以潮流收藏与盲盒体验为核心的互动平台。用户可以浏览不同主题的盲盒、查看奖品资料、使用平台水晶参与抽取，并在个人中心管理抽取结果、收藏、积分与订单。</p>
+        <p>平台提供盲盒与奖品展示、抽取结果及历史记录、账户水晶与积分管理、收藏仓库、玩家交易市场、活动任务、消息通知，以及实物奖品领取与配送资料管理。具体服务以当前实际开放功能为准。</p>
+      </div>
+    </section>
+    <section class="panel">
+      <div class="sect-head"><h2>水晶与积分</h2><span class="vip-badge">REWARDS</span></div>
+      <div class="muted" style="line-height:1.9">
+        <p>水晶是 BOXÉ WORLD 内使用的平台记账单位。按当前积分规则，每累计消费 10 水晶可获得 1 积分；积分可用于平台标示的积分兑换或积分盲盒。实际累计与扣除以账户记录为准。</p>
+      </div>
+    </section>
+    <section class="panel">
+      <div class="sect-head"><h2>我们的服务原则</h2></div>
+      <div class="muted" style="line-height:1.9">
+        <p>我们重视规则清晰、记录可查、奖品资料准确及账户安全。参与抽取前，请先阅读盒内奖品范围、价格和相关说明；完成操作后，可通过个人记录核对结果。</p>
+        <p>如遇扣款、积分、奖品或订单问题，请保留记录编号，并通过应用内客服／问题反馈入口联系平台。</p>
+      </div>
+    </section>
+    <section class="panel">
+      <div class="sect-head"><h2>版本信息</h2><span class="vip-badge">VERSION</span></div>
+      <div class="listrow"><span>平台名称</span><b>BOXÉ WORLD</b></div>
+      <div class="listrow"><span>当前版本</span><b>3.0</b></div>
+      <div class="listrow"><span>服务说明</span><b>以应用实际功能为准</b></div>
+    </section>
+    <section class="panel">
+      <div class="sect-head"><h2>联系与反馈</h2></div>
+      <p class="muted" style="line-height:1.9;margin:0">如需协助或提出建议，请使用应用内客服／问题反馈入口，并附上相关订单或记录编号。请勿在公开渠道发布密码及支付敏感资料。</p>
     </section>
   </main>
 
@@ -4848,7 +4887,7 @@ async function worldClaimAllMessages(){
 }
 
 
-const PAGES = ['home', 'mall', 'stash', 'wallet', 'me', 'level', 'mail', 'settings', 'security', 'storage', 'freedraw', 'world', 'scratch'];
+const PAGES = ['home', 'mall', 'stash', 'wallet', 'me', 'level', 'mail', 'settings', 'legal', 'about', 'security', 'storage', 'freedraw', 'world', 'scratch'];
 function navGroupFor(page){
   if(page==='home')return 'home';
   if(['mall','scratch','freedraw'].includes(page))return 'mall';
