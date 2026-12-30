@@ -6161,7 +6161,10 @@ function renderAdminSheet(tab){
   function close(markSeen){
     const modal=document.getElementById('boxeReleaseModal');if(!modal)return;
     modal.classList.remove('show');modal.setAttribute('aria-hidden','true');
-    if(markSeen)try{localStorage.setItem(SEEN_KEY,'1');}catch(e){}
+    try{
+      if(markSeen)localStorage.setItem(SEEN_KEY,'1');
+      else sessionStorage.setItem(SEEN_KEY+'_dismissed','1');
+    }catch(e){}
   }
   function open(){
     const modal=document.getElementById('boxeReleaseModal');if(!modal)return;
@@ -6170,7 +6173,7 @@ function renderAdminSheet(tab){
   window.boxeOpenReleaseAnnouncement=open;
   function check(){
     try{
-      if(typeof U==='function'&&U()&&!localStorage.getItem(SEEN_KEY))open();
+      if(typeof U==='function'&&U()&&!localStorage.getItem(SEEN_KEY)&&!sessionStorage.getItem(SEEN_KEY+'_dismissed'))open();
     }catch(e){}
   }
   document.addEventListener('click',function(e){
