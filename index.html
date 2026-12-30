@@ -1051,6 +1051,25 @@ button:focus-visible,[data-act]:focus-visible,input:focus-visible,select:focus-v
   }
 }
 </style>
+<style id="boxe-modal-premium">
+/* Premium centered feedback modal */
+.success-overlay{padding:20px;background:rgba(37,27,38,.48);backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px)}
+.success-card{width:min(340px,calc(100vw - 44px));padding:25px 22px 20px;border-radius:30px;background:radial-gradient(circle at 50% -8%,rgba(255,211,164,.48),transparent 38%),linear-gradient(150deg,#fffefa 0%,#fff8f0 57%,#f7efff 100%);border:1px solid rgba(255,255,255,.94);box-shadow:0 28px 85px rgba(36,22,34,.25),0 2px 10px rgba(255,255,255,.7) inset}
+.success-card:before,.success-card:after{content:"";position:absolute;pointer-events:none;border-radius:50%;border:1px solid rgba(203,164,125,.13)}
+.success-card:before{width:210px;height:210px;right:-130px;bottom:-140px}
+.success-card:after{width:150px;height:150px;left:-100px;top:90px}
+.success-glow{width:220px;height:220px;top:-150px;background:rgba(255,188,124,.32)}
+.success-mark{width:62px;height:62px;margin-bottom:15px;border-radius:21px;background:linear-gradient(145deg,#f7b45e,#e75b38);box-shadow:0 12px 26px rgba(225,103,59,.24),inset 0 1px 0 #ffffffa8;font-size:30px}
+.success-kicker{font-size:9px;letter-spacing:2.3px;color:#b58a6b}
+.success-card h3{margin:9px 0 9px;font-size:23px;letter-spacing:-.6px}
+.success-card p{font-size:14px;line-height:1.75;color:#81736e}
+.success-extra{margin-top:15px;border-color:#f0dfd1;background:rgba(255,255,255,.78);border-radius:16px}
+.success-ok{margin-top:21px;min-height:54px;border-radius:17px;background:linear-gradient(105deg,#f69b4d,#e84c2b);box-shadow:0 10px 22px rgba(224,91,48,.22);font-size:15px;letter-spacing:.3px}
+.success-ok:active{transform:scale(.975);filter:brightness(.97)}
+.success-overlay.is-error .success-mark{background:linear-gradient(145deg,#e9a05b,#d94b3c)}
+.success-overlay.is-success .success-mark{background:linear-gradient(145deg,#e9b968,#cf8b38)}
+@media(max-width:380px){.success-card{padding:22px 18px 18px}.success-mark{width:58px;height:58px}.success-card h3{font-size:21px}}
+</style>
 </head>
 <body>
 
@@ -5672,11 +5691,18 @@ $('#searchInput').addEventListener('input', function() {
 
 /* ========= Premium success feedback ========= */
 let successModalTimer=null;
-function showSuccessModal(title,message,extra,icon){
+function showSuccessModal(title,message,extra,icon,kind){
   const overlay=$('#successOverlay');if(!overlay)return;
-  $('#successTitle').textContent=title||'操作完成';
-  $('#successText').textContent=message||'你的操作已成功完成。';
-  $('#successIcon').textContent=icon||'✓';
+  const heading=title||'操作完成',body=message||'你的操作已成功完成。';
+  const isError=kind==='error'||/失败|未完成|错误|不足|无法|请重试/.test(heading+' '+body);
+  const isSuccess=kind==='success'||/成功|已领取|已放入|已到账|完成/.test(heading+' '+body);
+  $('#successTitle').textContent=heading;
+  $('#successText').textContent=body;
+  $('#successIcon').textContent=icon||(isError?'!':isSuccess?'✓':'✦');
+  const kicker=overlay.querySelector('.success-kicker');
+  if(kicker)kicker.textContent=isError?'BOXÉ WORLD · NOTICE':isSuccess?'BOXÉ WORLD · SUCCESS':'BOXÉ WORLD · MESSAGE';
+  overlay.classList.toggle('is-error',isError);
+  overlay.classList.toggle('is-success',isSuccess&&!isError);
   const ex=$('#successExtra');ex.textContent=extra||'';ex.hidden=!extra;
   overlay.classList.add('show');overlay.setAttribute('aria-hidden','false');
   clearTimeout(successModalTimer);
