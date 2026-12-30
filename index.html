@@ -5495,6 +5495,18 @@ async function adminWipe() {
   $('#app').style.display = 'none'; $('#auth').classList.add('show');
 }
 
+/* 法律政策与关于页面：捕获阶段优先处理，避免旧事件监听器吞掉点击 */
+document.addEventListener('click', function(e) {
+  const target = e.target instanceof Element ? e.target : null;
+  const entry = target && target.closest('#page-settings [data-act="nav"][data-page]');
+  if (!entry) return;
+  const page = entry.dataset.page;
+  if (page !== 'legal' && page !== 'about') return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  if (typeof go === 'function') go(page);
+}, true);
+
 /* 管理员独立后台导航：在捕获阶段处理，避免被旧弹层/页面事件接管 */
 document.addEventListener('click', function(e){
   const target=e.target instanceof Element?e.target:null;
