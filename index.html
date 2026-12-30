@@ -2697,7 +2697,10 @@ function addRecord(u, type, title, amount, meta = {}) {
     isDemo: true
   };
   u.records.unshift(rec);
-  if(isCrystalSpend) addCrystalSpendPoints(u,Math.abs(numericAmount));
+  if(isCrystalSpend){
+    const earned=addCrystalSpendPoints(u,Math.abs(numericAmount));
+    if(earned>0){rec.pointsEarned=earned;rec.pointsNote='水晶消费累计';}
+  }
   if (u.records.length > 1000) u.records.length = 1000;
   return rec;
 }
@@ -3884,27 +3887,41 @@ let recordFilter = 'all';
 function openRecords() { recordFilter = 'all'; renderRecordsSheet(); }
 function renderRecordsSheet() {
   const u = U(); if (!u) return;
-  const types = [['all','全部'],['open','开盒消费'],['prize','抽中奖品'],['recharge','充值'],['withdraw','提款'],['sale','出售记录'],['reward','奖励赠送']];
+  const types = [['all','全部'],['open','开盒消费'],['recharge','充值'],['withdraw','提款'],['sale','出售记录'],['reward','奖励赠送'],['points','积分记录']];
   const raw = Array.isArray(u.records) ? u.records : [];
-  const list = raw.map(r => normalizeLegacyRecord(r, u.name, u.nick || u.name)).filter(r => {
-    const t = ledgerType(r);
-    return recordFilter === 'all' || (recordFilter === 'sale' ? t === 'sale' : t === recordFilter);
+  const normalized = raw.map(r => normalizeLegacyRecord(r, u.name, u.nick || u.name)).filter(Boolean);
+  const pointRows = [];
+  normalized.forEach(r => {
+    const t=ledgerType(r);
+    if(t==='open' && Number(r.amount)<0 && String(r.currency||'水晶').toUpperCase()!=='积分' && Number(r.pointsEarned)>0){
+      pointRows.push({kind:'earn',title:'消费水晶获得积分',amount:Number(r.pointsEarned),ts:r.ts,detail:(r.title||'开盒消费')+' · 消费 ◆'+fmt(Math.abs(Number(r.amount)||0))});
+    } else if(t==='points_open' || (t==='open' && String(r.currency||'').toUpperCase()==='积分')){
+      pointRows.push({kind:'spend',title:'积分盲盒消费',amount:Math.abs(Number(r.amount)||0),ts:r.ts,detail:r.title||'积分盲盒'});
+    } else if(t==='points_spend' || t==='points_reward'){
+      pointRows.push({kind:Number(r.amount)>=0?'earn':'spend',title:r.title||'积分变动',amount:Math.abs(Number(r.amount)||0),ts:r.ts,detail:r.status||'积分变动'});
+    }
   });
-  const rows = list.length ? list.map(r => {
-    const t = ledgerType(r), label = RECORD_LABEL[t] || t || '交易';
-    if (t === 'prize') {const sh=r.shipping||{};const ev=Array.isArray(sh.events)?sh.events:[];return `<div class="listrow" style="cursor:default;align-items:flex-start"><div style="min-width:0;flex:1"><b style="font-size:13px">🎁 ${esc(r.item || r.title)}</b><div class="muted" style="font-size:11px;margin-top:3px">${esc(r.pool || '')} · ${timeStr(r.ts)}</div><div style="font-size:11px;font-weight:900;color:${rarityColor(r.rarity)};margin-top:4px">${esc(r.rarity || '')} · 估值 RM ${fmt(r.value || 0)}</div><div class="muted" style="font-size:10px;margin-top:4px">订单 ${esc(r.orderId)} · 物流：${esc(sh.status||r.status||'待发货')}</div>${sh.carrier||sh.trackingNo?`<div class="muted" style="font-size:10px;margin-top:3px">${esc(sh.carrier||'')} ${esc(sh.trackingNo||'')}</div>`:''}${ev.length?`<div class="muted" style="font-size:10px;margin-top:3px">${ev.slice(0,4).map(x=>esc(x.status||'')+' · '+esc(x.note||'')).join('<br>')}</div>`:''}</div><b style="color:${rarityColor(r.rarity)};font-size:12px">${esc(r.rarity || '奖品')}</b></div>`;}
-    const details = [];
-    if (t === 'recharge') {
-      if (r.amountRM != null) details.push('充值 RM ' + fmt(r.amountRM));
-      if (r.paymentCurrency === 'USDT') details.push('USDT ' + fmt(r.paymentAmount) + (r.network ? ' · ' + r.network : ''));
-      else if (r.paymentMethod) details.push(r.paymentMethod);
-      if (r.baseCoins != null) details.push('基础到账 ◆' + fmt(r.baseCoins));
-      if (r.bonusCoins != null) details.push('赠送 ◆' + fmt(r.bonusCoins));
-    } else if (r.paymentMethod) details.push(r.paymentMethod + (r.network ? ' · ' + r.network : ''));
-    const sub = [timeStr(r.ts), label, ...details, '订单 ' + (r.orderId || '—'), r.status || '已完成', '演示'].join(' · ');
-    const amt = Number(r.amount) || 0;
-    return `<div class="listrow" style="cursor:default;align-items:flex-start"><div style="min-width:0;flex:1"><b style="font-size:13px">${esc(r.title || label)}</b><div class="muted" style="font-size:10px;line-height:1.55;margin-top:4px;overflow-wrap:anywhere">${esc(sub)}</div></div><b style="color:${amt >= 0 ? '#2f9e5a' : '#e0431c'};font-size:14px;white-space:nowrap">${amt >= 0 ? '+' : '−'}◆ ${fmt(Math.abs(amt))}</b></div>`;
-  }).join('') : `<div class="muted" style="text-align:center;padding:30px 0">暂无记录</div>`;
+  const list = normalized.filter(r => {
+    const t=ledgerType(r);
+    if(t==='prize') return false;
+    return recordFilter === 'all' || (recordFilter === 'points' ? false : (recordFilter === 'sale' ? t === 'sale' : t === recordFilter));
+  });
+  const rows = recordFilter==='points'
+    ? (pointRows.length ? pointRows.sort((a,b)=>Number(b.ts||0)-Number(a.ts||0)).map(r=>`<div class="listrow" style="cursor:default;align-items:flex-start"><div style="min-width:0;flex:1"><b style="font-size:13px">${r.kind==='earn'?'🎟️':'🎫'} ${esc(r.title)}</b><div class="muted" style="font-size:10px;line-height:1.55;margin-top:4px">${esc(r.detail)} · ${timeStr(r.ts)}</div></div><b style="color:${r.kind==='earn'?'#2f9e5a':'#e0431c'};font-size:14px;white-space:nowrap">${r.kind==='earn'?'+':'−'} ${fmt(r.amount)} 积分</b></div>`).join('') : `<div class="muted" style="text-align:center;padding:30px 0">暂无积分记录</div>`)
+    : (list.length ? list.map(r => {
+      const t = ledgerType(r), label = RECORD_LABEL[t] || t || '交易';
+      const details = [];
+      if (t === 'recharge') {
+        if (r.amountRM != null) details.push('充值 RM ' + fmt(r.amountRM));
+        if (r.paymentCurrency === 'USDT') details.push('USDT ' + fmt(r.paymentAmount) + (r.network ? ' · ' + r.network : ''));
+        else if (r.paymentMethod) details.push(r.paymentMethod);
+        if (r.baseCoins != null) details.push('基础到账 ◆' + fmt(r.baseCoins));
+        if (r.bonusCoins != null) details.push('赠送 ◆' + fmt(r.bonusCoins));
+      } else if (r.paymentMethod) details.push(r.paymentMethod + (r.network ? ' · ' + r.network : ''));
+      const sub = [timeStr(r.ts), label, ...details, '订单 ' + (r.orderId || '—'), r.status || '已完成', '演示'].join(' · ');
+      const amt = Number(r.amount) || 0;
+      return `<div class="listrow" style="cursor:default;align-items:flex-start"><div style="min-width:0;flex:1"><b style="font-size:13px">${esc(r.title || label)}</b><div class="muted" style="font-size:10px;line-height:1.55;margin-top:4px;overflow-wrap:anywhere">${esc(sub)}</div></div><b style="color:${amt >= 0 ? '#2f9e5a' : '#e0431c'};font-size:14px;white-space:nowrap">${amt >= 0 ? '+' : '−'}◆ ${fmt(Math.abs(amt))}</b></div>`;
+    }).join('') : `<div class="muted" style="text-align:center;padding:30px 0">暂无交易记录</div>`);
   openSheet(`<div class="sheet-head"><div><h2>交易记录</h2><div class="muted" style="font-size:10px">账户交易明细</div></div><button class="close" data-act="closeSheet">×</button></div><div class="chips" style="margin-top:12px">${types.map(([k,n]) => `<button class="chip ${recordFilter === k ? 'active' : ''}" data-act="recordFilter" data-v="${k}">${n}</button>`).join('')}</div><div class="oddsbox" style="margin-top:4px">${rows}</div>`);
 }
 
