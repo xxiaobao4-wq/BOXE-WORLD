@@ -3660,6 +3660,7 @@ function closeSheet() {
 
 /* ========= 物品 / 回收 ========= */
 function findPrizeRecordForItem(u,it){return (u&&Array.isArray(u.prizeRecords)?u.prizeRecords:[]).find(p=>p&&(String(p.inventoryUid||'')===String(it.uid)||(!p.inventoryUid&&String(p.drawCode||'')===String(it.drawCode||'')&&String(p.item||'')===String(it.name||''))));}
+function isShipmentRequested(u,it){const pr=findPrizeRecordForItem(u,it);return !!(pr&&pr.shipping&&(pr.shipping.requestedAt||pr.shipping.status||pr.shipping.events&&pr.shipping.events.length));}
 function openShipmentRequest(uid){const u=U(),it=(u&&u.inventory||[]).find(x=>String(x.uid)===String(uid));if(!u||!it){toast('找不到这件奖品');return;}const pr=findPrizeRecordForItem(u,it);if(!pr){toast('找不到中奖订单记录');return;}const sh=pr.shipping||{};if(sh.requestedAt){toast('这件奖品已经提交发货申请');return;}openSheet(`<div class="sheet-head"><div><h2>📦 申请奖品发货</h2><div class="muted">填写收件资料，提交后由管理员处理</div></div><button class="close" data-act="closeSheet">×</button></div><div class="ship-form-prize"><b>${esc(it.name)}</b><span>${esc(it.rarity||'')} · ${esc(pr.pool||'BOXÉ WORLD')}</span></div><label class="ship-label">收件人姓名</label><input class="inp" id="shipRecipient" placeholder="真实收件人姓名" autocomplete="name"><label class="ship-label">联系电话</label><input class="inp" id="shipPhone" placeholder="例如 +60 12-345 6789" inputmode="tel"><label class="ship-label">国家 / 地区</label><select class="inp" id="shipCountry"><option value="Malaysia">Malaysia</option><option value="Singapore">Singapore</option><option value="Other">其他</option></select><label class="ship-label">州属 / 地区</label><input class="inp" id="shipState" placeholder="例如 Selangor"><label class="ship-label">城市</label><input class="inp" id="shipCity" placeholder="例如 Shah Alam"><label class="ship-label">邮政编码</label><input class="inp" id="shipPostcode" placeholder="邮编" inputmode="numeric"><label class="ship-label">详细地址</label><textarea class="inp" id="shipAddress" rows="3" placeholder="门牌、道路、住宅区、楼层等"></textarea><div class="ship-form-note">请确认地址和联系电话正确，资料仅用于处理这笔奖品配送。</div><button class="primary" style="width:100%;padding:14px;border-radius:15px;margin-top:12px" data-act="submitShipmentRequest" data-uid="${esc(uid)}">提交发货申请</button>`);}
 function submitShipmentRequest(uid){const u=U(),it=(u&&u.inventory||[]).find(x=>String(x.uid)===String(uid)),pr=it&&findPrizeRecordForItem(u,it);if(!u||!it||!pr){toast('订单资料不存在');return;}const val=id=>(document.getElementById(id)?.value||'').trim();const recipient=val('shipRecipient'),phone=val('shipPhone'),country=val('shipCountry'),state=val('shipState'),city=val('shipCity'),postcode=val('shipPostcode'),address=val('shipAddress');if(!recipient||!phone||!state||!city||!postcode||!address){toast('请完整填写收件资料');return;}const ts=Date.now();(DB.marketListings||[]).forEach(x=>{if(x.status==='上架'&&worldUserKey(x.owner)===worldUserKey(DB.current)&&x.item&&String(x.item.uid)===String(it.uid)){x.status='已撤下';x.withdrawnAt=ts;x.withdrawReason='奖品已申请发货';}});pr.shipping={...(pr.shipping||{}),status:'待审核',requestedAt:ts,recipient,phone,country,state,city,postcode,address,updatedAt:ts,events:[{status:'待审核',note:'玩家已提交收件资料，等待管理员处理',ts}]};const ledger=(u.records||[]).find(x=>x&&x.id===pr.id);if(ledger){ledger.shipping=JSON.parse(JSON.stringify(pr.shipping));ledger.status='待审核';}persistNow();closeSheet();renderStash();toast('发货申请已提交');}
 function renderShippingTimeline(sh){const events=Array.isArray(sh&&sh.events)?sh.events.slice().sort((a,b)=>Number(a.ts||0)-Number(b.ts||0)):[];if(!events.length)return '<div class="admin-mini">暂无物流记录</div>';return '<div style="margin-top:12px;padding:12px;border:1px solid #eee2d8;border-radius:14px;background:#fffdf9"><b>物流时间轴</b>'+events.map((e,i)=>'<div style="display:flex;gap:10px;padding:9px 0"><span style="width:9px;height:9px;flex:0 0 9px;border-radius:50%;margin-top:5px;background:'+(i===events.length-1?'#27966a':'#c9a47a')+'"></span><div><b>'+esc(e.status||'物流更新')+'</b><div class="admin-mini">'+esc(e.note||'')+' · '+esc(timeStr(e.ts||0))+'</div></div></div>').join('')+'</div>';}
@@ -3681,6 +3682,7 @@ function doRecycle(uid) {
   if (idx < 0) { toast('该物品已被回收'); closeSheet(); return; }
   const it = u.inventory[idx];
   if (it.locked) { toast('该收藏已锁定，请先解锁'); closeSheet(); return; }
+  if(isShipmentRequested(u,it)){toast('这件奖品已申请发货，不能出售或回收');closeSheet();return;}
   u.inventory.splice(idx, 1);
   u.balance += it.value; u.totalRecycled += it.value;
   ensureDaily(u); u.daily.recycles += 1;
@@ -3697,14 +3699,14 @@ function selectAll() { if (!currentStashList.length) return; if (selected.size =
 function openBatchSellConfirm() {
   if (!selected.size) { toast('请先选择要出售的物品'); return; }
   const u = U();
-  const items = u.inventory.filter(it => selected.has(it.uid) && !it.locked && !(()=>{const pr=findPrizeRecordForItem(u,it);return !!(pr&&pr.shipping&&pr.shipping.requestedAt);})());
+  const items = u.inventory.filter(it => selected.has(it.uid) && !it.locked && !isShipmentRequested(u,it));
   if (!items.length) { toast('选中的物品均已锁定，请先解锁'); return; }
   const total = items.reduce((a, b) => a + b.value, 0);
   openSheet(`<div class="sheet-head"><div><h2>确认出售</h2></div><button class="close" data-act="closeSheet">×</button></div><div style="text-align:center;padding:14px 0 4px"><div class="muted">已选择 ${items.length} 件物品</div><div style="font-size:34px;font-weight:900;color:#e0431c;margin-top:8px">◆ ${fmt(total)}</div><div class="muted">1:1 兑换为水晶</div></div><div class="oddsbox" style="max-height:220px;overflow-y:auto">${items.map(it => `<div class="itemrow"><div class="iicon">${artImg(it)}</div><div class="imain"><b>${esc(it.name)}</b><div class="isub" style="color:${rarityColor(it.rarity)}">${rarityLabel(it.rarity)}</div></div><div class="iright"><b>◆ ${fmt(it.value)}</b></div></div>`).join('')}</div><div style="display:flex;gap:10px;margin-top:18px"><button class="outline" style="flex:1;padding:14px;border-radius:16px" data-act="closeSheet">取消</button><button class="primary" style="flex:1;padding:14px;border-radius:16px" data-act="doBatchSell">确认出售</button></div>`);
 }
 function doBatchSell() {
   const u = U(); let total = 0, count = 0;
-  u.inventory = u.inventory.filter(it => { if (selected.has(it.uid) && !it.locked && !(()=>{const pr=findPrizeRecordForItem(u,it);return !!(pr&&pr.shipping&&pr.shipping.requestedAt);})()) { total += Number(it.value)||0; count++; return false; } return true; });
+  u.inventory = u.inventory.filter(it => { if (selected.has(it.uid) && !it.locked && !isShipmentRequested(u,it)) { total += Number(it.value)||0; count++; return false; } return true; });
   if (!count) { toast('没有可出售的物品'); closeSheet(); return; }
   u.balance += total; u.totalRecycled += total;
   ensureDaily(u); u.daily.recycles += count;
@@ -4543,6 +4545,9 @@ function stageSkip() { const p=currentStagePool, r=currentStageResults; if(!p ||
 async function stageSell(){
   const u=U(), results=Array.isArray(currentStageResults)?currentStageResults:[];
   if(!u||!results.length){toast('没有可出售的开盒奖品');return;}
+  const invNow=Array.isArray(u.inventory)?u.inventory:[];
+  const blocked=results.filter(result=>{const it=invNow.find(x=>String(x.name||'')===String(result.name||'')&&String(x.poolId||'')===String(result.poolId||currentStagePool?.id||''));return it&&isShipmentRequested(u,it);});
+  if(blocked.length){toast('本次奖品包含已申请发货的物品，已阻止出售');return;}
   const total=results.reduce((sum,it)=>sum+(Number(it.value)||0),0);
   const ok=await customConfirm('确认出售奖品',`出售本次 ${results.length} 件奖品，将获得 ◆ ${fmt(total)} 水晶。`, '确认出售','保留奖品');
   if(!ok)return;
@@ -4809,7 +4814,7 @@ function worldMarketPriceCap(item){
 }
 function worldListItem(){
   const u=U();if(!u)return;
-  const items=(u.inventory||[]).filter(x=>!x.locked&&!(()=>{const pr=findPrizeRecordForItem(u,x);return !!(pr&&pr.shipping&&pr.shipping.requestedAt);})());
+  const items=(u.inventory||[]).filter(x=>!x.locked&&!isShipmentRequested(u,x));
   if(!items.length){toast('没有可上架的物品；已锁定收藏请先解锁');return;}
   const options=items.map(it=>`<option value="${esc(it.uid)}">${esc(it.name||it.itemName||'收藏品')} · ${esc(it.rarity||'普通')} · 估值 ◆${fmt(it.value||0)}</option>`).join('');
   const cap=worldMarketPriceCap(items[0]);
@@ -4822,7 +4827,7 @@ function worldListItemConfirm(){
   const it=u.inventory[idx];
   const cap=worldMarketPriceCap(it);
   if(!Number.isFinite(price)||!Number.isInteger(price)||price<=0||price>cap){toast('售价不能超过奖品估值上限 ◆ '+fmt(cap));return;}
-  if(it.locked){toast('已锁定收藏不能上架');return;}const prizeRecord=findPrizeRecordForItem(u,it);if(prizeRecord&&prizeRecord.shipping&&prizeRecord.shipping.requestedAt){toast('已申请发货的奖品不能上架出售');return;}
+  if(it.locked){toast('已锁定收藏不能上架');return;}if(isShipmentRequested(u,it)){toast('已申请发货的奖品不能上架出售');return;}
   u.inventory.splice(idx,1);
   DB.marketListings.unshift({id:'M'+uidNum(),owner:u.name,ownerNick:u.nick,itemName:it.name||it.itemName||'收藏品',icon:it.icon||'🎁',rarity:it.rarity||'普通',price,ts:Date.now(),item:it,status:'上架'});
   persistNow();closeSheet();renderWorld();renderStash();toast('奖品已上架');
