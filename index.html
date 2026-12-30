@@ -1314,23 +1314,23 @@ button:focus-visible,[data-act]:focus-visible,input:focus-visible,select:focus-v
     <button type="button" class="outline" data-act="openReleaseAnnouncement" style="width:100%;margin:0 0 12px;padding:12px;border-radius:13px">🔔 重新打开本次更新弹窗</button>
     <section class="panel" style="background:linear-gradient(135deg,#fff4e7,#fff);border:1px solid #ead8bd">
       <div class="eyebrow">BOXÉ WORLD · RELEASE NOTES</div>
-      <h2 style="font-size:21px;margin:7px 0">版本 v4.4.9</h2>
-      <div class="muted">更新日期：2026年12月30日　｜　更新时间：21:38（马来西亚时间，GMT+8）</div>
-      <p style="line-height:1.8;margin:10px 0 0">这里会持续公布 BOXÉ WORLD 的版本更新内容。每次发布新版本，都会同步记录新增功能、功能优化与问题修复。</p>
+      <h2 style="font-size:21px;margin:7px 0">版本 v4.5.0</h2>
+      <div class="muted">更新日期：2026年12月30日　｜　更新时间：21:48（马来西亚时间，GMT+8）</div>
+      <p style="line-height:1.8;margin:10px 0 0">市场动态持续滚动更新，混合展示真实成交与世界角色活动；世界角色动态只用于游戏氛围，不会改变玩家余额、库存或真实订单。</p>
     </section>
     <section class="panel">
       <div class="sect-head"><h2>✨ 本次新增</h2><span class="vip-badge">NEW</span></div>
-      <div class="listrow"><div><b>📢 应用内更新公告中心</b><div class="muted">新增独立公告页面，可从设置中心进入查看版本更新。</div></div></div>
-      <div class="listrow"><div><b>🗂️ 版本更新记录</b><div class="muted">公告按版本整理，方便玩家查看每次更新的具体内容。</div></div></div>
+      <div class="listrow"><div><b>🛍️ 市场热闹动态</b><div class="muted">新增持续滚动的世界角色购买动态，与真实成交记录一起展示。</div></div></div>
+      <div class="listrow"><div><b>📢 应用内更新公告中心</b><div class="muted">保留独立公告页面与首次进入自动弹窗。</div></div></div>
     </section>
     <section class="panel">
       <div class="sect-head"><h2>🛠️ 本次优化</h2></div>
-      <div class="listrow"><div><b>公告内容分类展示</b><div class="muted">新增、优化、修复分区显示，更新内容更容易查阅。</div></div></div>
-      <div class="listrow"><div><b>设置中心入口</b><div class="muted">在设置中心加入更新公告入口，玩家可随时查看。</div></div></div>
+      <div class="listrow"><div><b>市场动态实时刷新</b><div class="muted">市场动态每约 4 秒刷新一次，进入首页即可看到近期动态。</div></div></div>
+      <div class="listrow"><div><b>交易数据安全</b><div class="muted">世界角色动态仅作展示，不会伪造真实订单、扣除水晶或增加卖家收入。</div></div></div>
     </section>
     <section class="panel">
       <div class="sect-head"><h2>🔧 本次问题修复</h2></div>
-      <div class="muted" style="line-height:1.8">本次为更新公告功能上线，没有把未验证的其他问题写成已修复。</div>
+      <div class="listrow"><div><b>市场成交区长期空白</b><div class="muted">没有真实成交时也会显示世界角色动态，不再长期停留在暂无成交记录。</div></div></div>
     </section>
     <section class="panel">
       <div class="sect-head"><h2>📚 历史更新记录</h2></div>
@@ -3222,10 +3222,22 @@ function patchShipmentList(container,html){
   });
   while(container.children.length>desired.length)container.lastElementChild.remove();
 }
+const MARKET_PULSE_NAMES=['Mira','Noah','Leo','Sofia','Aiden','Luna','Ethan','Chloe','Ryan','Mia','Kiki','Ken','小宇','Nana','阿杰','奶油兔','Yuki','Momo','星星收藏家','Cookie','小鹿','可乐','豆豆','安安','Tina','Kai'];
+let marketPulseRows=[];
+function makeMarketPulse(){
+  const active=(Array.isArray(DB.marketListings)?DB.marketListings:[]).filter(x=>x&&x.itemName&&Number(x.price)>0);
+  let itemName='收藏好物',sellerNick='BOXÉ 玩家',price=0;
+  if(active.length&&Math.random()<.82){const x=active[Math.floor(Math.random()*active.length)];itemName=String(x.itemName);sellerNick=String(x.ownerNick||'玩家');price=Math.max(1,Number(x.price)||0);}
+  else{const pool=POOLS[Math.floor(Math.random()*POOLS.length)],items=pool&&pool._items||[],it=items[Math.floor(Math.random()*Math.max(1,items.length))];if(it){itemName=String(it.name||itemName);price=Math.max(1,Math.round(Number(it.value)||20));sellerNick=MARKET_PULSE_NAMES[Math.floor(Math.random()*MARKET_PULSE_NAMES.length)];}}
+  return {id:'pulse-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),buyerNick:MARKET_PULSE_NAMES[Math.floor(Math.random()*MARKET_PULSE_NAMES.length)],sellerNick,itemName,price,ts:Date.now(),platformRole:true};
+}
+function seedMarketPulse(){if(marketPulseRows.length)return;const now=Date.now();for(let i=0;i<18;i++){const x=makeMarketPulse();x.ts=now-(18-i)*(25000+Math.floor(Math.random()*55000));marketPulseRows.push(x);}}
+function pushMarketPulse(){const x=makeMarketPulse();marketPulseRows.unshift(x);if(marketPulseRows.length>60)marketPulseRows.length=60;}
 function marketActivityHtml(limit=5){
-  const rows=(Array.isArray(DB.marketHistory)?DB.marketHistory:[]).filter(x=>x&&x.kind==='sale'&&x.ts).sort((a,b)=>Number(b.ts)-Number(a.ts)).slice(0,limit);
-  if(!rows.length)return '<div class="shipment-line" data-feed-key="market-empty">商品成交后，会在这里显示买家与商品动态</div>';
-  return rows.map(x=>`<div class="shipment-line" data-feed-key="sale-${esc(x.id||x.ts+'_'+(x.itemName||''))}"><b>${esc(x.buyerNick||x.buyer||'买家')}</b><span>购买了</span><b>${esc(x.itemName||'收藏品')}</b><small>卖家 ${esc(x.sellerNick||x.seller||'卖家')} · ◆ ${fmt(x.price||0)} · ${timeStr(x.ts)}</small></div>`).join('');
+  const real=(Array.isArray(DB.marketHistory)?DB.marketHistory:[]).filter(x=>x&&x.kind==='sale'&&x.ts).map(x=>({...x,_pulse:false}));
+  const rows=real.concat(marketPulseRows.map(x=>({...x,_pulse:true}))).sort((a,b)=>Number(b.ts)-Number(a.ts)).slice(0,limit);
+  if(!rows.length)return '<div class="shipment-line" data-feed-key="market-empty">市场动态载入中…</div>';
+  return rows.map(x=>`<div class="shipment-line" data-feed-key="${x._pulse?'pulse-':'sale-'}${esc(x.id||x.ts+'_'+(x.itemName||''))}"><b>${esc(x.buyerNick||x.buyer||'买家')}</b><span>购买了</span><b>${esc(x.itemName||'收藏品')}</b><small>卖家 ${esc(x.sellerNick||x.seller||'卖家')} · ◆ ${fmt(x.price||0)} · ${timeStr(x.ts)}${x._pulse?' · 世界角色动态':''}</small></div>`).join('');
 }
 function refreshShipmentPanels(){
   const h=$('#homeShipmentTicker');if(h)patchShipmentList(h,shipmentHtml(5));
@@ -3235,8 +3247,10 @@ function refreshShipmentPanels(){
 function startAiShipmentTicker(){
   if(document.hidden)return;
   startPlayerActivity();
+  seedMarketPulse();
+  if(!marketPulseRows.length)pushMarketPulse();
   refreshShipmentPanels();
-  if(!aiShipmentTimer)aiShipmentTimer=setInterval(()=>{if(!document.hidden)refreshShipmentPanels();},5000);
+  if(!aiShipmentTimer)aiShipmentTimer=setInterval(()=>{if(!document.hidden){if(Math.random()<0.9)pushMarketPulse();refreshShipmentPanels();}},4000);
 }
 function startAiHeatTicker(){refreshPoolCardCounts();}
 function stopAiActivityTimers(){
@@ -6156,7 +6170,7 @@ function renderAdminSheet(tab){
 
 /* ========= 新版本首次进入自动公告 ========= */
 (function boxeReleaseAnnouncement(){
-  const RELEASE_VERSION='4.4.9';
+  const RELEASE_VERSION='4.5.0';
   const SEEN_KEY='boxe_release_seen_'+RELEASE_VERSION;
   function close(markSeen){
     const modal=document.getElementById('boxeReleaseModal');if(!modal)return;
@@ -6190,7 +6204,7 @@ function renderAdminSheet(tab){
  
 /* ========= 在线版本检查（仅更新网页，不改动玩家存档） ========= */
 (function boxeOnlineUpdater(){
-  const APP_VERSION='4.4.9';
+  const APP_VERSION='4.5.0';
   const MANIFEST_URL='./version.json';
   const label=()=>document.getElementById('appVersionLabel');
   let updateReady=false;
