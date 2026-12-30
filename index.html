@@ -1774,10 +1774,10 @@ button:focus-visible,[data-act]:focus-visible,input:focus-visible,select:focus-v
   <section class="brm-card" role="dialog" aria-modal="true" aria-labelledby="brmTitle">
     <button type="button" class="brm-close" id="boxeReleaseClose" aria-label="关闭更新公告">×</button>
     <div class="brm-kicker">BOXÉ WORLD · WHAT'S NEW</div>
-    <h2 id="brmTitle">🎉 最新版本 v4.5.6</h2>
+    <h2 id="brmTitle">🎉 最新版本 v4.5.7</h2>
     <div class="brm-date">更新日期：2026年12月30日<br>更新时间：23:35（马来西亚时间，GMT+8）</div>
     <div class="brm-section"><b>✨ 新增功能</b><p>• 恢复 BOXÉ WORLD 原有柔和米白、香槟金与淡紫配色。</p><p>• 保留主页排版，更新品牌专属标语与真实 iPhone 17 Pro 产品照片。</p></div>
-    <div class="brm-section"><b>🛠️ 功能优化</b><p>• 在线更新提示可手动关闭，且已同步最新版本号。</p><p>• 已签收订单锁定物流时间轴，不允许继续修改。</p></div>
+    <div class="brm-section"><b>🛠️ 功能优化</b><p>• 恢复原始橙白浅色系配色；保留主页排版与导航；更新提示可手动关闭。</p><p>• 已签收订单锁定物流时间轴，不允许继续修改。</p></div>
     <div class="brm-section"><b>🔧 问题修复</b><p>• 修复快速连点购买时缺少确认后状态复核的问题。</p><p>• 阻止已签收订单通过编辑物流时间入口继续变更记录。</p></div>
     <div class="brm-actions"><button type="button" class="brm-secondary" id="boxeReleaseLater">稍后再看</button><button type="button" class="brm-primary" id="boxeReleaseGotIt">知道了</button></div>
   </section>
@@ -6292,7 +6292,7 @@ function renderAdminSheet(tab){
  
 /* ========= 在线版本检查（仅更新网页，不改动玩家存档） ========= */
 (function boxeOnlineUpdater(){
-  const APP_VERSION='4.5.6';
+  const APP_VERSION='4.5.7';
   const MANIFEST_URL='./version.json';
   const label=()=>document.getElementById('appVersionLabel');
   let updateReady=false;
