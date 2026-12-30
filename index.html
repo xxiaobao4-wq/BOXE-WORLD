@@ -1161,6 +1161,32 @@ button:focus-visible,[data-act]:focus-visible,input:focus-visible,select:focus-v
 #boxeUpdateNotice{bottom:calc(92px + env(safe-area-inset-bottom))!important;max-height:min(42vh,300px);overflow:auto}
 @media(max-width:390px){#page-home .shipment-strip{margin-left:12px!important;margin-right:12px!important;padding:12px!important}#page-home .shipment-line{font-size:10.5px!important}#page-home .sect-head h2{font-size:17px}}
 </style>
+
+<style id="boxe-all-pages-layout-459">
+:root{--bw-orange:#ed642e;--bw-orange-soft:#fff1e8;--bw-paper:#fffaf6;--bw-card:#fff;--bw-line:#eee3dc;--bw-text:#51433d;--bw-muted:#8b7d75}
+html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-paper);color:var(--bw-text)}#app{width:100%;max-width:100%;overflow-x:clip}
+#app .page{box-sizing:border-box;width:100%;max-width:760px;margin:0 auto;padding:16px 14px calc(104px + env(safe-area-inset-bottom));overflow-x:clip}
+#app .page-title{display:flex;align-items:center;gap:10px;min-height:42px;margin:2px 2px 16px;padding:0;color:#493a34;font-size:clamp(20px,5vw,25px);font-weight:900;line-height:1.3;letter-spacing:-.35px}
+#app .page-title:after{content:"";height:3px;width:26px;margin-left:auto;border-radius:9px;background:linear-gradient(90deg,#f47a36,#ffd2b7)}
+#app .section{min-width:0;margin:0 0 16px!important}#app .sect-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 12px;min-width:0}#app .sect-head h2,#app .sect-head h3{margin:0;color:#514139;font-size:16px;line-height:1.4;font-weight:900}
+#app .panel,#app .section>.panel,#app .page>.panel{box-sizing:border-box;min-width:0;border:1px solid var(--bw-line);border-radius:18px;background:#fff;box-shadow:0 5px 18px rgba(105,73,53,.055)}#app .muted{color:var(--bw-muted)}
+#app .chips,#app .collect-tabs,#app .stash-tabs{display:flex;align-items:center;gap:8px;max-width:100%;overflow-x:auto;padding:2px 1px 8px;scrollbar-width:none}#app .chips::-webkit-scrollbar,#app .collect-tabs::-webkit-scrollbar,#app .stash-tabs::-webkit-scrollbar{display:none}#app .chips>*,#app .collect-tabs>*{flex:0 0 auto;max-width:100%}
+#app .pool-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}#app .pool-grid>*{min-width:0;width:100%;box-sizing:border-box}#app .pool,#app .pool-card,#app .itemcard,#app .book-sec,#app .world-task-row,#app .world-achievement-row,#app .duplicate-row{min-width:0;box-sizing:border-box;border-radius:16px;overflow:hidden}
+#app .stash-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}#app .stash-grid>*{min-width:0}#app .itemcard .iname,#app .pool-info h3,#app .pool-card b{overflow-wrap:anywhere;word-break:break-word}
+#app input,#app select,#app textarea,#adminPage input,#adminPage select,#adminPage textarea{box-sizing:border-box;max-width:100%;min-width:0;border-radius:12px}#app button,#adminPage button,#poolPage button{touch-action:manipulation;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+#app .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}#app .row>*{min-width:0}#app .bar{overflow:hidden;border-radius:999px}
+#app table,#adminPage table{width:100%;border-collapse:separate;border-spacing:0;min-width:0}#app th,#app td,#adminPage th,#adminPage td{padding:10px 9px;vertical-align:middle;line-height:1.45;overflow-wrap:anywhere}#app th,#adminPage th{color:#69574d;font-size:11px;font-weight:850;background:#fff6f0}#app td,#adminPage td{color:#594b44;font-size:12px;border-bottom:1px solid #f1e9e3}
+#app .table-wrap,#app .table-scroll,#adminPage .table-wrap,#adminPage .table-scroll{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;border-radius:14px}
+#app .empty,#app .empty-state{box-sizing:border-box;margin:10px 0;padding:24px 14px;text-align:center;color:#92847d;background:#fff;border:1px dashed #eaded5;border-radius:16px;line-height:1.6}
+#app .nav{box-sizing:border-box;min-height:calc(70px + env(safe-area-inset-bottom));padding:7px 8px calc(7px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);border-top:1px solid #eee5df;box-shadow:0 -5px 20px rgba(88,63,48,.07);backdrop-filter:blur(14px)}#app .nav button{min-width:0;min-height:54px;border-radius:14px;gap:3px;line-height:1.25}#app .nav .ico{font-size:22px;line-height:1.2}
+#app .top{box-sizing:border-box;width:100%;padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
+#poolPage .pp-scroll{box-sizing:border-box;width:100%;max-width:760px;margin:0 auto;padding-left:14px;padding-right:14px;padding-bottom:calc(30px + env(safe-area-inset-bottom));overflow-x:clip}#poolPage .pp-top{gap:10px;flex-wrap:wrap}#poolPage .pp-title{min-width:0;overflow-wrap:anywhere}#poolPage .pp-accountbar{width:100%;box-sizing:border-box}
+#adminPage{box-sizing:border-box;max-width:100vw;overflow-x:hidden}#adminPageInner{box-sizing:border-box;width:100%;max-width:1000px;margin:0 auto;padding:16px 14px calc(28px + env(safe-area-inset-bottom));overflow-wrap:anywhere}#adminPageInner .panel,#adminPageInner .admin-stat,#adminPageInner .stat-card,#adminPageInner .metric-card,#adminPageInner .rank-admin-card,#adminPageInner .ship-status-card{box-sizing:border-box;min-width:0;border-radius:16px}#adminPageInner .row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}#adminPageInner .row>*{min-width:0;max-width:100%}
+#sheet.modal,#successOverlay,#confirmOverlay{box-sizing:border-box;padding:16px max(14px,env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}.success-card,.confirm-box{box-sizing:border-box;width:min(100%,460px);max-height:min(86dvh,760px);overflow-y:auto;margin:auto;border-radius:22px}#app .toast{max-width:calc(100vw - 28px);overflow-wrap:anywhere}
+@media(max-width:520px){#app .page{padding:13px 12px calc(102px + env(safe-area-inset-bottom))}#app .page-title{margin-bottom:13px;font-size:21px}#app .section{margin-bottom:13px!important}#app .panel,#app .section>.panel,#app .page>.panel{border-radius:16px}#app .pool-grid{gap:9px}#app .stash-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#app .nav{padding-left:6px;padding-right:6px}#app .nav button{font-size:11px}#adminPageInner{padding:12px 10px 24px}#poolPage .pp-scroll{padding-left:10px;padding-right:10px}}
+@media(max-width:360px){#app .pool-grid{grid-template-columns:minmax(0,1fr)}#app .page-title{font-size:19px}#app .nav .ico{font-size:20px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
 </head>
 <body>
 
@@ -1250,7 +1276,7 @@ button:focus-visible,[data-act]:focus-visible,input:focus-visible,select:focus-v
 
     <section class="panel" data-act="nav" data-page="updates" style="margin:10px 0 12px;padding:12px 14px!important;border:1px solid #ead8bd;background:linear-gradient(110deg,#fff8eb,#fff 68%,#faf4ff);cursor:pointer">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
-        <div style="min-width:0"><div class="eyebrow">LATEST RELEASE · v4.5.8</div><b style="display:block;color:#634d68;font-size:13px;margin:3px 0">📢 最新更新公告</b><small class="muted">修复首页动态文字显示 · 统一卡片排版 · 更新公告版本同步</small></div>
+        <div style="min-width:0"><div class="eyebrow">LATEST RELEASE · v4.5.9</div><b style="display:block;color:#634d68;font-size:13px;margin:3px 0">📢 最新更新公告</b><small class="muted">修复首页动态文字显示 · 统一卡片排版 · 更新公告版本同步</small></div>
         <b style="color:#9a7aab;white-space:nowrap">查看 ›</b>
       </div>
     </section>
@@ -1811,7 +1837,7 @@ button:focus-visible,[data-act]:focus-visible,input:focus-visible,select:focus-v
   <section class="brm-card" role="dialog" aria-modal="true" aria-labelledby="brmTitle">
     <button type="button" class="brm-close" id="boxeReleaseClose" aria-label="关闭更新公告">×</button>
     <div class="brm-kicker">BOXÉ WORLD · WHAT'S NEW</div>
-    <h2 id="brmTitle">🎉 最新版本 v4.5.8</h2>
+    <h2 id="brmTitle">🎉 最新版本 v4.5.9</h2>
     <div class="brm-date">更新日期：2026年12月30日<br>更新时间：23:35（马来西亚时间，GMT+8）</div>
     <div class="brm-section"><b>✨ 新增功能</b><p>• 恢复 BOXÉ WORLD 原有柔和米白、香槟金与淡紫配色。</p><p>• 保留主页排版，更新品牌专属标语与真实 iPhone 17 Pro 产品照片。</p></div>
     <div class="brm-section"><b>🛠️ 功能优化</b><p>• 恢复原始橙白浅色系配色；保留主页排版与导航；更新提示可手动关闭。</p><p>• 已签收订单锁定物流时间轴，不允许继续修改。</p></div>
@@ -6329,7 +6355,7 @@ function renderAdminSheet(tab){
  
 /* ========= 在线版本检查（仅更新网页，不改动玩家存档） ========= */
 (function boxeOnlineUpdater(){
-  const APP_VERSION='4.5.8';
+  const APP_VERSION='4.5.9';
   const MANIFEST_URL='./version.json';
   const label=()=>document.getElementById('appVersionLabel');
   let updateReady=false;
