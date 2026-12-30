@@ -1314,7 +1314,7 @@ button:focus-visible,[data-act]:focus-visible,input:focus-visible,select:focus-v
     <button type="button" class="outline" data-act="openReleaseAnnouncement" style="width:100%;margin:0 0 12px;padding:12px;border-radius:13px">🔔 重新打开本次更新弹窗</button>
     <section class="panel" style="background:linear-gradient(135deg,#fff4e7,#fff);border:1px solid #ead8bd">
       <div class="eyebrow">BOXÉ WORLD · RELEASE NOTES</div>
-      <h2 style="font-size:21px;margin:7px 0">版本 v4.4.8</h2>
+      <h2 style="font-size:21px;margin:7px 0">版本 v4.4.9</h2>
       <div class="muted">更新日期：2026年12月30日</div>
       <p style="line-height:1.8;margin:10px 0 0">这里会持续公布 BOXÉ WORLD 的版本更新内容。每次发布新版本，都会同步记录新增功能、功能优化与问题修复。</p>
     </section>
@@ -1704,7 +1704,7 @@ button:focus-visible,[data-act]:focus-visible,input:focus-visible,select:focus-v
     <button type="button" class="brm-close" id="boxeReleaseClose" aria-label="关闭更新公告">×</button>
     <div class="brm-kicker">BOXÉ WORLD · WHAT'S NEW</div>
     <h2 id="brmTitle">🎉 版本更新公告</h2>
-    <div class="brm-date">v4.4.8　｜　2026年12月30日</div>
+    <div class="brm-date">v4.4.9　｜　2026年12月30日</div>
     <div class="brm-section"><b>✨ 新增功能</b><p>• 应用内更新公告中心，可从设置中心随时查看。</p><p>• 版本更新记录页面，集中整理每次更新内容。</p></div>
     <div class="brm-section"><b>🛠️ 功能优化</b><p>• 更新内容按新增、优化、修复分类展示。</p><p>• 新版本首次进入应用时自动弹出公告。</p></div>
     <div class="brm-section"><b>🔧 问题修复</b><p>• 本次主要上线公告功能，没有将未经验证的问题列为已修复。</p></div>
@@ -6156,7 +6156,7 @@ function renderAdminSheet(tab){
 
 /* ========= 新版本首次进入自动公告 ========= */
 (function boxeReleaseAnnouncement(){
-  const RELEASE_VERSION='4.4.8';
+  const RELEASE_VERSION='4.4.9';
   const SEEN_KEY='boxe_release_seen_'+RELEASE_VERSION;
   function close(markSeen){
     const modal=document.getElementById('boxeReleaseModal');if(!modal)return;
@@ -6187,7 +6187,7 @@ function renderAdminSheet(tab){
  
 /* ========= 在线版本检查（仅更新网页，不改动玩家存档） ========= */
 (function boxeOnlineUpdater(){
-  const APP_VERSION='4.4.8';
+  const APP_VERSION='4.4.9';
   const MANIFEST_URL='./version.json';
   const label=()=>document.getElementById('appVersionLabel');
   let updateReady=false;
