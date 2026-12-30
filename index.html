@@ -859,6 +859,10 @@ button:active,[data-act]:active{transform:scale(.965);filter:brightness(.97)}
 .success-ok{width:100%;margin-top:20px;padding:14px 18px;border-radius:16px;background:linear-gradient(110deg,#ff8747,#e94a24);color:#fff;font-size:14px;font-weight:1000;box-shadow:0 9px 20px rgba(224,67,28,.24)}
 .success-ok:active{transform:scale(.975)}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.success-overlay,.success-card{transition:none}}
+
+/* 管理后台中的订单详情弹窗必须显示在后台遮罩上方 */
+body.admin-open #sheet{z-index:260!important}
+body.admin-open #sheet.show{display:flex!important}
 </style>
 <style id="boxe-premium-24">
 /* BOXÉ WORLD 2.4 PREMIUM full interface refresh */
@@ -3644,8 +3648,10 @@ function openSheet(html, keepSheet = false) {
 }
 function closeSheet() {
   if (typeof rechargeState !== 'undefined' && rechargeState && rechargeState.step === 'checkout') clearRechargeTimer();
+  const sheetWasOpen=$('#sheet').classList.contains('show');
   $('#sheet').classList.remove('show');$('#sheet').innerHTML='';document.body.classList.remove('sheet-open');
-  const admin=document.getElementById('adminPage');if(admin){admin.classList.remove('show');admin.setAttribute('aria-hidden','true');}document.body.classList.remove('admin-open');
+  // 管理后台内打开的订单详情只关闭弹窗，保留后台页面。
+  if(!sheetWasOpen){const admin=document.getElementById('adminPage');if(admin){admin.classList.remove('show');admin.setAttribute('aria-hidden','true');}document.body.classList.remove('admin-open');}
 }
 
 /* ========= 物品 / 回收 ========= */
