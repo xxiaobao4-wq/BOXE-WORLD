@@ -863,6 +863,10 @@ button:active,[data-act]:active{transform:scale(.965);filter:brightness(.97)}
 /* 管理后台中的订单详情弹窗必须显示在后台遮罩上方 */
 body.admin-open #sheet{z-index:260!important}
 body.admin-open #sheet.show{display:flex!important}
+/* 管理后台订单处理弹窗：独立覆盖后台内容层 */
+body.admin-open #sheet{position:fixed!important;inset:0!important;z-index:99999!important;display:none;align-items:flex-end!important;justify-content:center!important;}
+body.admin-open #sheet.show{display:flex!important;pointer-events:auto!important;}
+body.admin-open #sheet .sheet{position:relative;z-index:100000!important;width:min(780px,100%)!important;max-height:88dvh!important;overflow-y:auto!important;padding-bottom:calc(28px + env(safe-area-inset-bottom))!important;}
 </style>
 <style id="boxe-premium-24">
 /* BOXÉ WORLD 2.4 PREMIUM full interface refresh */
@@ -5579,6 +5583,18 @@ document.addEventListener('change', function(e){
   if(target.id==='adminPricePool'){e.stopImmediatePropagation();adminPricePoolId=target.value;renderAdminSheet('prices');}
   if(target.id==='adminOddsPool'){e.stopImmediatePropagation();adminOddsPoolId=target.value;renderAdminSheet('odds');}
 }, true);
+
+/* Admin 发货订单操作使用捕获阶段，避免被后台其他点击层拦截。 */
+document.addEventListener('click',function(e){
+  const target=e.target instanceof Element?e.target:null;
+  const btn=target&&target.closest('#adminPage [data-act="adminEditShipment"],#sheet [data-act="adminSaveShipment"]');
+  if(!btn)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  try{
+    if(btn.dataset.act==='adminEditShipment')adminEditShipment(btn.dataset.account,btn.dataset.id);
+    else adminSaveShipment(btn.dataset.account,btn.dataset.id);
+  }catch(err){console.error('发货订单处理失败',err);toast('订单处理失败，请检查订单资料');}
+},true);
 
 /* ========= 统一点击事件委托：Android / iOS / 桌面兼容 ========= */
 // 不再在 pointerup 时手动 .click()：旧做法可能在滚动结束时误触发，
