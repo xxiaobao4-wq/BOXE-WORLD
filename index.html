@@ -4565,11 +4565,58 @@ function stageAgain(poolId, n) { clearStageTimers(); const sp=$('#spRevealOverla
 function worldEnsure(){
   if(!Array.isArray(DB.marketListings))DB.marketListings=[];
   if(!Array.isArray(DB.marketHistory))DB.marketHistory=[];
+  if(!Array.isArray(DB.worldMarketActivity))DB.worldMarketActivity=[];
+  if(!DB.worldNpcBudget||typeof DB.worldNpcBudget!=='object')DB.worldNpcBudget={date:todayStr(),spent:0,nextAt:0};
+  if(DB.worldNpcBudget.date!==todayStr())DB.worldNpcBudget={date:todayStr(),spent:0,nextAt:0};
   if(!DB.worldInbox)DB.worldInbox={};
   const u=U(); if(!u)return;
   if(!u.world)u.world={readInbox:[],inbox:[]};
   if(!Array.isArray(u.world.readInbox))u.world.readInbox=[];
   if(!Array.isArray(u.world.inbox))u.world.inbox=[];
+}
+function worldNpcActivity(entry){
+  DB.worldMarketActivity=Array.isArray(DB.worldMarketActivity)?DB.worldMarketActivity:[];
+  DB.worldMarketActivity.unshift({...entry,ts:Date.now()});
+  if(DB.worldMarketActivity.length>80)DB.worldMarketActivity.length=80;
+}
+function worldSeedNpcListings(){
+  worldEnsure();
+  const active=DB.marketListings.filter(x=>x.status==='上架'&&x.npcSeller);
+  const need=Math.max(0,4-active.length);
+  if(!need||!Array.isArray(POOLS)||!POOLS.length)return;
+  const names=['Mira','Noah','Leo','Sofia','Aiden','Luna','Ethan','Chloe','Ryan','Mia'];
+  for(let n=0;n<need;n++){
+    const pool=POOLS[Math.floor(Math.random()*POOLS.length)];
+    const items=pool&&Array.isArray(pool._items)?pool._items.filter(it=>it&&it.name):[];
+    if(!items.length)continue;
+    const it=items[Math.floor(Math.random()*items.length)];
+    const item={...it,uid:'npc-item-'+uidNum(),ts:Date.now()};
+    const cap=worldMarketPriceCap(item);
+    const price=Math.max(1,Math.min(cap,Math.round((Number(item.value)||20)*(0.85+Math.random()*0.45))));
+    const nick=names[Math.floor(Math.random()*names.length)];
+    DB.marketListings.unshift({id:'NPC'+uidNum(),owner:'npc-'+uidNum(),ownerNick:nick,npcSeller:true,itemName:item.name,icon:item.icon||'🎁',rarity:item.rarity||'普通',price,ts:Date.now(),item,status:'上架'});
+    worldNpcActivity({kind:'上架',nick,itemName:item.name,price});
+  }
+}
+function worldNpcBuyPulse(){
+  const u=U();if(!u)return;
+  worldEnsure();
+  const budget=DB.worldNpcBudget;
+  if(Date.now()<Number(budget.nextAt||0)||Number(budget.spent||0)>=300)return;
+  budget.nextAt=Date.now()+15*60*1000;
+  const mine=DB.marketListings.filter(x=>x.status==='上架'&&!x.npcSeller&&worldUserKey(x.owner)===worldUserKey(DB.current));
+  if(!mine.length||Math.random()>0.38)return;
+  const x=mine[Math.floor(Math.random()*mine.length)];
+  const price=Math.floor(Number(x.price)||0),cap=worldMarketPriceCap(x.item||{value:100});
+  if(!x.item||!Number.isSafeInteger(price)||price<=0||price>cap||price>300-Number(budget.spent||0))return;
+  const payout=Math.floor(price*0.95);
+  x.status='已售出';x.buyer='npc-market';x.buyerNick=['Mira','Noah','Leo','Sofia','Aiden','Luna'][Math.floor(Math.random()*6)];x.soldAt=Date.now();x.payoutClaimed=false;x.npcBuyer=true;
+  budget.spent=(Number(budget.spent)||0)+price;
+  worldInboxFor(DB.current).unshift({id:'npc-sale-'+uidNum(),title:'商品已售出 · 款项待领取',body:'你的「'+x.itemName+'」已成交。扣除 5% 市场服务费后，可领取 ◆ '+fmt(payout)+' 水晶。',crystals:payout,claimed:false,ts:Date.now(),type:'market',listingId:x.id});
+  const seller=U();seller.records=seller.records||[];
+  seller.records.unshift({id:'NPCSELL'+uidNum(),type:'市场出售待领取',amount:0,desc:x.itemName+' · 市场成交款 ◆'+fmt(payout),ts:Date.now(),status:'待领取'});
+  worldNpcActivity({kind:'成交',nick:x.buyerNick,itemName:x.itemName,price});
+  persistNow();
 }
 function worldUserKey(ref){
   const users=DB.users||{};
@@ -4691,7 +4738,7 @@ function claimWorldEvent(){
 }
 
 function renderWorld(){
-  const u=U();if(!u)return;worldEnsure();
+  const u=U();if(!u)return;worldEnsure();worldSeedNpcListings();worldNpcBuyPulse();
   const allUsers=Object.values(DB.users||{});
   const listings=DB.marketListings.filter(x=>x.status==='上架');
   const inbox=worldInboxFor(worldUserKey(DB.current)||worldUserKey(u.name)||u.name);
@@ -4713,7 +4760,8 @@ function renderWorld(){
   const marketRows=marketPage.length?marketPage.map(x=>`<div class="market-listing"><div class="market-listing-art">${artImg(x.item||{name:x.itemName,icon:x.icon||'🎁',rarity:x.rarity})}</div><div class="market-listing-info"><b>${esc(x.itemName)}</b><small>${esc(x.rarity||'普通')} · 卖家 ${esc(x.ownerNick||x.owner)}</small><small>上架时间 ${timeStr(x.ts)}</small><div class="market-listing-actions"><button class="outline" data-act="worldListingDetail" data-id="${esc(x.id)}">商品详情</button>${x.owner===u.name?`<button class="outline" data-act="worldCancelListing" data-id="${esc(x.id)}">撤下</button>`:`<button class="primary" data-act="worldBuy" data-id="${esc(x.id)}">购买</button>`}</div></div><b class="market-listing-price">◆ ${fmt(x.price)}</b></div>`).join(''):'<div class="muted" style="text-align:center;padding:18px">市场暂时没有上架商品</div>';
   const marketMore=marketSorted.length>marketPage.length?`<button class="outline" style="width:100%;padding:12px;margin:10px 0;border-radius:12px" data-act="worldMarketMore">加载更多（已显示 ${marketPage.length}/${marketSorted.length}）</button>`:'';
   const marketHistory=(DB.marketHistory||[]).filter(h=>h.kind==='sale').slice(0,8).map(h=>`<div class="listrow"><span>${esc(h.itemName||'收藏品')}<small class="muted" style="display:block">${esc(h.sellerNick||h.seller||'卖家')} → ${esc(h.buyerNick||h.buyer||'买家')} · ${timeStr(h.ts)}</small></span><b>◆ ${fmt(h.price)}</b></div>`).join('')||'<div class="muted">暂无成交记录</div>';
-  $('#worldMarket').innerHTML=`<div style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><button class="primary" data-act="worldListItem">＋ 上架我的奖品</button><select id="worldMarketSort" class="inp" style="flex:1;margin:0"><option value="latest" ${worldMarketSort==='latest'?'selected':''}>最新上架</option><option value="price" ${worldMarketSort==='price'?'selected':''}>价格由低到高</option><option value="high" ${worldMarketSort==='high'?'selected':''}>价格由高到低</option></select></div><div class="market-pulse" style="margin:12px 0;padding:14px;border:1px solid #ead9c8;border-radius:16px;background:linear-gradient(135deg,#fff8ef,#fff)"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>🔥 市场人气大厅</b><span class="badge">实时市场</span></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;text-align:center"><div><b style="font-size:19px">${listings.length}</b><small style="display:block;color:#927c6b">在售商品</small></div><div><b style="font-size:19px">${(DB.marketHistory||[]).filter(h=>h.kind==="sale").length}</b><small style="display:block;color:#927c6b">累计真实成交</small></div><div><b style="font-size:19px">${new Set(listings.map(x=>x.owner)).size}</b><small style="display:block;color:#927c6b">在售卖家</small></div></div><div style="font-size:11px;color:#927c6b;margin-top:9px">数据来自玩家实际上架及成交记录；展示数据不会计入真实订单。</div></div>${marketRows}${marketMore}<div class="market-history"><div class="sect-head"><h3>📜 最近真实成交</h3></div>${marketHistory}</div>`;
+  const marketActivity=(DB.worldMarketActivity||[]).slice(0,8).map(h=>`<div class="listrow"><span>${esc(h.nick||'市场用户')} · ${h.kind==='上架'?'上架':'购入'}「${esc(h.itemName||'收藏品')}」<small class="muted" style="display:block">${timeStr(h.ts)}</small></span><b>◆ ${fmt(h.price||0)}</b></div>`).join('')||'<div class="muted">市场动态正在更新</div>';
+  $('#worldMarket').innerHTML=`<div style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><button class="primary" data-act="worldListItem">＋ 上架我的奖品</button><select id="worldMarketSort" class="inp" style="flex:1;margin:0"><option value="latest" ${worldMarketSort==='latest'?'selected':''}>最新上架</option><option value="price" ${worldMarketSort==='price'?'selected':''}>价格由低到高</option><option value="high" ${worldMarketSort==='high'?'selected':''}>价格由高到低</option></select></div><div class="market-pulse" style="margin:12px 0;padding:14px;border:1px solid #ead9c8;border-radius:16px;background:linear-gradient(135deg,#fff8ef,#fff)"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>🔥 市场人气大厅</b><span class="badge">实时市场</span></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;text-align:center"><div><b style="font-size:19px">${listings.length}</b><small style="display:block;color:#927c6b">在售商品</small></div><div><b style="font-size:19px">${(DB.marketHistory||[]).filter(h=>h.kind==="sale").length}</b><small style="display:block;color:#927c6b">累计真实成交</small></div><div><b style="font-size:19px">${new Set(listings.map(x=>x.owner)).size}</b><small style="display:block;color:#927c6b">在售卖家</small></div></div><div style="font-size:11px;color:#927c6b;margin-top:9px">数据来自玩家实际上架及成交记录；展示数据不会计入真实订单。</div></div>${marketRows}${marketMore}<div class="market-history"><div class="sect-head"><h3>📜 最近真实成交</h3></div>${marketHistory}</div><div class="market-history"><div class="sect-head"><h3>✨ 市场最新动态</h3></div>${marketActivity}</div>`;
 
   const ranks=allUsers.map(x=>{
     const inv=Array.isArray(x.inventory)?x.inventory:[];
@@ -4805,21 +4853,26 @@ async function worldBuy(id){
   if((Number(u.balance)||0)<price){toast('水晶余额不足');return;}
   const ok=await customConfirm('确认购买',`购买「${x.itemName}」需要 ◆ ${fmt(x.price)} 水晶。`, '确认购买','取消');
   if(!ok)return;
-  const sellerKey=worldUserKey(x.owner);const seller=sellerKey?DB.users[sellerKey]:null;if(!seller){toast('卖家账号不存在');return;}
-  // 买家付款；平台收取 5% 交易服务费，剩余款项进入卖家邮件领取，避免市场成为无限刷水晶通道。
+  const sellerKey=worldUserKey(x.owner);const seller=sellerKey?DB.users[sellerKey]:null;if(!x.npcSeller&&!seller){toast('卖家账号不存在');return;}
+  // 买家付款；平台收取 5% 交易服务费，剩余款项进入卖家邮件领取。
   const sellerPayout=Math.max(0,Math.floor(price*0.95));
   u.balance-=price; addCrystalSpendPoints(u,price);
   u.inventory=u.inventory||[];u.inventory.push({...x.item,uid:'trade-'+uidNum(),ts:Date.now(),name:x.itemName,rarity:x.rarity});
   x.status='已售出';x.buyer=u.name;x.soldAt=Date.now();x.payoutClaimed=false;
   DB.marketHistory=Array.isArray(DB.marketHistory)?DB.marketHistory:[];
-  DB.marketHistory.unshift({kind:'sale',itemName:x.itemName,price,seller:x.owner,sellerNick:x.ownerNick,buyer:u.name,buyerNick:u.nick,ts:x.soldAt,fee:price-sellerPayout,sellerPayout});
-  if(DB.marketHistory.length>300)DB.marketHistory.length=300;
-  u.records=u.records||[];seller.records=seller.records||[];
+  if(!x.npcSeller){
+    DB.marketHistory.unshift({kind:'sale',itemName:x.itemName,price,seller:x.owner,sellerNick:x.ownerNick,buyer:u.name,buyerNick:u.nick,ts:x.soldAt,fee:price-sellerPayout,sellerPayout});
+    if(DB.marketHistory.length>300)DB.marketHistory.length=300;
+  }
+  worldNpcActivity({kind:'成交',nick:u.nick||u.name,itemName:x.itemName,price});
+  u.records=u.records||[];if(seller)seller.records=seller.records||[];
   u.records.unshift({id:'BUY'+uidNum(),type:'市场购买',amount:-price,desc:x.itemName,ts:Date.now(),status:'已完成'});
-  seller.records.unshift({id:'SELL'+uidNum(),type:'市场出售待领取',amount:0,desc:x.itemName+' · 扣除 5% 服务费后可领取 ◆'+fmt(sellerPayout),ts:Date.now(),status:'待领取'});
-  worldInboxFor(sellerKey).unshift({id:'sold-'+uidNum(),title:'商品已售出 · 款项待领取',body:'你的「'+x.itemName+'」已成交。扣除 5% 市场服务费后，可领取 ◆ '+fmt(sellerPayout)+' 水晶。',crystals:sellerPayout,claimed:false,ts:Date.now(),type:'market',listingId:x.id});
+  if(seller){
+    seller.records.unshift({id:'SELL'+uidNum(),type:'市场出售待领取',amount:0,desc:x.itemName+' · 扣除 5% 服务费后可领取 ◆'+fmt(sellerPayout),ts:Date.now(),status:'待领取'});
+    worldInboxFor(sellerKey).unshift({id:'sold-'+uidNum(),title:'商品已售出 · 款项待领取',body:'你的「'+x.itemName+'」已成交。扣除 5% 市场服务费后，可领取 ◆ '+fmt(sellerPayout)+' 水晶。',crystals:sellerPayout,claimed:false,ts:Date.now(),type:'market',listingId:x.id});
+  }
   worldInboxFor(u.name).unshift({id:'bought-'+uidNum(),title:'购买成功',body:'你已获得「'+x.itemName+'」，奖品已放入仓库。',crystals:0,claimed:true,ts:Date.now(),type:'market'});
-  persistNow();renderWorld();renderStash();updateTop();toast('购买成功！卖家净得 ◆ '+fmt(sellerPayout)+' 水晶');
+  persistNow();renderWorld();renderStash();updateTop();toast(x.npcSeller?'购买成功！奖品已放入仓库':'购买成功！卖家净得 ◆ '+fmt(sellerPayout)+' 水晶');
 }
 
 async function worldDeleteMessage(id){
