@@ -161,7 +161,7 @@
   }
 
   fab.addEventListener('click', () => panel.classList.toggle('open'));
-  window.boxeLocalAI = { start: () => loadModel(), getState: () => ({...downloadState,ready:!!generator,loading:!!loadingPromise}) };
+  window.boxeLocalAI = { start: () => loadModel(), ask: (prompt) => { panel.classList.add('open'); inputEl().value=String(prompt||'').slice(0,800); sendMessage(); }, getState: () => ({...downloadState,ready:!!generator,loading:!!loadingPromise}) };
   document.addEventListener('click', e => { const b=e.target.closest('[data-act="downloadLocalAI"]'); if(!b)return; e.preventDefault(); b.disabled=true; setStatus('正在启动本地模型下载…'); loadModel().catch(()=>{}).finally(()=>{b.disabled=false;}); });
   panel.querySelector('.bl-close').addEventListener('click', () => panel.classList.remove('open'));
   sendEl().addEventListener('click', sendMessage);
