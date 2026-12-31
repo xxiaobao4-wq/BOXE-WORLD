@@ -131,11 +131,13 @@
     const input=$('boxeSupportInput'),message=(input.value||'').trim(),b=$('boxeSupportSend');
     if(supportBusy)return;
     if(!message){setStatus('请先输入要发送给 Admin 的内容。');input.focus();return;}
+    if(!supportCurrent){
+      const created=await createSupport();
+      if(!created||!supportCurrent){setStatus('客服会话尚未建立，请点「新建咨询」后重试。');return;}
+    }
     supportBusy=true;b.disabled=true;input.disabled=true;
-    const original=message;
+    const original=message,id=supportCurrent;
     try{
-      if(!supportCurrent){const created=await createSupport();if(!created||!supportCurrent)throw new Error('客服会话尚未建立，请点「新建咨询」后重试。');}
-      const id=supportCurrent;
       setStatus('正在发送消息…');
       await supportCall('support_send',{conversation_id:id,message:original});
       if(input.value.trim()===original)input.value='';
