@@ -1842,8 +1842,9 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-pap
   <section class="brm-card" role="dialog" aria-modal="true" aria-labelledby="brmTitle">
     <button type="button" class="brm-close" id="boxeReleaseClose" aria-label="关闭更新公告">×</button>
     <div class="brm-kicker">BOXÉ WORLD · WHAT'S NEW</div>
-    <h2 id="brmTitle">🎉 最新版本 v4.6.1</h2>
+    <h2 id="brmTitle">🎉 最新版本 v4.6.8</h2>
     <div class="brm-date">更新日期：2026年12月31日<br>更新时间：09:58（马来西亚时间，GMT+8）</div>
+    <div class="brm-section"><b>🤖 本地 AI 助手（v4.6.8）</b><p>• 新增 Qwen 2.5 0.5B Q8 浏览器本地 AI 助手；首次使用需联网下载模型，后续优先使用本机缓存。</p><p>• 不调用 Groq 或付费 AI API；模型回答仅供参考，余额、抽奖、订单与风控仍以系统数据和规则为准。</p></div>
     <div class="brm-section"><b>✨ 新增功能</b><p>• 恢复 BOXÉ WORLD 原有柔和米白、香槟金与淡紫配色。</p><p>• 保留主页排版，更新品牌专属标语与真实 iPhone 17 Pro 产品照片。</p></div>
     <div class="brm-section"><b>🛠️ 功能优化</b><p>• 恢复原始橙白浅色系配色；保留主页排版与导航；更新提示可手动关闭。</p><p>• 已签收订单锁定物流时间轴，不允许继续修改。</p></div>
     <div class="brm-section"><b>🔧 问题修复</b><p>• 修复快速连点购买时缺少确认后状态复核的问题。</p><p>• 修正红点判断与刷新时机，避免已处理事项残留红点或未领取事项漏提示。</p><p>• 我的入口同步提示未领取等级奖励；市场入口同步提示未读邮件。</p></div>
@@ -6428,7 +6429,7 @@ function renderAdminSheet(tab){
  
 /* ========= 在线版本检查（仅更新网页，不改动玩家存档） ========= */
 (function boxeOnlineUpdater(){
-  const APP_VERSION='4.6.6';
+  const APP_VERSION='4.6.8';
   const MANIFEST_URL='./version.json';
   const label=()=>document.getElementById('appVersionLabel');
   let updateReady=false;
@@ -6482,6 +6483,7 @@ function renderAdminSheet(tab){
   setInterval(()=>{if(document.visibilityState==='visible')check(true);},60000);
 })();
 </script>
+<script type="module" src="./boxe-local-ai.js"></script>
 
 <style id="boxe-premium-notice-refresh">
 /* Premium notice dialog refinement */
