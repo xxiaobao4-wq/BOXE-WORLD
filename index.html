@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#fff2ed">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>BOXÉ WORLD 4.9.5 · 高级潮玩收藏平台</title>
+<title>BOXÉ WORLD 4.9.6 · 高级潮玩收藏平台</title>
 <style>
 :root{
   --red:#d84315;
@@ -1424,6 +1424,57 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-pap
 @media(max-width:380px){
  #page-home #homeQuickLinks .panel button b{font-size:7.5px!important}
  #page-home #homeQuickLinks .panel button span{font-size:16px!important}
+}
+</style>
+
+<style id="boxe-admin-mobile-simple-nav-496">
+/* v4.9.6：手机后台使用简洁普通导航，不显示桌面分组说明 */
+@media(max-width:720px){
+  .admin-page .admin-side{
+    position:sticky;top:0;z-index:20;
+    padding:7px 10px!important;
+    background:#fffaf6!important;
+    border-bottom:1px solid #f0e2d7!important;
+    box-shadow:0 3px 10px rgba(120,70,40,.05);
+  }
+  .admin-page .admin-brand,
+  .admin-page .admin-side-foot,
+  .admin-page .admin-nav-caption{display:none!important}
+  .admin-page .admin-side-nav{
+    display:flex!important;
+    flex-wrap:nowrap!important;
+    align-items:center;
+    gap:6px!important;
+    overflow-x:auto!important;
+    overflow-y:hidden!important;
+    white-space:nowrap!important;
+    scrollbar-width:none;
+    -webkit-overflow-scrolling:touch;
+    padding:1px 1px 3px;
+  }
+  .admin-page .admin-side-nav::-webkit-scrollbar{display:none}
+  .admin-page .admin-side-nav .admin-tab{
+    display:inline-flex!important;
+    flex:0 0 auto!important;
+    align-items:center;justify-content:center;
+    min-height:40px;
+    margin:0!important;
+    padding:8px 14px!important;
+    border:1px solid #f0e1d7!important;
+    border-radius:11px!important;
+    background:#fff!important;
+    color:#765f53!important;
+    font-size:13px!important;
+    font-weight:750;
+    line-height:1.2;
+    box-shadow:none!important;
+  }
+  .admin-page .admin-side-nav .admin-tab.active{
+    background:#fff0e6!important;
+    border-color:#efc8b4!important;
+    color:#a74424!important;
+    box-shadow:inset 0 -2px #d88b55!important;
+  }
 }
 </style>
 </head>
