@@ -6113,69 +6113,7 @@ function renderAdminSheetOriginal(tab) {
 }
 let adminEditingShipment=null;
 function adminPrintShipment(account,index){if(!isAdmin(U())){toast('无权限');return;}const user=DB.users&&DB.users[account],pr=user&&Array.isArray(user.prizeRecords)?user.prizeRecords[Number(index)]:null,sh=pr&&pr.shipping;if(!pr||!sh||!sh.requestedAt){toast('订单资料不存在');return;}const w=window.open('','_blank');if(!w){toast('请允许浏览器打开打印窗口');return;}w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>BOXÉ WORLD 发货单</title><style>body{font:15px Arial;padding:30px;color:#222}h1{font-size:22px}section{border:1px solid #ddd;border-radius:12px;padding:16px;margin:14px 0}</style></head><body><h1>BOXÉ WORLD · 奖品发货单</h1><section><b>订单编号：</b>'+esc(pr.id||'—')+'<br><b>奖品：</b>'+esc(pr.item||'')+'<br><b>系列：</b>'+esc(pr.pool||'')+'</section><section><h3>收件资料</h3>'+esc(sh.recipient||'')+'<br>'+esc(sh.phone||'')+'<br>'+esc([sh.country,sh.state,sh.city,sh.postcode,sh.address].filter(Boolean).join(' '))+'</section><section><h3>物流资料</h3>'+esc(sh.carrier||'待填写')+'<br>'+esc(sh.trackingNo||'待填写')+'<br>'+esc(sh.status||'待审核')+'</section>
-<style id="boxe-world-system-upgrade-4820">
-/* BOXÉ WORLD 4.8.20 — 全站统一排版、触控、窄屏与稳定性 */
-:root{--bw-space:clamp(12px,3.4vw,20px);--bw-radius:20px;--bw-text:#332722;--bw-muted:#8d7b72;--bw-line:#f0e4dc}
-html{scroll-padding-top:76px;scroll-behavior:smooth}
-body{min-width:320px;color:var(--bw-text);font-size:14px;line-height:1.58;text-rendering:optimizeLegibility}
-#app,.app{width:100%;max-width:780px;margin-inline:auto;min-width:0;overflow-x:clip}
-.page{min-width:0;width:100%;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
-.page-title{font-size:clamp(20px,5vw,23px);line-height:1.32;letter-spacing:-.3px;padding:16px var(--bw-space) 7px;overflow-wrap:anywhere}
-.page-back{min-height:42px;padding:9px 14px;margin:10px var(--bw-space) 0;border-radius:13px}
-.section{min-width:0;padding-inline:var(--bw-space);margin:16px 0}
-.sect-head{min-width:0;gap:10px;margin:0 2px 12px;align-items:center}
-.sect-head h2{font-size:clamp(15px,3.8vw,17px);line-height:1.4;letter-spacing:-.15px}
-.panel{min-width:0;margin:12px var(--bw-space);padding:clamp(13px,3.5vw,17px);border-radius:var(--bw-radius)}
-.listrow{min-width:0;gap:12px;line-height:1.55}
-.listrow>*{min-width:0;overflow-wrap:anywhere}
-.muted{font-size:12px;line-height:1.6;color:var(--bw-muted)}
-.eyebrow{letter-spacing:1.2px;line-height:1.5}
-button,.primary,.outline,.danger{line-height:1.35}
-.primary,.outline,.danger{min-height:42px;padding:10px 14px;border-radius:13px}
-.inp,input,select,textarea{max-width:100%;min-width:0}
-.inp{min-height:46px;line-height:1.45;border-radius:13px}
-img,svg,video,canvas{max-width:100%}
-.pool-grid,.stash-grid,.admin-stat-grid,.collection-stat-grid{min-width:0}
-.pool-grid>* ,.stash-grid>* ,.admin-stat-grid>* ,.collection-stat-grid>*{min-width:0}
-table{max-width:100%;border-collapse:separate}
-.table-wrap,.admin-table-wrap,.history-table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
-.modal,.sheet,.confirm-overlay,.success-overlay{padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
-.modal>* ,.sheet>*{max-width:min(100%,780px)}
-.nav{padding-bottom:env(safe-area-inset-bottom)}
-.nav button{min-width:0;min-height:54px;touch-action:manipulation}
-:focus-visible{outline:2px solid #a982bd;outline-offset:2px}
-button:disabled{transform:none!important}
-#boxeLocalAiPanel{isolation:isolate}
-#boxeLocalAiPanel .bl-head{padding-top:max(14px,env(safe-area-inset-top))}
-#boxeLocalAiPanel .bl-log,#boxeSupportMessages{overscroll-behavior:contain;scrollbar-gutter:stable}
-#boxeSupportView{min-width:0}
-#boxeSupportList button{overflow-wrap:anywhere}
-#boxeSupportMessages>div{overflow-wrap:anywhere;word-break:break-word}
-#boxeSupportView>div:last-child{min-width:0}
-#boxeSupportInput{flex:1 1 auto;min-width:0;min-height:48px;font-size:16px!important;line-height:1.5}
-#boxeSupportSend{flex:0 0 72px;min-height:48px}
-#boxeLocalAiInput{font-size:16px}
-@media(max-width:600px){
-  .top{padding-top:max(9px,env(safe-area-inset-top));}
-  .page-title{padding-inline:14px}
-  .section{padding-inline:13px;margin-block:14px}
-  .panel{margin-inline:12px;padding:14px;border-radius:18px}
-  .primary,.outline,.danger{min-height:44px}
-  .nav{padding-bottom:calc(5px + env(safe-area-inset-bottom))}
-  .nav button{min-height:56px}
-  .modal,.sheet,.confirm-overlay,.success-overlay{align-items:flex-end}
-  #boxeLocalAiPanel{width:100vw!important;height:100dvh!important;max-height:100dvh!important}
-}
-@media(max-width:380px){
-  .sect-head{align-items:flex-start}
-  .listrow{gap:8px}
-  .page-title{font-size:20px}
-}
-@media(prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
-}
-</style>
+
 </body></html>');w.document.close();w.focus();w.print();}
 function adminToggleShipmentBlock(account,id){if(!isAdmin(U())){toast('无权限');return;}ensureShipmentCodes();const user=DB.users&&DB.users[account],pr=user&&Array.isArray(user.prizeRecords)?user.prizeRecords.find(x=>String(x.id)===String(id)):null;if(!pr){toast('找不到这件奖品');return;}pr.shipping=pr.shipping&&typeof pr.shipping==='object'?pr.shipping:{status:'待发货',events:[]};pr.shipping.blocked=!pr.shipping.blocked;pr.shipping.blockedAt=pr.shipping.blocked?Date.now():0;pr.shipping.blockReason=pr.shipping.blocked?'管理员针对该出货编号设置限制':'管理员解除该编号限制';persistNow();renderAdminSheet('records');toast(pr.shipping.blocked?'已限制该编号，其他同类奖品不受影响':'已解除该编号限制');}
 function adminEditShipment(account,id,index){if(!isAdmin(U())){toast('只有管理员可以处理发货订单');return;}const user=DB.users&&DB.users[account],pr=user&&Array.isArray(user.prizeRecords)?(Number.isInteger(Number(index))?user.prizeRecords[Number(index)]:user.prizeRecords.find(x=>String(x.id)===String(id))):null;if(!pr||!pr.shipping){toast('找不到这笔发货申请');return;}if(pr.shipping.status==='已签收'){toast('订单已签收并锁定，不能再修改');return;}adminEditingShipment={account,index:Number(index)};renderAdminSheet('records');const status=document.getElementById('adminShipStatus');if(status)status.value=pr.shipping.status||'待审核';}
@@ -6848,6 +6786,69 @@ function renderAdminSheet(tab){
 .success-ok:focus-visible{outline:3px solid #f4c7a7;outline-offset:3px}
 </style>
 
+<style id="boxe-world-system-upgrade-4820">
+/* BOXÉ WORLD 4.8.20 — 全站统一排版、触控、窄屏与稳定性 */
+:root{--bw-space:clamp(12px,3.4vw,20px);--bw-radius:20px;--bw-text:#332722;--bw-muted:#8d7b72;--bw-line:#f0e4dc}
+html{scroll-padding-top:76px;scroll-behavior:smooth}
+body{min-width:320px;color:var(--bw-text);font-size:14px;line-height:1.58;text-rendering:optimizeLegibility}
+#app,.app{width:100%;max-width:780px;margin-inline:auto;min-width:0;overflow-x:clip}
+.page{min-width:0;width:100%;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+.page-title{font-size:clamp(20px,5vw,23px);line-height:1.32;letter-spacing:-.3px;padding:16px var(--bw-space) 7px;overflow-wrap:anywhere}
+.page-back{min-height:42px;padding:9px 14px;margin:10px var(--bw-space) 0;border-radius:13px}
+.section{min-width:0;padding-inline:var(--bw-space);margin:16px 0}
+.sect-head{min-width:0;gap:10px;margin:0 2px 12px;align-items:center}
+.sect-head h2{font-size:clamp(15px,3.8vw,17px);line-height:1.4;letter-spacing:-.15px}
+.panel{min-width:0;margin:12px var(--bw-space);padding:clamp(13px,3.5vw,17px);border-radius:var(--bw-radius)}
+.listrow{min-width:0;gap:12px;line-height:1.55}
+.listrow>*{min-width:0;overflow-wrap:anywhere}
+.muted{font-size:12px;line-height:1.6;color:var(--bw-muted)}
+.eyebrow{letter-spacing:1.2px;line-height:1.5}
+button,.primary,.outline,.danger{line-height:1.35}
+.primary,.outline,.danger{min-height:42px;padding:10px 14px;border-radius:13px}
+.inp,input,select,textarea{max-width:100%;min-width:0}
+.inp{min-height:46px;line-height:1.45;border-radius:13px}
+img,svg,video,canvas{max-width:100%}
+.pool-grid,.stash-grid,.admin-stat-grid,.collection-stat-grid{min-width:0}
+.pool-grid>* ,.stash-grid>* ,.admin-stat-grid>* ,.collection-stat-grid>*{min-width:0}
+table{max-width:100%;border-collapse:separate}
+.table-wrap,.admin-table-wrap,.history-table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.modal,.sheet,.confirm-overlay,.success-overlay{padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
+.modal>* ,.sheet>*{max-width:min(100%,780px)}
+.nav{padding-bottom:env(safe-area-inset-bottom)}
+.nav button{min-width:0;min-height:54px;touch-action:manipulation}
+:focus-visible{outline:2px solid #a982bd;outline-offset:2px}
+button:disabled{transform:none!important}
+#boxeLocalAiPanel{isolation:isolate}
+#boxeLocalAiPanel .bl-head{padding-top:max(14px,env(safe-area-inset-top))}
+#boxeLocalAiPanel .bl-log,#boxeSupportMessages{overscroll-behavior:contain;scrollbar-gutter:stable}
+#boxeSupportView{min-width:0}
+#boxeSupportList button{overflow-wrap:anywhere}
+#boxeSupportMessages>div{overflow-wrap:anywhere;word-break:break-word}
+#boxeSupportView>div:last-child{min-width:0}
+#boxeSupportInput{flex:1 1 auto;min-width:0;min-height:48px;font-size:16px!important;line-height:1.5}
+#boxeSupportSend{flex:0 0 72px;min-height:48px}
+#boxeLocalAiInput{font-size:16px}
+@media(max-width:600px){
+  .top{padding-top:max(9px,env(safe-area-inset-top));}
+  .page-title{padding-inline:14px}
+  .section{padding-inline:13px;margin-block:14px}
+  .panel{margin-inline:12px;padding:14px;border-radius:18px}
+  .primary,.outline,.danger{min-height:44px}
+  .nav{padding-bottom:calc(5px + env(safe-area-inset-bottom))}
+  .nav button{min-height:56px}
+  .modal,.sheet,.confirm-overlay,.success-overlay{align-items:flex-end}
+  #boxeLocalAiPanel{width:100vw!important;height:100dvh!important;max-height:100dvh!important}
+}
+@media(max-width:380px){
+  .sect-head{align-items:flex-start}
+  .listrow{gap:8px}
+  .page-title{font-size:20px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
 </body>
 </html>
 <style id="boxe-rank-shipping-premium">
