@@ -1354,6 +1354,21 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-pap
   #app nav.nav>button .ico{font-size:18px!important}
 }
 </style>
+
+<style id="boxe-home-shortcut-488">
+/* v4.8.8: compact one-row shortcuts at the top of the home page */
+#page-home>.section:has(.sect-head h2){min-width:0}
+#page-home>.section:has(.sect-head h2)>.sect-head{display:none!important}
+#page-home>.section:has(.sect-head h2)>.panel{margin:0!important;padding:5px 7px!important;border-radius:13px!important;box-shadow:0 2px 9px rgba(80,55,40,.045)!important}
+#page-home>.section:has(.sect-head h2)>.panel>div{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:3px!important}
+#page-home>.section:has(.sect-head h2) .panel button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;min-width:0!important;min-height:48px!important;padding:4px 1px!important;border-radius:9px!important;white-space:nowrap!important;overflow:hidden!important}
+#page-home>.section:has(.sect-head h2) .panel button span{font-size:17px!important;line-height:1!important}
+#page-home>.section:has(.sect-head h2) .panel button b{font-size:9px!important;line-height:1.1!important;font-weight:800!important}
+#page-home .boxe-chat-entry{min-height:48px!important;height:48px!important;padding:4px 1px!important;flex-direction:column!important;gap:3px!important;font-size:9px!important;border-radius:9px!important;box-shadow:none!important;white-space:nowrap!important}
+#page-home .boxe-chat-entry span:first-child{font-size:17px!important;line-height:1!important}
+#page-home .boxe-chat-entry span:last-child{font-size:9px!important;line-height:1.1!important}
+@media(max-width:680px){#page-home>.section:has(.sect-head h2){margin:7px 10px 9px!important}#page-home>.section:has(.sect-head h2)>.panel{padding:4px 5px!important}#page-home>.section:has(.sect-head h2) .panel button{min-height:45px!important}#page-home .boxe-chat-entry{min-height:45px!important;height:45px!important}}
+</style>
 </head>
 <body>
 
@@ -1413,16 +1428,6 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-pap
       <button data-act="nav" data-page="me"><span>♙</span><b>我的</b></button>
     </section>
 
-    <section class="hero home-brand-hero">
-      <div class="home-brand-mark"><span class="home-brand-symbol">B</span><span>BOXÉ <i>WORLD</i></span></div>
-      <div class="eyebrow">THE WORLD OF COLLECTIBLES</div>
-      <h1>把热爱，<br><em>变成值得珍藏的惊喜。</em></h1>
-      <p>BOXÉ WORLD · 好物有惊喜，热爱有归属。<br>每一次开启，都值得被珍藏。</p>
-      <button class="cta" data-act="openPool" data-id="apple">探索 Apple Vault <span>↗</span></button>
-      <div class="hero-art" id="heroArt"></div>
-      <div class="home-brand-foot"><span>CURATED COLLECTIONS</span><span>EST. BOXÉ WORLD</span></div>
-    </section>
-
     <section class="section">
       <div class="sect-head"><h2>⚡ 常用快捷入口</h2><span class="muted">一键直达</span></div>
       <div class="panel" style="margin:0;padding:12px!important">
@@ -1436,6 +1441,16 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-pap
       </div>
     </section>
 
+    <section class="hero home-brand-hero">
+      <div class="home-brand-mark"><span class="home-brand-symbol">B</span><span>BOXÉ <i>WORLD</i></span></div>
+      <div class="eyebrow">THE WORLD OF COLLECTIBLES</div>
+      <h1>把热爱，<br><em>变成值得珍藏的惊喜。</em></h1>
+      <p>BOXÉ WORLD · 好物有惊喜，热爱有归属。<br>每一次开启，都值得被珍藏。</p>
+      <button class="cta" data-act="openPool" data-id="apple">探索 Apple Vault <span>↗</span></button>
+      <div class="hero-art" id="heroArt"></div>
+      <div class="home-brand-foot"><span>CURATED COLLECTIONS</span><span>EST. BOXÉ WORLD</span></div>
+    </section>
+
     <section class="section">
       <div class="sect-head"><h2>分类导航</h2></div>
       <div class="cats" id="cats"></div>
@@ -1444,7 +1459,7 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-pap
 
     <section class="panel" data-act="nav" data-page="updates" style="margin:10px 0 12px;padding:12px 14px!important;border:1px solid #ead8bd;background:linear-gradient(110deg,#fff8eb,#fff 68%,#faf4ff);cursor:pointer">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
-        <div style="min-width:0"><div class="eyebrow">LATEST RELEASE · v4.8.5</div><b style="display:block;color:#634d68;font-size:13px;margin:3px 0">📢 最新更新公告</b><small class="muted">Groq 云端 AI 接入 · 修复发货单打印脚本 · 全站脚本检查恢复</small></div>
+        <div style="min-width:0"><div class="eyebrow">LATEST RELEASE · v4.8.8</div><b style="display:block;color:#634d68;font-size:13px;margin:3px 0">📢 最新更新公告</b><small class="muted">主页快捷入口精简上移 · 聊天入口整合 · 手机主页布局优化</small></div>
         <b style="color:#9a7aab;white-space:nowrap">查看 ›</b>
       </div>
     </section>
