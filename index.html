@@ -1997,7 +1997,7 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-pap
         <button class="primary" data-act="nav" data-page="scratch" style="padding:13px;border-radius:13px">🎫 刮刮乐专区 ›</button>
         <button class="outline" data-act="nav" data-page="freedraw" style="padding:13px;border-radius:13px">🎟️ 幸运号码活动 ›</button>
       </div>
-      <div class="muted" style="margin-top:9px">刮刮乐与幸运号码统一从世界入口进入。</div>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:9px"><button class="outline" data-act="nav" data-page="wheel" style="padding:13px;border-radius:13px">🎡 幸运转盘 ›</button><button class="outline" data-act="nav" data-page="treasure" style="padding:13px;border-radius:13px">🗝️ 幸运宝箱 ›</button></div><div class="muted" style="margin-top:9px">各玩法独立页面，返回可回到原位置。</div>
     </section>
 
     <section class="panel" data-world-panel="market">
@@ -2031,7 +2031,36 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-pap
 
   </main>
 
-  <main id="page-freedraw" class="page">
+  
+  <main id="page-wheel" class="page">
+    <div class="page-title">🎡 幸运转盘</div>
+    <section class="panel" style="background:linear-gradient(135deg,#fff0d7,#fff8f2 55%,#f3eaff);border:1px solid #ecd7b6">
+      <div class="eyebrow">BOXÉ LUCKY WHEEL</div>
+      <h2 style="font-size:22px;margin:5px 0 7px">转动好运，享受揭晓时刻</h2>
+      <p class="muted">独立互动玩法。当前版本只提供动画体验，不发放水晶、不改变余额或仓库，避免前端随机结果影响账号资产。</p>
+    </section>
+    <section class="panel" style="text-align:center;padding:20px">
+      <div class="bw-wheel-wrap"><div class="bw-wheel-pointer">▼</div><div id="bwLuckyWheel" class="bw-wheel"><div class="bw-wheel-labels"><b>惊喜</b><b>好运</b><b>闪耀</b><b>收藏</b><b>幸运</b><b>神秘</b><b>特别</b><b>再来</b></div><div class="bw-wheel-hub">BOXÉ</div></div></div>
+      <button class="primary" id="bwWheelSpin" data-act="wheelSpin" style="width:100%;max-width:300px;padding:15px;border-radius:15px;margin-top:18px">🎡 开始转动</button>
+      <div id="bwWheelResult" class="bw-wheel-result" aria-live="polite">准备好了吗？点击开始转动。</div>
+    </section>
+    <section class="panel"><div class="sect-head"><h2>✨ 转盘说明</h2></div><div class="muted">转盘结果仅为互动展示，不计入抽奖记录，不产生现金、水晶、积分或实物权益。正式奖励玩法须由云端验证结算后才会开放。</div></section>
+  </main>
+
+  <main id="page-treasure" class="page">
+    <div class="page-title">🗝️ 幸运宝箱</div>
+    <section class="panel" style="background:linear-gradient(135deg,#fff1d6,#fffaf4 55%,#f0e9ff);border:1px solid #edd9b7">
+      <div class="eyebrow">MYSTERY TREASURE</div><h2 style="font-size:22px;margin:5px 0 7px">开启神秘宝箱</h2>
+      <p class="muted">沉浸式开箱动画体验。此体验不会扣除余额，也不会发放任何资产。</p>
+    </section>
+    <section class="panel" style="text-align:center;padding:24px 18px">
+      <div id="bwTreasureChest" class="bw-treasure-chest">🎁</div>
+      <div id="bwTreasureResult" class="bw-treasure-result" aria-live="polite">宝箱里藏着什么惊喜？</div>
+      <button class="primary" data-act="treasureOpen" style="width:100%;max-width:300px;padding:15px;border-radius:15px;margin-top:16px">🔑 开启宝箱</button>
+    </section>
+  </main>
+
+<main id="page-freedraw" class="page">
     <div class="page-title">🎟️ 幸运号码活动</div>
     <section class="section">
       <div class="panel" style="padding:18px;background:linear-gradient(135deg,#fff0e6,#fffaf5);border:1px solid #f3d5c4">
@@ -5685,7 +5714,7 @@ async function worldClaimAllMessages(){
 }
 
 
-const PAGES = ['home', 'mall', 'stash', 'wallet', 'me', 'level', 'mail', 'settings', 'updates', 'legal', 'about', 'security', 'storage', 'freedraw', 'world', 'scratch', 'shipping'];
+const PAGES = ['home', 'mall', 'stash', 'wallet', 'me', 'level', 'mail', 'settings', 'updates', 'legal', 'about', 'security', 'storage', 'freedraw', 'world', 'scratch', 'shipping', 'wheel', 'treasure'];
 function navGroupFor(page){
   if(page==='home')return 'home';
   if(['mall','scratch','freedraw'].includes(page))return 'mall';
@@ -6318,7 +6347,21 @@ function renderAdminSheetOriginal(tab) {
   const root=document.getElementById('adminPage'),inner=document.getElementById('adminPageInner');if(!root||!inner){toast('管理员界面初始化失败');return;}root.classList.add('show');root.setAttribute('aria-hidden','false');document.body.classList.add('admin-open');inner.innerHTML=`<div class="admin-layout"><aside class="admin-side"><div class="admin-brand">BOXÉ WORLD <span style="display:block;font-size:10px;color:#a99588;font-weight:600;margin-top:3px">ADMIN CONTROL CENTER</span></div><div class="admin-side-foot"><b style="color:#a74424">管理模式已开启</b><br>独立管理工作台 · 玩家端与后台分离<br>账户及订单操作请仔细核对</div><nav class="admin-side-nav"><button class="admin-tab ${adminTab==='overview'?'active':''}" data-act="adminTab" data-v="overview">总览</button><div class="admin-nav-caption">PLAYER & INVENTORY</div><button class="admin-tab ${adminTab==='users'?'active':''}" data-act="adminTab" data-v="users">用户管理</button><div class="admin-nav-caption">BOX CONFIGURATION</div><button class="admin-tab ${adminTab==='odds'?'active':''}" data-act="adminTab" data-v="odds">爆率设置</button><button class="admin-tab ${adminTab==='prices'?'active':''}" data-act="adminTab" data-v="prices">奖品价格</button><button class="admin-tab ${adminTab==='records'?'active':''}" data-act="adminTab" data-v="records">发货订单</button><button class="admin-tab ${adminTab==='ranking'?'active':''}" data-act="adminTab" data-v="ranking">排行榜管理</button><div class="admin-nav-caption">FINANCE & SYSTEM</div><button class="admin-tab ${adminTab==='finance'?'active':''}" data-act="adminTab" data-v="finance">资金流水</button><button class="admin-tab ${adminTab==='redeem'?'active':''}" data-act="adminTab" data-v="redeem">兑换码管理</button><button class="admin-tab ${adminTab==='messages'?'active':''}" data-act="adminTab" data-v="messages">奖励邮件</button><button class="admin-tab ${adminTab==='health'?'active':''}" data-act="adminTab" data-v="health">数据健康</button></nav></aside><main class="admin-main"><header class="admin-main-head"><div><div class="eyebrow">BOXÉ WORLD / ADMIN WORKSPACE</div><h2>管理控制台 · ${({overview:'总览',users:'用户管理',odds:'爆率设置',prices:'奖品价格',records:'出货记录',finance:'资金流水',redeem:'兑换码管理',messages:'奖励邮件',health:'数据健康',ranking:'排行榜管理'})[tab]||'管理中心'}</h2></div><button class="close" data-act="closeSheet" aria-label="退出管理员后台">×</button></header><section class="admin-main-body">${body}</section></main></div>`;
 }
 let adminEditingShipment=null;
-function adminPrintShipment(account,index){if(!isAdmin(U())){toast('无权限');return;}const user=DB.users&&DB.users[account],pr=user&&Array.isArray(user.prizeRecords)?user.prizeRecords[Number(index)]:null,sh=pr&&pr.shipping;if(!pr||!sh||!sh.requestedAt){toast('订单资料不存在');return;}const w=window.open('','_blank');if(!w){toast('请允许浏览器打开打印窗口');return;}w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>BOXÉ WORLD 发货单</title><style>body{font:15px Arial;padding:30px;color:#222}h1{font-size:22px}section{border:1px solid #ddd;border-radius:12px;padding:16px;margin:14px 0}</style></head><body><h1>BOXÉ WORLD · 奖品发货单</h1><section><b>订单编号：</b>'+esc(pr.id||'—')+'<br><b>奖品：</b>'+esc(pr.item||'')+'<br><b>系列：</b>'+esc(pr.pool||'')+'</section><section><h3>收件资料</h3>'+esc(sh.recipient||'')+'<br>'+esc(sh.phone||'')+'<br>'+esc([sh.country,sh.state,sh.city,sh.postcode,sh.address].filter(Boolean).join(' '))+'</section><section><h3>物流资料</h3>'+esc(sh.carrier||'待填写')+'<br>'+esc(sh.trackingNo||'待填写')+'<br>'+esc(sh.status||'待审核')+'</section></body></html>');w.document.close();w.focus();w.print();}
+function adminPrintShipment(account,index){if(!isAdmin(U())){toast('无权限');return;}const user=DB.users&&DB.users[account],pr=user&&Array.isArray(user.prizeRecords)?user.prizeRecords[Number(index)]:null,sh=pr&&pr.shipping;if(!pr||!sh||!sh.requestedAt){toast('订单资料不存在');return;}const w=window.open('','_blank');if(!w){toast('请允许浏览器打开打印窗口');return;}w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>BOXÉ WORLD 发货单</title><style>body{font:15px Arial;padding:30px;color:#222}h1{font-size:22px}section{border:1px solid #ddd;border-radius:12px;padding:16px;margin:14px 0}</style></head><body><h1>BOXÉ WORLD · 奖品发货单</h1><section><b>订单编号：</b>'+esc(pr.id||'—')+'<br><b>奖品：</b>'+esc(pr.item||'')+'<br><b>系列：</b>'+esc(pr.pool||'')+'</section><section><h3>收件资料</h3>'+esc(sh.recipient||'')+'<br>'+esc(sh.phone||'')+'<br>'+esc([sh.country,sh.state,sh.city,sh.postcode,sh.address].filter(Boolean).join(' '))+'</section><section><h3>物流资料</h3>'+esc(sh.carrier||'待填写')+'<br>'+esc(sh.trackingNo||'待填写')+'<br>'+esc(sh.status||'待审核')+'</section>
+<style id="boxe-independent-mini-games">
+.bw-wheel-wrap{position:relative;width:min(76vw,310px);aspect-ratio:1;margin:10px auto 0}
+.bw-wheel{width:100%;height:100%;border-radius:50%;border:9px solid #fff;outline:5px solid #dfbd83;box-shadow:0 15px 35px #8b63352b;background:conic-gradient(#f8c978 0 45deg,#fff0ce 45deg 90deg,#d9c4f2 90deg 135deg,#fff0ce 135deg 180deg,#f8c978 180deg 225deg,#fff0ce 225deg 270deg,#d9c4f2 270deg 315deg,#fff0ce 315deg 360deg);position:relative;transition:transform 4.2s cubic-bezier(.12,.72,.12,1);overflow:hidden}
+.bw-wheel-labels{position:absolute;inset:0;color:#75512f;font-size:12px;font-weight:950}.bw-wheel-labels b{position:absolute;left:50%;top:10%;transform:translateX(-50%)}.bw-wheel-labels b:nth-child(2){left:78%;top:20%}.bw-wheel-labels b:nth-child(3){left:84%;top:52%}.bw-wheel-labels b:nth-child(4){left:67%;top:79%}.bw-wheel-labels b:nth-child(5){left:34%;top:79%}.bw-wheel-labels b:nth-child(6){left:13%;top:52%}.bw-wheel-labels b:nth-child(7){left:20%;top:20%}.bw-wheel-labels b:nth-child(8){left:50%;top:90%}
+.bw-wheel-hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#fff,#f5dfb4);border:4px solid #fff;box-shadow:0 4px 12px #6d4b2a33;color:#8b5d29;font-size:11px;font-weight:1000}
+.bw-wheel-pointer{position:absolute;z-index:2;top:-8px;left:50%;transform:translateX(-50%);font-size:28px;color:#b77a34;text-shadow:0 3px 5px #7d4a2633}
+.bw-wheel-result{min-height:28px;margin:16px 0 0;color:#94612b;font-size:15px;font-weight:900}
+.bw-treasure-chest{font-size:100px;line-height:1.5;filter:drop-shadow(0 12px 12px #a7793b35);transform-origin:50% 75%}
+.bw-treasure-chest.opening{animation:bwChestOpen .85s cubic-bezier(.2,1.3,.3,1)}
+.bw-treasure-result{min-height:28px;color:#95622e;font-size:15px;font-weight:900}
+@keyframes bwChestOpen{0%{transform:translateY(0) rotate(0) scale(1)}25%{transform:translateY(-18px) rotate(-9deg) scale(1.08)}50%{transform:translateY(0) rotate(9deg) scale(1.12)}75%{transform:translateY(-8px) rotate(-4deg) scale(1.05)}100%{transform:none}}
+</style>
+
+</body></html>');w.document.close();w.focus();w.print();}
 function adminToggleShipmentBlock(account,id){if(!isAdmin(U())){toast('无权限');return;}ensureShipmentCodes();const user=DB.users&&DB.users[account],pr=user&&Array.isArray(user.prizeRecords)?user.prizeRecords.find(x=>String(x.id)===String(id)):null;if(!pr){toast('找不到这件奖品');return;}pr.shipping=pr.shipping&&typeof pr.shipping==='object'?pr.shipping:{status:'待发货',events:[]};pr.shipping.blocked=!pr.shipping.blocked;pr.shipping.blockedAt=pr.shipping.blocked?Date.now():0;pr.shipping.blockReason=pr.shipping.blocked?'管理员针对该出货编号设置限制':'管理员解除该编号限制';persistNow();renderAdminSheet('records');toast(pr.shipping.blocked?'已限制该编号，其他同类奖品不受影响':'已解除该编号限制');}
 function adminEditShipment(account,id,index){if(!isAdmin(U())){toast('只有管理员可以处理发货订单');return;}const user=DB.users&&DB.users[account],pr=user&&Array.isArray(user.prizeRecords)?(Number.isInteger(Number(index))?user.prizeRecords[Number(index)]:user.prizeRecords.find(x=>String(x.id)===String(id))):null;if(!pr||!pr.shipping){toast('找不到这笔发货申请');return;}if(pr.shipping.status==='已签收'){toast('订单已签收并锁定，不能再修改');return;}adminEditingShipment={account,index:Number(index)};renderAdminSheet('records');const status=document.getElementById('adminShipStatus');if(status)status.value=pr.shipping.status||'待审核';}
 function adminCancelShipmentEdit(){adminEditingShipment=null;renderAdminSheet('records');}
@@ -6462,6 +6505,23 @@ document.addEventListener('click', function(e) {
   try {
   switch (act) {
     case 'pageBack': goBackPage(); break;
+    case 'wheelSpin': {
+      const wheel=document.getElementById('bwLuckyWheel'),btn=document.getElementById('bwWheelSpin'),out=document.getElementById('bwWheelResult');
+      if(!wheel||!btn||!out||btn.disabled)break;
+      btn.disabled=true;out.textContent='好运正在转动…';
+      const stop=(Math.floor(Math.random()*8)*45)+360*5+Math.floor(Math.random()*45);
+      wheel.style.transform='rotate('+stop+'deg)';
+      setTimeout(()=>{out.textContent='✨ 本次互动结果：'+['惊喜','好运','闪耀','收藏','幸运','神秘','特别','再来'][Math.floor(Math.random()*8)]+'！';btn.disabled=false;},4350);
+      break;
+    }
+    case 'treasureOpen': {
+      const chest=document.getElementById('bwTreasureChest'),out=document.getElementById('bwTreasureResult'),btn=el;
+      if(!chest||!out||btn.disabled)break;
+      btn.disabled=true;chest.classList.remove('opening');void chest.offsetWidth;chest.classList.add('opening');out.textContent='宝箱正在开启…';
+      setTimeout(()=>{chest.textContent='✨';out.textContent='发现一束闪耀的光芒！感谢参与这次开箱体验。';btn.disabled=false;},850);
+      break;
+    }
+
     case 'nav': if(el.dataset.stash)stashTab=el.dataset.stash; go(el.dataset.page); break;
     case 'claimMemberLevel': { const u=U(); const lv=Math.max(1,Math.min(60,Number(el.dataset.level)||0)); if(!u)break; const xp=Math.max(0,Number(u.opens)||0)*20+uniqueCount(u)*35; const current=memberLevelOf(xp); u.memberLevelRewardsClaimed=Array.isArray(u.memberLevelRewardsClaimed)?u.memberLevelRewardsClaimed:[]; if(lv>current){toast('该等级尚未解锁');break;} if(u.memberLevelRewardsClaimed.includes(lv)){toast('该等级奖励已经领取');break;} const reward=memberLevelReward(lv),pts=memberLevelPointsReward(lv); u.memberLevelRewardsClaimed.push(lv); u.balance=(Number(u.balance)||0)+reward; u.records=Array.isArray(u.records)?u.records:[]; u.records.unshift({id:'LV'+uidNum(),type:'等级奖励',amount:reward,desc:'会员成长 LV.'+lv+' '+memberLevelName(lv)+' 水晶奖励',ts:Date.now(),status:'已到账'}); persistNow(); updateTop(); renderMe(); toast('等级奖励：◆ '+reward+' + '+pts+' 积分'); break; }
     case 'claimAllMemberLevels': { const u=U(); if(!u)break; const xp=Math.max(0,Number(u.opens)||0)*20+uniqueCount(u)*35,cur=memberLevelOf(xp);u.memberLevelRewardsClaimed=Array.isArray(u.memberLevelRewardsClaimed)?u.memberLevelRewardsClaimed:[];const pending=Array.from({length:cur},(_,i)=>i+1).filter(lv=>!u.memberLevelRewardsClaimed.includes(lv));if(!pending.length){toast('目前没有可领取的等级奖励');break;}let crystals=0,points=0;pending.forEach(lv=>{const amount=memberLevelReward(lv);crystals+=amount;points+=memberLevelPointsReward(lv);u.records=u.records||[];u.records.unshift({id:'LV'+uidNum(),type:'等级奖励',amount,desc:'会员成长 LV.'+lv+' '+memberLevelName(lv)+' 水晶奖励',ts:Date.now(),status:'已到账'});});u.memberLevelRewardsClaimed.push(...pending);u.balance=(Number(u.balance)||0)+crystals;persistNow();updateTop();renderMe();toast('一键领取 '+pending.length+' 份：◆ '+crystals+' + '+points+' 积分');break; }
