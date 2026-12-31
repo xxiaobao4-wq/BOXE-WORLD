@@ -1399,7 +1399,7 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-pap
 
     <section class="panel" data-act="nav" data-page="updates" style="margin:10px 0 12px;padding:12px 14px!important;border:1px solid #ead8bd;background:linear-gradient(110deg,#fff8eb,#fff 68%,#faf4ff);cursor:pointer">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
-        <div style="min-width:0"><div class="eyebrow">LATEST RELEASE · v4.8.3</div><b style="display:block;color:#634d68;font-size:13px;margin:3px 0">📢 最新更新公告</b><small class="muted">Groq 云端 AI 接入 · 修复发货单打印脚本 · 全站脚本检查恢复</small></div>
+        <div style="min-width:0"><div class="eyebrow">LATEST RELEASE · v4.8.4</div><b style="display:block;color:#634d68;font-size:13px;margin:3px 0">📢 最新更新公告</b><small class="muted">Groq 云端 AI 接入 · 修复发货单打印脚本 · 全站脚本检查恢复</small></div>
         <b style="color:#9a7aab;white-space:nowrap">查看 ›</b>
       </div>
     </section>
@@ -1977,12 +1977,12 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-pap
   <section class="brm-card" role="dialog" aria-modal="true" aria-labelledby="brmTitle">
     <button type="button" class="brm-close" id="boxeReleaseClose" aria-label="关闭更新公告">×</button>
     <div class="brm-kicker">BOXÉ WORLD · WHAT'S NEW</div>
-    <h2 id="brmTitle">🎉 最新版本 v4.8.3</h2>
+    <h2 id="brmTitle">🎉 最新版本 v4.8.4</h2>
     <div class="brm-date">更新日期：2026年12月31日<br>更新时间：13:55（马来西亚时间，GMT+8）</div>
     <div class="brm-section"><b>🤖 Groq AI 助手（v4.7.9）</b><p>• 恢复 Groq 云端 AI，使用服务器端 Edge Function；Groq API Key 仅保存在 Supabase Secret，不写入网页或 GitHub。</p><p>• 使用现有 BOXÉ WORLD 登录会话验证，不迁移玩家账号、余额或存档；AI 仅提供规则说明，不执行充值、抽奖、发货或修改账户数据。</p><p>• 免费额度优先：请求限流，遇到供应商免费额度限制时暂停，不自动升级付费。AI 功能需要联网。</p></div>
     <div class="brm-section"><b>✨ 新增功能</b><p>• 恢复 BOXÉ WORLD 原有柔和米白、香槟金与淡紫配色。</p><p>• 保留主页排版，更新品牌专属标语与真实 iPhone 17 Pro 产品照片。</p></div>
     <div class="brm-section"><b>🛠️ 功能优化</b><p>• 恢复原始橙白浅色系配色；保留主页排版与导航；更新提示可手动关闭。</p><p>• 已签收订单锁定物流时间轴，不允许继续修改。</p></div>
-    <div class="brm-section"><b>🔧 问题修复与完整检查</b><p>• 修复发货单打印函数中的 HTML 字符串未闭合问题，避免主应用脚本解析失败。</p><p>• 将物流时间轴样式移回页面样式区，恢复正常加载。</p><p>• 恢复全站 JavaScript 自动语法检查，覆盖主应用、Groq AI、兼容 AI 文件与 worker.js。</p><p>• 修复 GitHub Pages 发布检查流程，确认本次网页发布成功。</p><p>• 防止同一件奖品重复提交有效发货申请，避免覆盖原物流进度；审核未通过后允许修正资料重新申请，并保留旧申请物流历史。</p><p>• 修复手机首页样式误覆盖页面显示状态的问题，恢复各功能页面切换；首页保持全部可抽盲盒双列优先展示，收藏中心移到盲盒列表后。</p></div>
+    <div class="brm-section"><b>🔧 问题修复与完整检查</b><p>• 修复发货单打印函数中的 HTML 字符串未闭合问题，避免主应用脚本解析失败。</p><p>• 将物流时间轴样式移回页面样式区，恢复正常加载。</p><p>• 恢复全站 JavaScript 自动语法检查，覆盖主应用、Groq AI、兼容 AI 文件与 worker.js。</p><p>• 修复 GitHub Pages 发布检查流程，确认本次网页发布成功。</p><p>• 防止同一件奖品重复提交有效发货申请，避免覆盖原物流进度；审核未通过后允许修正资料重新申请，并保留旧申请物流历史。</p><p>• 手机首页改为真实内容顺序调整：品牌横幅后立即显示分类、搜索和全部可抽盲盒；隐藏重复新品/限定区，快捷入口及社区内容移到盲盒之后。</p></div>
     <div class="brm-actions"><button type="button" class="brm-secondary" id="boxeReleaseLater">稍后再看</button><button type="button" class="brm-primary" id="boxeReleaseGotIt">知道了</button></div>
   </section>
 </div>
@@ -3567,6 +3567,27 @@ function renderHome() {
   $('#homeHot').innerHTML = hot.map(poolCard).join('');
   $('#homeNew').innerHTML = nw.map(poolCard).join('');
   $('#homeLimit').innerHTML = lim.map(poolCard).join('');
+
+  // Mobile-first order: put searchable categories and drawable blind boxes immediately after the hero.
+  const home = document.getElementById('page-home');
+  if (home && window.matchMedia('(max-width: 680px)').matches) {
+    const direct = (selector) => Array.from(home.children).find(el => el.matches(selector));
+    const hero = direct('.home-brand-hero');
+    const catsSection = Array.from(home.querySelectorAll(':scope > .section')).find(el => el.querySelector('#cats'));
+    const searchSection = Array.from(home.querySelectorAll(':scope > .section')).find(el => el.querySelector('#searchInput'));
+    const allBoxesSection = Array.from(home.querySelectorAll(':scope > .section')).find(el => el.querySelector('#homeHot'));
+    const newSection = Array.from(home.querySelectorAll(':scope > .section')).find(el => el.querySelector('#homeNew'));
+    const limitedSection = Array.from(home.querySelectorAll(':scope > .section')).find(el => el.querySelector('#homeLimit'));
+    if (hero && catsSection && searchSection && allBoxesSection) {
+      [catsSection, searchSection, allBoxesSection].forEach(el => home.insertBefore(el, hero.nextSibling));
+      home.insertBefore(searchSection, allBoxesSection);
+      home.insertBefore(allBoxesSection, null);
+      if (newSection) newSection.hidden = true;
+      if (limitedSection) limitedSection.hidden = true;
+      const shortcut = Array.from(home.querySelectorAll(':scope > .section')).find(el => el.querySelector('[data-page="wallet"]'));
+      if (shortcut) home.appendChild(shortcut);
+    }
+  }
 }
 
 const MALL_CATS = [{ key: 'all', name: '全部' }, { key: 'hot', name: '🔥 热门' }, { key: 'new', name: '✨ 新品' }, { key: 'limited', name: '👑 限定' }];
@@ -6586,7 +6607,7 @@ function renderAdminSheet(tab){
  
 /* ========= 在线版本检查（仅更新网页，不改动玩家存档） ========= */
 (function boxeOnlineUpdater(){
-  const APP_VERSION='4.8.3';
+  const APP_VERSION='4.8.4';
   const MANIFEST_URL='./version.json';
   const label=()=>document.getElementById('appVersionLabel');
   let updateReady=false;
