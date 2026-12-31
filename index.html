@@ -1412,6 +1412,19 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-pap
   </div>
 
   <main id="page-home" class="page active">
+
+    <section class="section" id="homeQuickLinks">
+      <div class="sect-head"><h2>⚡ 常用快捷入口</h2><span class="muted">一键直达</span></div>
+      <div class="panel" style="margin:0;padding:12px!important">
+        <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">
+          <button class="outline" data-act="nav" data-page="wallet" style="padding:12px 4px;display:flex;flex-direction:column;gap:5px"><span style="font-size:22px">💰</span><b style="font-size:11px">钱包</b></button>
+          <button class="outline" data-act="nav" data-page="me" style="padding:12px 4px;display:flex;flex-direction:column;gap:5px"><span style="font-size:22px">📩</span><b style="font-size:11px">邮件奖励</b></button>
+          <button class="outline" data-act="nav" data-page="freedraw" style="padding:12px 4px;display:flex;flex-direction:column;gap:5px"><span style="font-size:22px">🎟️</span><b style="font-size:11px">幸运号码</b></button>
+          <button class="outline" data-act="nav" data-page="world" style="padding:12px 4px;display:flex;flex-direction:column;gap:5px"><span style="font-size:22px">🌍</span><b style="font-size:11px">世界</b></button>
+          <button class="outline" data-act="nav" data-page="shipping" style="padding:12px 4px;display:flex;flex-direction:column;gap:5px"><span style="font-size:22px">📦</span><b style="font-size:11px">物流中心</b></button>
+        </div>
+      </div>
+    </section>
     <section class="home-language-bar" aria-label="Language selection">
       <span>🌐 语言 / Language</span>
       <div class="home-language-actions">
@@ -1428,18 +1441,7 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-pap
       <button data-act="nav" data-page="me"><span>♙</span><b>我的</b></button>
     </section>
 
-    <section class="section" id="homeQuickLinks">
-      <div class="sect-head"><h2>⚡ 常用快捷入口</h2><span class="muted">一键直达</span></div>
-      <div class="panel" style="margin:0;padding:12px!important">
-        <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">
-          <button class="outline" data-act="nav" data-page="wallet" style="padding:12px 4px;display:flex;flex-direction:column;gap:5px"><span style="font-size:22px">💰</span><b style="font-size:11px">钱包</b></button>
-          <button class="outline" data-act="nav" data-page="me" style="padding:12px 4px;display:flex;flex-direction:column;gap:5px"><span style="font-size:22px">📩</span><b style="font-size:11px">邮件奖励</b></button>
-          <button class="outline" data-act="nav" data-page="freedraw" style="padding:12px 4px;display:flex;flex-direction:column;gap:5px"><span style="font-size:22px">🎟️</span><b style="font-size:11px">幸运号码</b></button>
-          <button class="outline" data-act="nav" data-page="world" style="padding:12px 4px;display:flex;flex-direction:column;gap:5px"><span style="font-size:22px">🌍</span><b style="font-size:11px">世界</b></button>
-          <button class="outline" data-act="nav" data-page="shipping" style="padding:12px 4px;display:flex;flex-direction:column;gap:5px"><span style="font-size:22px">📦</span><b style="font-size:11px">物流中心</b></button>
-        </div>
-      </div>
-    </section>
+
 
     <section class="hero home-brand-hero">
       <div class="home-brand-mark"><span class="home-brand-symbol">B</span><span>BOXÉ <i>WORLD</i></span></div>
@@ -6670,7 +6672,7 @@ function renderAdminSheet(tab){
  
 /* ========= 在线版本检查（仅更新网页，不改动玩家存档） ========= */
 (function boxeOnlineUpdater(){
-  const APP_VERSION='4.8.7';
+  const APP_VERSION='4.8.9';
   const MANIFEST_URL='./version.json';
   const label=()=>document.getElementById('appVersionLabel');
   let updateReady=false;
