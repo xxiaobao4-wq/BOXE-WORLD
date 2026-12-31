@@ -1495,6 +1495,10 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-pap
     </section>
 
     <section class="section">
+      <div class="collect-hub"><h3>🎴 我的收藏中心</h3><p>卡牌收藏册、完整图鉴、重复卡整理、每日收藏任务与本机收藏榜，都在这里。</p><div class="collect-hub-actions"><button data-act="nav" data-page="stash" data-stash="album">📚 卡牌收藏册</button><button data-act="nav" data-page="stash" data-stash="book">🗂️ 全系列图鉴</button><button data-act="nav" data-page="stash" data-stash="duplicates">🔁 重复卡管理</button><button data-act="nav" data-page="stash" data-stash="tasks">🎁 每日收藏任务</button></div></div>
+    </section>
+
+    <section class="section">
       <div class="sect-head"><h2>🎁 全部盲盒 · 立即抽取</h2><button class="link" data-act="cat" data-cat="hot">全部 ›</button></div>
       <div class="pool-grid" id="homeHot"></div>
     </section>
@@ -1508,9 +1512,7 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-pap
       <div class="sect-head"><h2>👑 限定盲盒</h2><button class="link" data-act="cat" data-cat="limited">全部 ›</button></div>
       <div class="pool-grid" id="homeLimit"></div>
     </section>
-    <section class="section">
-      <div class="collect-hub"><h3>🎴 我的收藏中心</h3><p>卡牌收藏册、完整图鉴、重复卡整理、每日收藏任务与本机收藏榜，都在这里。</p><div class="collect-hub-actions"><button data-act="nav" data-page="stash" data-stash="album">📚 卡牌收藏册</button><button data-act="nav" data-page="stash" data-stash="book">🗂️ 全系列图鉴</button><button data-act="nav" data-page="stash" data-stash="duplicates">🔁 重复卡管理</button><button data-act="nav" data-page="stash" data-stash="tasks">🎁 每日收藏任务</button></div></div>
-    </section>
+
   </main>
 
   <main id="page-mall" class="page">
@@ -6692,7 +6694,7 @@ function renderAdminSheet(tab){
  
 /* ========= 在线版本检查（仅更新网页，不改动玩家存档） ========= */
 (function boxeOnlineUpdater(){
-  const APP_VERSION='4.8.14';
+  const APP_VERSION='4.8.16';
   const MANIFEST_URL='./version.json';
   const label=()=>document.getElementById('appVersionLabel');
   let updateReady=false;
