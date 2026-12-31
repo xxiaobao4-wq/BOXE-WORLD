@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#fff2ed">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>BOXÉ WORLD 4.8.22 · 高级潮玩收藏平台</title>
+<title>BOXÉ WORLD 4.9.0 · 高级潮玩收藏平台</title>
 <style>
 :root{
   --red:#d84315;
@@ -1670,6 +1670,13 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-pap
   <main id="page-updates" class="page">
     <div class="page-title">📢 BOXÉ WORLD 更新公告</div>
     <button type="button" class="outline" data-act="openReleaseAnnouncement" style="width:100%;margin:0 0 12px;padding:12px;border-radius:13px">🔔 重新打开本次更新弹窗</button>
+    <section class="panel" style="background:linear-gradient(135deg,#fff3e7,#f7efff);border:1px solid #e9d9c6">
+      <div class="eyebrow">BOXÉ WORLD · RELEASE NOTES</div>
+      <h2 style="font-size:21px;margin:7px 0">版本 v4.9.0 · 聊天稳定性升级第一阶段</h2>
+      <p style="line-height:1.8;margin:8px 0">本次先处理玩家与 Admin 客服会话的稳定性：加入请求超时提示、重复操作锁、会话切换保护、空会话提示、发送状态反馈与自动刷新消息。保留现有客服接口、账号验证和云端聊天记录，不清空历史数据。</p>
+      <div class="muted">更新日期：2026年12月31日（GMT+8）</div>
+      <p style="line-height:1.8;margin:8px 0 0">商城主页、收藏册、任务活动、会员、物流和管理数据的完整升级仍需逐项接入现有真实数据与权限规则；不会把只有展示效果的页面冒充成已完成的真实功能。</p>
+    </section>
     <section class="panel" style="background:linear-gradient(135deg,#fff4e7,#fff);border:1px solid #ead8bd">
       <div class="eyebrow">BOXÉ WORLD · RELEASE NOTES</div>
       <h2 style="font-size:21px;margin:7px 0">版本 v4.8.6</h2>
@@ -6714,7 +6721,7 @@ function renderAdminSheet(tab){
  
 /* ========= 在线版本检查（仅更新网页，不改动玩家存档） ========= */
 (function boxeOnlineUpdater(){
-  const APP_VERSION='4.8.22';
+  const APP_VERSION='4.9.0';
   const MANIFEST_URL='./version.json';
   const label=()=>document.getElementById('appVersionLabel');
   let updateReady=false;
@@ -6768,7 +6775,7 @@ function renderAdminSheet(tab){
   setInterval(()=>{if(document.visibilityState==='visible')check(true);},60000);
 })();
 </script>
-<script src="./boxe-groq-ai.js?v=202612311745"></script>
+<script src="./boxe-groq-ai.js?v=202612312200"></script>
 
 <style id="boxe-premium-notice-refresh">
 /* Premium notice dialog refinement */
