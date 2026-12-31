@@ -2093,17 +2093,13 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-pap
   <section class="brm-card" role="dialog" aria-modal="true" aria-labelledby="brmTitle">
     <button type="button" class="brm-close" id="boxeReleaseClose" aria-label="关闭更新公告">×</button>
     <div class="brm-kicker">BOXÉ WORLD · OFFICIAL RELEASE</div>
-    <div style="font-size:11px;letter-spacing:3px;color:#a27b56;margin:12px 0 4px">A NEW CHAPTER BEGINS</div>
-    <h2 id="brmTitle">🎉 v4.9.2 · 体验焕新计划</h2>
+    <div style="font-size:11px;letter-spacing:3px;color:#a27b56;margin:12px 0 4px">WALLET REDEMPTION UPDATE</div>
+    <h2 id="brmTitle">🎟️ v4.9.5 · 充值兑换码系统</h2>
     <div class="brm-date">2026年12月31日 · 马来西亚时间（GMT+8）</div>
-    <div class="brm-section"><b>🛡️ 操作确认优化</b><p>• 确认弹窗整体上移，避免被手机底部操作区挡住。</p><p>• 出售盲盒奖品、批量出售、刮刮乐奖励和市场上架增加二次确认，确认后才执行。</p></div>
-    <div class="brm-section"><b>♡ 愿望清单与商城</b><p>• 每个玩家的愿望清单独立保存，收藏状态随账号存档同步。</p><p>• 可在商城筛选「我的愿望清单」，也可直接取消收藏。</p></div>
-    <div class="brm-section"><b>📊 Admin 经营数据概览</b><p>• 展示当前已载入数据中的开盒消费、资金流水、市场成交、上架与出货记录。</p><p>• 明确标记统计范围，避免把本机数据误认为完整云端全站数据。</p></div>
-    <div class="brm-section"><b>💬 Admin 客服稳定性强化</b><p>• 为客服请求加入超时保护，避免一直等待却没有反馈。</p><p>• 发送与建立会话期间增加操作锁，降低连续点击造成重复请求的情况。</p><p>• 切换会话时保护最新请求，减少旧消息覆盖当前对话。</p><p>• 增加载入、空会话、发送状态与错误提示；客服窗口打开时定期检查新消息。</p></div>
-    <div class="brm-section"><b>🔐 账号与资料安全</b><p>• 保留现有 BOXÉ WORLD 登录验证、客服接口与云端聊天记录。</p><p>• 本次不主动清空聊天历史，不修改玩家余额、积分、仓库或订单数据。</p></div>
-    <div class="brm-section"><b>🧭 接下来持续升级</b><p>• 商城主页：今日精选、热门盲盒、新品与活动发现；</p><p>• 商城交易：优惠券领取/核销、订单评价与评价审核；</p><p>• 活动中心：真实活动配置、报名、任务进度、奖励发放与领取记录；
-      • Admin 数据中心：云端全站数据、权限分级、筛选与导出。</p></div>
-    <div class="brm-section"><b>ℹ️ 重要说明</b><p>本版已落地的重点是客服前端稳定性处理。其他列出的商城与社区项目属于后续开发路线，并非本版全部开放。聊天仍需网络与云端服务正常；代码检查通过不代表已完成双账号手机实机验收。</p></div>
+    <div class="brm-section"><b>🎟️ 玩家充值兑换码</b><p>• 充值中心新增兑换码输入入口。</p><p>• 输入 Admin 派发的有效代码，云端核验成功后自动增加水晶余额。</p><p>• 兑换成功会写入钱包交易记录，并更新累计充值数据。</p></div>
+    <div class="brm-section"><b>🛠️ Admin 兑换码管理</b><p>• 可创建单次专属码或多人通用码，金额由 Admin 自定义。</p><p>• 可设置多人兑换次数、有效期，也可指定某个玩家账号。</p><p>• 可查看兑换进度，并暂停、恢复或作废兑换码。</p></div>
+    <div class="brm-section"><b>🔐 云端安全核验</b><p>• 兑换码状态、账号限制与剩余次数由 Supabase 数据库核验。</p><p>• 余额入账与兑换次数更新在同一数据库事务中完成，避免重复领取。</p><p>• 玩家端不能自行指定兑换金额。</p></div>
+    <div class="brm-section"><b>ℹ️ 验收说明</b><p>本次已部署数据库结构、权限控制与前端入口；尚未使用真实玩家账号完成端到端兑换验收。请先由 Admin 创建测试兑换码，再用玩家账号验证到账和重复兑换拦截。</p></div>
     <div class="brm-actions"><button type="button" class="brm-secondary" id="boxeReleaseLater">稍后再看</button><button type="button" class="brm-primary" id="boxeReleaseGotIt">查看完整更新</button></div>
   </section>
 </div>
