@@ -5275,12 +5275,12 @@ function setWorldTab(tab){
 function claimWorldTask(id){
   const u=U();if(!u)return;const w=ensureWorldProgress(u),today=todayStr();const task=worldTaskDefinitions(u).find(t=>t.id===id);
   if(!task||task.progress<task.target||w.taskClaims[today+'_'+id]){toast('任务尚未达成或已经领取');return;}
-  w.taskClaims[today+'_'+id]=true;const oldKeys=Object.keys(w.taskClaims).sort();if(oldKeys.length>90)oldKeys.slice(0,oldKeys.length-90).forEach(k=>delete w.taskClaims[k]);u.balance=(Number(u.balance)||0)+task.reward;u.records=u.records||[];u.records.unshift({id:'TASK'+uidNum(),type:'奖励赠送',amount:task.reward,desc:'每日任务：'+task.name,ts:Date.now(),status:'已到账'});persistNow();updateTop();renderWorldExtras();updateNotificationDots();toast('任务完成，获得 ◆ '+task.reward);
+  w.taskClaims[today+'_'+id]=true;const oldKeys=Object.keys(w.taskClaims).sort();if(oldKeys.length>90)oldKeys.slice(0,oldKeys.length-90).forEach(k=>delete w.taskClaims[k]);u.balance=(Number(u.balance)||0)+task.reward;addRecord(u,'reward','每日任务奖励：'+String(task.name||'任务奖励'),Number(task.reward)||0,{currency:'水晶',status:'已到账',rewardSource:'daily_task',rewardId:id});persistNow();updateTop();renderWorldExtras();updateNotificationDots();toast('任务完成，获得 ◆ '+task.reward);
 }
 function claimWorldEvent(){
   const u=U();if(!u)return;const w=ensureWorldProgress(u);
   const now=Date.now();if(now<new Date('2026-12-20T00:00:00').getTime()||now>new Date('2027-01-05T23:59:59').getTime()||w.achievements.winter_event||(Number(u.opens)||0)<5){toast('活动尚未达成、已结束或已经领取');return;}
-  w.achievements.winter_event=true;w.badges.push('冬日收藏家');u.balance=(Number(u.balance)||0)+25;u.records=u.records||[];u.records.unshift({id:'EVENT'+uidNum(),type:'奖励赠送',amount:25,desc:'冬日收藏季活动奖励',ts:Date.now(),status:'已到账'});persistNow();updateTop();renderWorldExtras();updateNotificationDots();toast('冬日活动奖励已领取：◆25');
+  w.achievements.winter_event=true;w.badges.push('冬日收藏家');u.balance=(Number(u.balance)||0)+25;addRecord(u,'reward','冬日收藏季活动奖励',25,{currency:'水晶',status:'已到账',rewardSource:'world_event',rewardId:'winter_event'});persistNow();updateTop();renderWorldExtras();updateNotificationDots();toast('冬日活动奖励已领取：◆25');
 }
 
 function renderWorld(){
@@ -6324,7 +6324,7 @@ document.addEventListener('click', function(e) {
     case 'worldTab': setWorldTab(el.dataset.tab); break;
     case 'worldTaskClaim': claimWorldTask(el.dataset.id); break;
     case 'worldEventClaim': claimWorldEvent(); break;
-    case 'worldAchievement': { const u=U(); if(u){const w=ensureWorldProgress(u);const id=el.dataset.id;const defs={first_open:(Number(u.opens)||0)>=1,collector_10:(u.inventory||[]).length>=10,sp_collector:(u.inventory||[]).some(x=>x.rarity==='SP'),open_100:(Number(u.opens)||0)>=100,open_500:(Number(u.opens)||0)>=500,collector_50:(u.inventory||[]).length>=50,collector_100:(u.inventory||[]).length>=100,a_collector:(u.inventory||[]).some(x=>x.rarity==='A'),multi_series:new Set((u.inventory||[]).map(x=>x.poolId).filter(Boolean)).size>=3,sp_three:(u.inventory||[]).filter(x=>x.rarity==='SP').length>=3,market_list:(DB.marketListings||[]).some(x=>x.seller===u.name||x.sellerName===u.name)};if(defs[id]&&!w.achievements[id]){w.achievements[id]=true;w.badges.push(el.dataset.label||'成就徽章');const reward=Math.max(0,Number(el.dataset.reward)||0);u.balance=(Number(u.balance)||0)+reward;u.records=u.records||[];u.records.unshift({id:'ACH'+uidNum(),type:'奖励赠送',amount:reward,desc:'成就奖励：'+(el.dataset.label||id),ts:Date.now(),status:'已到账'});persistNow();updateTop();renderWorldExtras();toast('成就已解锁，获得 ◆ '+reward);}} break; }
+    case 'worldAchievement': { const u=U(); if(u){const w=ensureWorldProgress(u);const id=el.dataset.id;const defs={first_open:(Number(u.opens)||0)>=1,collector_10:(u.inventory||[]).length>=10,sp_collector:(u.inventory||[]).some(x=>x.rarity==='SP'),open_100:(Number(u.opens)||0)>=100,open_500:(Number(u.opens)||0)>=500,collector_50:(u.inventory||[]).length>=50,collector_100:(u.inventory||[]).length>=100,a_collector:(u.inventory||[]).some(x=>x.rarity==='A'),multi_series:new Set((u.inventory||[]).map(x=>x.poolId).filter(Boolean)).size>=3,sp_three:(u.inventory||[]).filter(x=>x.rarity==='SP').length>=3,market_list:(DB.marketListings||[]).some(x=>x.seller===u.name||x.sellerName===u.name)};if(defs[id]&&!w.achievements[id]){w.achievements[id]=true;w.badges.push(el.dataset.label||'成就徽章');const reward=Math.max(0,Number(el.dataset.reward)||0);u.balance=(Number(u.balance)||0)+reward;addRecord(u,'reward','成就奖励：'+String(el.dataset.label||id||'成就奖励'),reward,{currency:'水晶',status:'已到账',rewardSource:'achievement',rewardId:id});persistNow();updateTop();renderWorldExtras();toast('成就已解锁，获得 ◆ '+reward);}} break; }
     case 'worldListItem': worldListItem(); break;
     case 'worldListItemConfirm': worldListItemConfirm(); break;
     case 'worldBuy': {
@@ -6767,7 +6767,7 @@ function renderAdminSheet(tab){
  
 /* ========= 在线版本检查（仅更新网页，不改动玩家存档） ========= */
 (function boxeOnlineUpdater(){
-  const APP_VERSION='4.9.2';
+  const APP_VERSION='4.9.3';
   const MANIFEST_URL='./version.json';
   const label=()=>document.getElementById('appVersionLabel');
   let updateReady=false;
