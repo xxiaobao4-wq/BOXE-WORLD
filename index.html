@@ -1298,7 +1298,7 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-pap
   #page-home .pool-grid .pool-foot .cost{font-size:12px!important;font-weight:900!important}
   #page-home .pool-grid .pool-foot .smallbtn{min-height:34px!important;padding:7px 12px!important;border-radius:10px!important;font-size:11px!important}
   #page-home .pool-grid .pool-open-count{font-size:10px!important;padding:6px 8px!important}
-  #page-home>section:has(#homeNew),#page-home>section:has(#homeLimit){display:none!important}
+  #page-home>section:has(#homeNew),#page-home>section:has(#homeLimit){display:block!important}
   #page-home .collect-hub{margin-top:12px!important}
 }
 @media(max-width:380px){
@@ -1461,7 +1461,7 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-pap
 
     <section class="panel" data-act="nav" data-page="updates" style="margin:10px 0 12px;padding:12px 14px!important;border:1px solid #ead8bd;background:linear-gradient(110deg,#fff8eb,#fff 68%,#faf4ff);cursor:pointer">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
-        <div style="min-width:0"><div class="eyebrow">LATEST RELEASE · v4.8.12</div><b style="display:block;color:#634d68;font-size:13px;margin:3px 0">📢 最新更新公告</b><small class="muted">盲盒区固定移至主页最底部 · 其他主页模块全部排在盲盒上方 · 手机间距优化</small></div>
+        <div style="min-width:0"><div class="eyebrow">LATEST RELEASE · v4.8.13</div><b style="display:block;color:#634d68;font-size:13px;margin:3px 0">📢 最新更新公告</b><small class="muted">恢复显示新品专区和限定专区 · 所有主页内容排在全部盲盒区上方 · 全部盲盒固定在最底部</small></div>
         <b style="color:#9a7aab;white-space:nowrap">查看 ›</b>
       </div>
     </section>
@@ -3649,8 +3649,9 @@ function renderHome() {
         home.insertBefore(el, anchor);
         anchor = el.nextSibling;
       });
-      if (newSection) newSection.hidden = true;
-      if (limitedSection) limitedSection.hidden = true;
+      // 保留新品专区和限定专区显示；只把全部盲盒区放到主页最后。
+      if (newSection) newSection.hidden = false;
+      if (limitedSection) limitedSection.hidden = false;
       if (allBoxesSection) home.appendChild(allBoxesSection);
     }
   }
@@ -6688,7 +6689,7 @@ function renderAdminSheet(tab){
  
 /* ========= 在线版本检查（仅更新网页，不改动玩家存档） ========= */
 (function boxeOnlineUpdater(){
-  const APP_VERSION='4.8.12';
+  const APP_VERSION='4.8.13';
   const MANIFEST_URL='./version.json';
   const label=()=>document.getElementById('appVersionLabel');
   let updateReady=false;
