@@ -536,6 +536,9 @@ h1,h2,h3,h4{margin:0}
 .confirm-overlay{position:fixed;inset:0;background:rgba(42,24,18,.6);z-index:400;display:none;align-items:center;justify-content:center;padding:22px;backdrop-filter:blur(4px)}
 .confirm-overlay.show{display:flex}
 .confirm-box{width:min(340px,100%);background:#fff;border-radius:22px;padding:22px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.3);animation:pop .3s cubic-bezier(.2,1.5,.4,1)}
+/* 确认弹窗整体上移，避免被手机底部导航/输入区遮挡 */
+#confirmOverlay{align-items:flex-start;padding-top:max(12vh,72px)!important;padding-bottom:calc(16px + env(safe-area-inset-bottom))!important}
+#confirmOverlay .confirm-box{margin:0 auto;transform:translateY(-2vh)}
 .confirm-box h3{font-size:17px;font-weight:900;margin-bottom:8px}
 .confirm-box p{font-size:12.5px;color:var(--muted);line-height:1.55;margin:0 0 16px}
 .confirm-box .row{display:flex;gap:10px}
@@ -4228,16 +4231,22 @@ function openBatchSellConfirm() {
   const total = items.reduce((a, b) => a + b.value, 0);
   openSheet(`<div class="sheet-head"><div><h2>确认出售</h2></div><button class="close" data-act="closeSheet">×</button></div><div style="text-align:center;padding:14px 0 4px"><div class="muted">已选择 ${items.length} 件物品</div><div style="font-size:34px;font-weight:900;color:#e0431c;margin-top:8px">◆ ${fmt(total)}</div><div class="muted">1:1 兑换为水晶</div></div><div class="oddsbox" style="max-height:220px;overflow-y:auto">${items.map(it => `<div class="itemrow"><div class="iicon">${artImg(it)}</div><div class="imain"><b>${esc(it.name)}</b><div class="isub" style="color:${rarityColor(it.rarity)}">${rarityLabel(it.rarity)}</div></div><div class="iright"><b>◆ ${fmt(it.value)}</b></div></div>`).join('')}</div><div style="display:flex;gap:10px;margin-top:18px"><button class="outline" style="flex:1;padding:14px;border-radius:16px" data-act="closeSheet">取消</button><button class="primary" style="flex:1;padding:14px;border-radius:16px" data-act="doBatchSell">确认出售</button></div>`);
 }
-function doBatchSell() {
-  const u = U(); let total = 0, count = 0;
-  u.inventory = u.inventory.filter(it => { if (selected.has(it.uid) && !it.locked && !isShipmentRequested(u,it)) { total += Number(it.value)||0; count++; return false; } return true; });
-  if (!count) { toast('没有可出售的物品'); closeSheet(); return; }
-  u.balance += total; u.totalRecycled += total;
-  ensureDaily(u); u.daily.recycles += count;
-  addRecord(u, 'sale', '出售 ' + count + ' 件物品', total);
-  selected.clear(); batchMode = false;
-  persistNow(); closeSheet(); toast('出售成功 +◆' + fmt(total) + ' 水晶');
-  renderPage(curPage); updateTop();
+async function doBatchSell() {
+  const u=U();if(!u)return;
+  const items=(u.inventory||[]).filter(it=>selected.has(it.uid)&&!it.locked&&!isShipmentRequested(u,it));
+  const total=items.reduce((sum,it)=>sum+(Number(it.value)||0),0),count=items.length;
+  if(!count){toast('没有可出售的物品');closeSheet();return;}
+  const ok=await customConfirm('再次确认出售',`请再次确认出售 ${count} 件收藏品，可获得 ◆ ${fmt(total)} 水晶。出售后无法撤回。`,'确认出售','暂不出售');
+  if(!ok)return;
+  const live=U();if(!live)return;
+  const liveItems=(live.inventory||[]).filter(it=>selected.has(it.uid)&&!it.locked&&!isShipmentRequested(live,it));
+  if(liveItems.length!==count){toast('仓库物品状态已变化，请重新选择后出售');return;}
+  let liveTotal=0;
+  live.inventory=live.inventory.filter(it=>{if(selected.has(it.uid)&&!it.locked&&!isShipmentRequested(live,it)){liveTotal+=Number(it.value)||0;return false;}return true;});
+  live.balance=(Number(live.balance)||0)+liveTotal;live.totalRecycled=(Number(live.totalRecycled)||0)+count;
+  ensureDaily(live);live.daily.recycles+=count;
+  addRecord(live,'sale','出售 '+count+' 件物品',liveTotal);
+  selected.clear();batchMode=false;persistNow();closeSheet();toast('出售成功 +◆'+fmt(liveTotal)+' 水晶');renderPage(curPage);updateTop();
 }
 
 /* ========= 充值 ========= */
@@ -5346,16 +5355,21 @@ function worldListItem(){
   const cap=worldMarketPriceCap(items[0]);
   openSheet(`<div class="sheet-head"><div><div class="eyebrow">SELL YOUR COLLECTIBLE</div><h2>上架收藏品</h2></div><button class="close" data-act="closeSheet">×</button></div><div class="oddsbox" style="margin-top:12px"><label class="muted" for="marketItemSelect">选择要上架的收藏品</label><select id="marketItemSelect" class="inp" style="margin-top:7px">${options}</select><label class="muted" for="marketItemPrice" style="display:block;margin-top:13px">出售价格（水晶）</label><input id="marketItemPrice" class="inp" type="number" min="1" max="${cap}" step="1" value="${Math.min(cap,Math.max(1,Math.round(Number(items[0].value)||100)))}" style="margin-top:7px"><div class="muted" style="font-size:10px;margin-top:7px">售价上限为奖品估值的 150%，单件最高 ◆5,000。上架后会从仓库暂时移出；成交或撤下后才会重新进入仓库。</div></div><div style="display:flex;gap:9px;margin-top:13px"><button class="outline" style="flex:1;padding:13px;border-radius:13px" data-act="closeSheet">取消</button><button class="primary" style="flex:1;padding:13px;border-radius:13px" data-act="worldListItemConfirm">确认上架</button></div>`);
 }
-function worldListItemConfirm(){
+async function worldListItemConfirm(){
   const u=U();if(!u)return;const select=document.getElementById('marketItemSelect'),priceInput=document.getElementById('marketItemPrice');
   const idx=(u.inventory||[]).findIndex(x=>x.uid===select?.value);const price=Number(priceInput?.value);
   if(idx<0){toast('请选择有效的收藏品');return;}
-  const it=u.inventory[idx];
-  const cap=worldMarketPriceCap(it);
+  const it=u.inventory[idx],cap=worldMarketPriceCap(it);
   if(!Number.isFinite(price)||!Number.isInteger(price)||price<=0||price>cap){toast('售价不能超过奖品估值上限 ◆ '+fmt(cap));return;}
   if(it.locked){toast('已锁定收藏不能上架');return;}if(isShipmentRequested(u,it)){toast('已申请发货的奖品不能上架出售');return;}
-  u.inventory.splice(idx,1);
-  DB.marketListings.unshift({id:'M'+uidNum(),owner:u.name,ownerNick:u.nick,itemName:it.name||it.itemName||'收藏品',icon:it.icon||'🎁',rarity:it.rarity||'普通',price,ts:Date.now(),item:it,status:'上架'});
+  const ok=await customConfirm('再次确认上架',`请再次确认将「${it.name||it.itemName||'收藏品'}」以 ◆ ${fmt(price)} 上架出售。上架后该奖品会暂时离开仓库，其他玩家可以购买。`,'确认上架','返回修改');
+  if(!ok)return;
+  const live=U(),liveIdx=live&&Array.isArray(live.inventory)?live.inventory.findIndex(x=>String(x.uid)===String(it.uid)):-1;
+  if(!live||liveIdx<0){toast('奖品状态已变化，请重新打开上架页面');return;}
+  const liveItem=live.inventory[liveIdx];
+  if(liveItem.locked||isShipmentRequested(live,liveItem)){toast('该奖品目前不可出售');return;}
+  live.inventory.splice(liveIdx,1);
+  DB.marketListings.unshift({id:'M'+uidNum(),owner:live.name,ownerNick:live.nick,itemName:liveItem.name||liveItem.itemName||'收藏品',icon:liveItem.icon||'🎁',rarity:liveItem.rarity||'普通',price,ts:Date.now(),item:liveItem,status:'上架'});
   persistNow();closeSheet();renderWorld();renderStash();toast('奖品已上架');
 }
 
@@ -5848,7 +5862,7 @@ function initScratchTouchLayer(canvas){
   canvas.style.touchAction='none';canvas.style.pointerEvents='auto';canvas.style.position='absolute';canvas.style.inset='0';canvas.style.width='100%';canvas.style.height='100%';canvas.style.zIndex='5';
   canvas.addEventListener('pointerdown',start,{passive:false});canvas.addEventListener('pointermove',move,{passive:false});canvas.addEventListener('pointerup',end,{passive:false});canvas.addEventListener('pointercancel',end,{passive:false});
 }
-function scratchSell(){const u=U();if(!u||!scratchPendingPrize)return;const amount=scratchPendingPrize.reduce((a,x)=>a+Number(x.value||0),0);u.balance=Number(u.balance||0)+amount;addRecord(u,'sell','刮刮乐奖励出售 · '+scratchPendingPrize.length+'件',amount);scratchPendingPrize=null;persistNow();toast('奖励已出售，水晶到账 ◆'+fmt(amount));scratchClose();}
+async function scratchSell(){const u=U();if(!u||!scratchPendingPrize)return;const pending=scratchPendingPrize.slice(),amount=pending.reduce((a,x)=>a+Number(x.value||0),0);const ok=await customConfirm('再次确认出售奖励',`请再次确认出售本次刮刮乐的 ${pending.length} 件奖励，获得 ◆ ${fmt(amount)} 水晶。出售后无法放回仓库。`,'确认出售','放入仓库');if(!ok)return;if(!U()||scratchPendingPrize!==scratchPendingPrize)return;u.balance=Number(u.balance||0)+amount;addRecord(u,'sell','刮刮乐奖励出售 · '+pending.length+'件',amount);scratchPendingPrize=null;persistNow();toast('奖励已出售，水晶到账 ◆'+fmt(amount));scratchClose();}
 function scratchStore(){const u=U();if(!u||!scratchPendingPrize)return;u.inventory=Array.isArray(u.inventory)?u.inventory:[];scratchPendingPrize.forEach(x=>u.inventory.push({...x,rarity:'刮刮乐奖品',value:Number(x.value||0)}));addRecord(u,'prize','刮刮乐奖品入仓 · '+scratchPendingPrize.length+'件',0);scratchPendingPrize=null;persistNow();toast('奖品已放入仓库');scratchClose();}
 function scratchClose(){const stage=document.getElementById('scratchStage');if(stage){stage.classList.remove('show','revealing','revealed','win-big');stage.querySelectorAll('.scratch-touch-layer,.scratch-reveal-now').forEach(x=>x.remove());}scratchTouchDone=false;renderScratch();updateTop();}
 
