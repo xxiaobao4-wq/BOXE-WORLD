@@ -3634,21 +3634,20 @@ function renderHome() {
   if (home && window.matchMedia('(max-width: 680px)').matches) {
     const direct = (selector) => Array.from(home.children).find(el => el.matches(selector));
     const hero = direct('.home-brand-hero');
+    const shortcut = home.querySelector(':scope > #homeQuickLinks');
     const catsSection = Array.from(home.querySelectorAll(':scope > .section')).find(el => el.querySelector('#cats'));
     const searchSection = Array.from(home.querySelectorAll(':scope > .section')).find(el => el.querySelector('#searchInput'));
     const allBoxesSection = Array.from(home.querySelectorAll(':scope > .section')).find(el => el.querySelector('#homeHot'));
     const newSection = Array.from(home.querySelectorAll(':scope > .section')).find(el => el.querySelector('#homeNew'));
     const limitedSection = Array.from(home.querySelectorAll(':scope > .section')).find(el => el.querySelector('#homeLimit'));
-    if (hero && catsSection && searchSection && allBoxesSection) {
+    if (hero && shortcut && catsSection && searchSection && allBoxesSection) {
       let anchor = hero.nextSibling;
-      [catsSection, searchSection, allBoxesSection].forEach(el => {
+      [shortcut, catsSection, searchSection, allBoxesSection].forEach(el => {
         home.insertBefore(el, anchor);
         anchor = el.nextSibling;
       });
       if (newSection) newSection.hidden = true;
       if (limitedSection) limitedSection.hidden = true;
-      const shortcut = Array.from(home.querySelectorAll(':scope > .section')).find(el => el.querySelector('[data-page="wallet"]'));
-      if (shortcut) home.appendChild(shortcut);
     }
   }
 }
