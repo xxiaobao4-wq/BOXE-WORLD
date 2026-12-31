@@ -3481,10 +3481,10 @@ function rarityColor(r) { return RARITY[r] ? RARITY[r].color : '#888'; }
 function rarityLabel(r) { return RARITY[r] ? RARITY[r].label : r; }
 
 function poolCard(p) {
-  const opened = getBoxCount(p.id);
+  const opened = getBoxCount(p.id), wished=boxeWishlistFor().includes(p.id);
   return `<article class="pool" data-act="openPool" data-id="${p.id}">
     <div class="pool-art"><span class="tag">${esc(p.tag)}</span><span class="pool-open-count" data-box-count="${p.id}">📦 已开 ${fmt(opened)} 次</span>${`<img class="art-img" src="${POOL_PHOTOS[p.id] || svgFallbackData({name:p.name,icon:p.icon,poolId:p.id})}" alt="${esc(p.name)}" loading="eager" decoding="async" data-fallback-src="${esc(svgFallbackData({name:p.name,icon:p.icon,poolId:p.id}))}">`}</div>
-    <div class="pool-info">
+    <button type="button" data-act="wishlistToggle" data-id="${p.id}" aria-label="${wished?'移出':'加入'}愿望清单" style="position:absolute;z-index:5;right:10px;top:10px;width:36px;height:36px;border-radius:50%;background:#fff;color:${wished?'#d84315':'#8b7770'};box-shadow:0 3px 12px #0002;font-size:19px">${wished?'♥':'♡'}</button><div class="pool-info">
       <h3>${p.featured ? '🔥 ' : ''}${esc(p.name)}</h3>
       <div class="sub">${esc(p.desc)}</div>
       <div class="pool-foot"><span class="cost">${p.pointsCurrency?'🎟️ '+fmt(p.price)+' 积分':'◆ '+p.price}</span><button class="smallbtn" data-act="openPool" data-id="${p.id}">进入</button></div>
@@ -3707,14 +3707,18 @@ function renderHome() {
   }
 }
 
-const MALL_CATS = [{ key: 'all', name: '全部' }, { key: 'hot', name: '🔥 热门' }, { key: 'new', name: '✨ 新品' }, { key: 'limited', name: '👑 限定' }];
+const MALL_CATS = [{ key: 'all', name: '全部' }, { key: 'hot', name: '🔥 热门' }, { key: 'new', name: '✨ 新品' }, { key: 'limited', name: '👑 限定' }, { key: 'wish', name: '♡ 我的愿望清单' }];
+function boxeWishlistFor(u=U()) { if(!u)return []; if(!u.world||typeof u.world!=='object')u.world={readInbox:[],inbox:[]}; if(!Array.isArray(u.world.wishlist))u.world.wishlist=[]; u.world.wishlist=u.world.wishlist.map(String).filter((id,i,a)=>POOL_MAP[id]&&a.indexOf(id)===i); return u.world.wishlist; }
+function boxeToggleWishlist(poolId) { const u=U(),p=POOL_MAP[poolId]; if(!u||!p)return; const list=boxeWishlistFor(u),i=list.indexOf(poolId); if(i>=0){list.splice(i,1);toast('已从愿望清单移除');}else{list.unshift(poolId);toast('已加入愿望清单');} persistNow();renderMall(); }
 function renderMall() {
   const u = U(); if (!u) return;
   $('#mallChips').innerHTML = MALL_CATS.map(c => `<button class="chip ${mallCat === c.key ? 'active' : ''}" data-act="mallCat" data-cat="${c.key}">${c.name}</button>`).join('');
   let list = POOLS.slice();
-  if (mallCat !== 'all') list = list.filter(p => p.cats.includes(mallCat));
+  if (mallCat === 'wish') { const ids=new Set(boxeWishlistFor(u)); list=list.filter(p=>ids.has(p.id)); }
+  else if (mallCat !== 'all') list = list.filter(p => p.cats.includes(mallCat));
   if (searchKey) list = list.filter(p => p.name.toLowerCase().includes(searchKey) || p.desc.toLowerCase().includes(searchKey) || p._items.some(it => it.name.toLowerCase().includes(searchKey)));
   $('#mallGrid').innerHTML = list.map(poolCard).join('');
+  $('#mallEmpty').textContent = mallCat==='wish' ? '愿望清单还是空的，点盲盒右上角 ♡ 即可收藏。' : '没有找到匹配的盲盒';
   $('#mallEmpty').style.display = list.length ? 'none' : 'block';
 }
 
@@ -6026,6 +6030,20 @@ function adminSendRewardMailFromForm(){
 function refreshAdminRankNumbers(){document.querySelectorAll('#rankAdminList .rank-admin-row').forEach((row,i)=>{const no=row.querySelector('.rank-admin-no');if(no)no.textContent=String(i+1);});}
 function adminAddRankRow(){const host=document.getElementById('rankAdminList');if(!host)return;const row=document.createElement('div');row.className='rank-admin-row';row.innerHTML='<span class="rank-admin-no"></span><input class="inp rank-admin-name" placeholder="玩家名称"><input class="inp rank-admin-spend" type="number" min="0" step="1" placeholder="消费金额"><button class="rank-admin-remove" data-act="adminRemoveRankRow">×</button>';host.appendChild(row);refreshAdminRankNumbers();row.querySelector('input')?.focus();}
 function adminSaveRankings(){if(!isAdmin(U())){toast('只有管理员可以修改排行榜');return;}const rows=Array.from(document.querySelectorAll('#rankAdminList .rank-admin-row')).map(row=>({nick:(row.querySelector('.rank-admin-name')?.value||'').trim(),spend:Number(row.querySelector('.rank-admin-spend')?.value)})).filter(x=>x.nick);if(rows.some(x=>!Number.isFinite(x.spend)||x.spend<0||x.spend>1000000000)){toast('请检查消费金额，必须为 0 至 1,000,000,000');return;}if(!DB.adminSettings)DB.adminSettings={};DB.adminSettings.rankEntries=rows.slice(0,50);persistNow();toast('排行榜已保存');renderAdminSheet('ranking');renderWorld();}
+function renderAdminBusinessAnalytics(users) {
+  const realShipments=readShipments(), listings=Array.isArray(DB.marketListings)?DB.marketListings:[], history=Array.isArray(DB.marketHistory)?DB.marketHistory:[];
+  const sales=history.filter(x=>x&&x.kind==='sale'), ledger=allAccountLedger();
+  const drawSpend=users.reduce((sum,u)=>sum+worldSpendTotal(u),0);
+  const inv=users.reduce((sum,u)=>sum+(Array.isArray(u.inventory)?u.inventory.length:0),0);
+  const opens=users.reduce((sum,u)=>sum+(Number(u.opens)||0),0);
+  const activeListings=listings.filter(x=>x.status==='上架').length;
+  const realSaleValue=sales.reduce((sum,x)=>sum+(Number(x.price)||0),0);
+  const recharge=ledger.filter(x=>ledgerType(x)==='recharge'&&Number(x.amount)>0).reduce((sum,x)=>sum+Number(x.amount||0),0);
+  const withdrawal=ledger.filter(x=>ledgerType(x)==='withdraw'&&Number(x.amount)>0).reduce((sum,x)=>sum+Number(x.amount||0),0);
+  const rows=[['真实开盒消费','◆ '+fmt(drawSpend)],['充值流水合计','◆ '+fmt(recharge)],['提款流水合计','◆ '+fmt(withdrawal)],['真实市场成交额','◆ '+fmt(realSaleValue)],['当前上架商品',fmt(activeListings)+' 件'],['真实出货记录',fmt(realShipments.length)+' 件']];
+  return `<div class="admin-odds-card"><b>📊 经营数据分析</b><div class="admin-mini">统计来源：当前已载入的账号存档、资金流水、市场成交记录与出货记录；不包含虚构活动或模拟成交。</div><div class="admin-stat-grid" style="margin-top:12px">${rows.map(([k,v])=>`<div class="admin-stat"><div class="k">${k}</div><div class="v" style="font-size:17px">${v}</div></div>`).join('')}</div><div class="admin-mini" style="margin-top:10px">账号 ${users.length} 个 · 累计开盒 ${fmt(opens)} 次 · 仓库 ${fmt(inv)} 件 · 市场真实成交 ${fmt(sales.length)} 笔</div><div class="notice" style="margin-top:10px">注意：此处按当前已载入的数据统计。若非云端 Admin 模式或账号数据未完整同步，数字可能只代表本机已载入范围，不应视为全站财务报表。</div></div>`;
+}
+
 function renderAdminSheetOriginal(tab) {
   ensureShipmentCodes();
   adminTab = tab;
@@ -6036,7 +6054,7 @@ function renderAdminSheetOriginal(tab) {
   let body = '';
   if (tab === 'overview') {
     const recent=readShipments().slice(0,5);
-    body = `<div class="admin-stat-grid"><div class="admin-stat"><div class="k">用户总数</div><div class="v">${users.length}</div></div><div class="admin-stat"><div class="k">累计开盒</div><div class="v">${totalOpens}</div></div><div class="admin-stat"><div class="k">仓库总件数</div><div class="v">${totalInv}</div></div><div class="admin-stat"><div class="k">水晶总量</div><div class="v">◆${fmt(totalBalance)}</div></div></div>
+    body = renderAdminBusinessAnalytics(users) + `<div class="admin-stat-grid"><div class="admin-stat"><div class="k">用户总数</div><div class="v">${users.length}</div></div><div class="admin-stat"><div class="k">累计开盒</div><div class="v">${totalOpens}</div></div><div class="admin-stat"><div class="k">仓库总件数</div><div class="v">${totalInv}</div></div><div class="admin-stat"><div class="k">水晶总量</div><div class="v">◆${fmt(totalBalance)}</div></div></div>
       <div class="notice">管理员控制台 · 账户与资金管理</div>
       <div class="admin-odds-card"><b>最近出货</b>${recent.length?recent.map(x=>`<div class="admin-odds-row"><span>${esc(x.pool)} · ${esc(x.item)}</span><b>${esc(x.rarity)} / RM ${fmt(x.value||0)}</b></div>`).join(''):'<div class="admin-mini">暂无出货记录</div>'}</div>
       <div class="admin-odds-card"><b>快捷管理</b><div class="admin-mini">可管理本机账号、余额、奖池概率，并查看全部本机账号的充值、提款与资金流水。</div><div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="outline" style="flex:1;padding:12px;border-radius:14px" data-act="adminTab" data-v="odds">🎯 调整爆率</button><button class="outline" style="flex:1;padding:12px;border-radius:14px" data-act="adminTab" data-v="records">出货记录</button><button class="outline" style="flex:1;padding:12px;border-radius:14px" data-act="adminTab" data-v="finance">资金流水</button><button class="outline" style="flex:1;padding:12px;border-radius:14px" data-act="adminTab" data-v="messages">奖励邮件</button><button class="outline" style="flex:1;padding:12px;border-radius:14px" data-act="adminTab" data-v="health">🧰 数据健康</button></div></div>
@@ -6329,6 +6347,7 @@ document.addEventListener('click', function(e) {
       renderMall(); window.scrollTo(0, 0); break;
     }
     case 'mallCat': mallCat = el.dataset.cat; renderMall(); break;
+    case 'wishlistToggle': boxeToggleWishlist(el.dataset.id); break;
     case 'openPool': openPoolPage(el.dataset.id); break;
     case 'closePoolPage': closePoolPage(); break;
     case 'poolFilter': poolFilter = el.dataset.v; renderPoolPage(); break;
