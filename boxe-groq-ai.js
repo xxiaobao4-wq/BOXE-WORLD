@@ -60,15 +60,101 @@
   async function getSession(){const client=window.boxeSupabase;if(!client?.auth)return null;const {data,error}=await client.auth.getSession();if(error)throw error;return data?.session||null;}
   async function checkService(){try{progress(35,'检查云端 AI');const r=await fetch(ENDPOINT,{headers:{apikey:PUBLIC_KEY}});const d=await r.json();if(!r.ok||!d.configured)throw new Error(d.configured===false?'服务器还未读取到 GROQ_API_KEY，请检查 Supabase Secret。':'AI 服务暂时不可用。');progress(100,'Groq AI 已就绪');setStatus('Groq AI 已连接 · 免费额度优先');return true;}catch(e){progress(0,'连接失败');setStatus(e.message||'AI 服务连接失败，请稍后重试。');return false;}}
   let supportAdmin=false,supportCurrent=null,supportConversations=[];
-  async function supportCall(action,extra={}){const session=await getSession();if(!session?.access_token)throw new Error('请先登录 BOXÉ WORLD 账号。');const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','apikey':PUBLIC_KEY,'Authorization':'Bearer '+session.access_token},body:JSON.stringify({action,...extra})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'客服请求失败，请稍后重试。');return d;}
+  let supportRequestSeq=0,supportLoadSeq=0,supportBusy=false,supportPollTimer=null;
+  async function supportCall(action,extra={}){
+    const session=await getSession();
+    if(!session?.access_token)throw new Error('请先登录 BOXÉ WORLD 账号。');
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
+    try{
+      const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','apikey':PUBLIC_KEY,'Authorization':'Bearer '+session.access_token},body:JSON.stringify({action,...extra}),signal:controller.signal});
+      const d=await r.json().catch(()=>({}));
+      if(!r.ok)throw new Error(d.error||('客服请求失败（'+r.status+'），请稍后重试。'));
+      if(d&&d.error)throw new Error(d.error);
+      return d;
+    }catch(e){
+      if(e?.name==='AbortError')throw new Error('客服连接等待超时，请检查网络后点「刷新会话」重试。');
+      throw e;
+    }finally{clearTimeout(timer);}
+  }
   function supportBubble(m){const n=document.createElement('div');const mine=m.sender_role===(supportAdmin?'admin':'player');n.style.cssText='max-width:88%;align-self:'+(mine?'flex-end':'flex-start')+';background:'+(mine?'#ffe6d7':'#fff')+';border:1px solid #f0e5dd;border-radius:12px;padding:9px 11px;font-size:12px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere';const who=document.createElement('b');who.textContent=m.sender_role==='admin'?'Admin':'玩家';who.style.display='block';who.style.fontSize='10px';who.style.color='#9b6b55';const body=document.createElement('span');body.textContent=m.body;n.append(who,body);return n;}
-  async function loadSupport(){const d=await supportCall('support_list');supportAdmin=!!d.admin;supportConversations=d.conversations||[];const list=$('boxeSupportList');list.innerHTML='';supportConversations.forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=(x.subject||'玩家咨询')+' · '+(x.status==='open'?'处理中':'已关闭');b.style.cssText='text-align:left;padding:9px 10px;border:1px solid #efdfd5;border-radius:10px;background:'+(supportCurrent===x.id?'#fff0e5':'#fff')+';color:#5b4034;font-size:11px';b.onclick=()=>openSupportConversation(x.id);list.appendChild(b);});$('boxeSupportNew').style.display=supportAdmin?'none':'block';$('boxeSupportTitle').textContent=supportAdmin?'Admin 客服收件箱 · 选择玩家会话':'我的客服会话';}
-  async function openSupportConversation(id){supportCurrent=id;const conv=supportConversations.find(x=>x.id===id);$('boxeSupportTitle').textContent=(conv?.subject||'客服会话')+(supportAdmin?' · Admin 回复':'');const d=await supportCall('support_messages',{conversation_id:id});const box=$('boxeSupportMessages');box.innerHTML='';(d.messages||[]).forEach(m=>box.appendChild(supportBubble(m)));box.scrollTop=box.scrollHeight;}
-  async function createSupport(){try{const d=await supportCall('support_create',{subject:'玩家咨询'});await loadSupport();if(d.conversation?.id)await openSupportConversation(d.conversation.id);setStatus('客服会话已建立，可以发送消息。');}catch(e){setStatus(e.message);}}
-  async function sendSupport(){const input=$('boxeSupportInput'),message=input.value.trim();if(!message){setStatus('请先输入要发送给 Admin 的内容。');input.focus();return;}if(!supportCurrent){await createSupport();if(!supportCurrent){setStatus('请先新建咨询，再发送消息。');return;}}const b=$('boxeSupportSend');b.disabled=true;try{await supportCall('support_send',{conversation_id:supportCurrent,message});input.value='';await openSupportConversation(supportCurrent);setStatus('消息已发送。');}catch(e){setStatus(e.message);}finally{b.disabled=false;}}
-  function switchChatTab(which){const ai=which==='ai';$('boxeLocalAiLog').style.display=ai?'flex':'none';$('boxeLocalAiInput').parentElement.style.display=ai?'flex':'none';$('boxeLocalAiPanel').querySelector('.boxe-ai-progress').style.display=ai?'block':'none';$('boxeSupportView').style.display=ai?'none':'flex';$('boxeChatTabAI').className=ai?'primary':'outline';$('boxeChatTabSupport').className=ai?'outline':'primary';if(!ai){loadSupport().catch(e=>setStatus(e.message));setTimeout(()=>{const field=$('boxeSupportInput');if(field){field.disabled=false;field.readOnly=false;}},0);}}
+  async function loadSupport(){
+    const seq=++supportLoadSeq,list=$('boxeSupportList'),refresh=$('boxeSupportRefresh');
+    if(refresh)refresh.disabled=true;
+    try{
+      const d=await supportCall('support_list');
+      if(seq!==supportLoadSeq)return;
+      supportAdmin=!!d.admin;
+      supportConversations=Array.isArray(d.conversations)?d.conversations:[];
+      list.innerHTML='';
+      if(!supportConversations.length){const empty=document.createElement('div');empty.textContent=supportAdmin?'目前没有待处理的玩家会话。':'还没有咨询记录，点击「新建咨询」联系 Admin。';empty.style.cssText='padding:12px;color:#9a8173;font-size:12px';list.appendChild(empty);}
+      supportConversations.forEach(x=>{
+        const b=document.createElement('button');b.type='button';
+        b.textContent=(x.subject||'玩家咨询')+' · '+(x.status==='open'?'处理中':'已关闭');
+        b.style.cssText='text-align:left;padding:9px 10px;border:1px solid #efdfd5;border-radius:10px;background:'+(supportCurrent===x.id?'#fff0e5':'#fff')+';color:#5b4034;font-size:11px';
+        b.addEventListener('click',()=>openSupportConversation(x.id));list.appendChild(b);
+      });
+      $('boxeSupportNew').style.display=supportAdmin?'none':'block';
+      if(!supportCurrent)$('boxeSupportTitle').textContent=supportAdmin?'Admin 客服收件箱 · 选择玩家会话':'我的客服会话';
+      return true;
+    }finally{if(refresh)refresh.disabled=false;}
+  }
+  async function openSupportConversation(id){
+    if(!id)return;
+    supportCurrent=id;const seq=++supportRequestSeq,conv=supportConversations.find(x=>x.id===id);
+    $('boxeSupportTitle').textContent=(conv?.subject||'客服会话')+(supportAdmin?' · Admin 回复':'')+' · 正在载入…';
+    const box=$('boxeSupportMessages');box.innerHTML='<div style="padding:12px;color:#9a8173;font-size:12px">正在载入聊天记录…</div>';
+    try{
+      const d=await supportCall('support_messages',{conversation_id:id});
+      if(seq!==supportRequestSeq||supportCurrent!==id)return;
+      box.innerHTML='';
+      (Array.isArray(d.messages)?d.messages:[]).forEach(m=>box.appendChild(supportBubble(m)));
+      if(!d.messages?.length){const empty=document.createElement('div');empty.textContent='还没有消息，可以在下方输入内容。';empty.style.cssText='padding:10px;color:#9a8173;font-size:12px';box.appendChild(empty);}
+      box.scrollTop=box.scrollHeight;
+      $('boxeSupportTitle').textContent=(conv?.subject||'客服会话')+(supportAdmin?' · Admin 回复':'');
+    }catch(e){if(seq===supportRequestSeq){box.innerHTML='<div style="padding:12px;color:#b04a2c;font-size:12px"></div>';box.firstChild.textContent=e.message;}}
+  }
+  async function createSupport(){
+    if(supportBusy)return false;
+    supportBusy=true;const b=$('boxeSupportNew');if(b)b.disabled=true;
+    try{
+      const d=await supportCall('support_create',{subject:'玩家咨询'});
+      const id=d?.conversation?.id||d?.conversation_id||d?.id;
+      await loadSupport();
+      if(id){await openSupportConversation(id);setStatus('客服会话已建立，可以发送消息。');return true;}
+      const latest=supportConversations[0]?.id;
+      if(latest){await openSupportConversation(latest);setStatus('已打开客服会话。');return true;}
+      throw new Error('服务器没有返回会话编号，请刷新会话后重试。');
+    }catch(e){setStatus(e.message||'建立客服会话失败。');return false;}
+    finally{supportBusy=false;if(b)b.disabled=false;}
+  }
+  async function sendSupport(){
+    const input=$('boxeSupportInput'),message=(input.value||'').trim(),b=$('boxeSupportSend');
+    if(supportBusy)return;
+    if(!message){setStatus('请先输入要发送给 Admin 的内容。');input.focus();return;}
+    supportBusy=true;b.disabled=true;input.disabled=true;
+    const original=message;
+    try{
+      if(!supportCurrent){const created=await createSupport();if(!created||!supportCurrent)throw new Error('客服会话尚未建立，请点「新建咨询」后重试。');}
+      const id=supportCurrent;
+      setStatus('正在发送消息…');
+      await supportCall('support_send',{conversation_id:id,message:original});
+      if(input.value.trim()===original)input.value='';
+      setStatus('消息已发送。');
+      await openSupportConversation(id);
+      await loadSupport();
+    }catch(e){setStatus(e.message||'发送失败，请重试。');}
+    finally{supportBusy=false;b.disabled=false;input.disabled=false;}
+  }
+  function startSupportPolling(){
+    if(supportPollTimer)clearInterval(supportPollTimer);
+    supportPollTimer=setInterval(()=>{
+      if(!$('boxeLocalAiPanel')?.classList.contains('open')||$('boxeSupportView')?.style.display==='none')return;
+      loadSupport().then(()=>{if(supportCurrent)openSupportConversation(supportCurrent);}).catch(()=>{});
+    },12000);
+  }
+  function switchChatTab(which){const ai=which==='ai';$('boxeLocalAiLog').style.display=ai?'flex':'none';$('boxeLocalAiInput').parentElement.style.display=ai?'flex':'none';$('boxeLocalAiPanel').querySelector('.boxe-ai-progress').style.display=ai?'block':'none';$('boxeSupportView').style.display=ai?'none':'flex';$('boxeChatTabAI').className=ai?'primary':'outline';$('boxeChatTabSupport').className=ai?'outline':'primary';if(!ai){loadSupport().catch(e=>setStatus(e.message));startSupportPolling();}else if(supportPollTimer){clearInterval(supportPollTimer);supportPollTimer=null;}}
   async function sendMessage(){const input=$('boxeLocalAiInput'),send=$('boxeLocalAiSend');const text=(input.value||'').trim();if(!text||busy)return;busy=true;send.disabled=true;input.value='';addMessage('user',text);chat.push({role:'user',content:text});persist();const pending=addMessage('assistant','正在连接 Groq AI…');try{const session=await getSession();if(!session?.access_token)throw new Error('请先登录 BOXÉ WORLD 云端账号，再使用 AI 助手。');setStatus('正在请求 Groq AI…');progress(65,'AI 正在生成回答');const response=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','apikey':PUBLIC_KEY,'Authorization':'Bearer '+session.access_token},body:JSON.stringify({messages:chat.slice(-8)})});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'AI 请求失败，请稍后再试。');const answer=String(data.answer||'').trim();if(!answer)throw new Error('AI 没有返回内容，请重新提问。');pending.textContent=answer;chat.push({role:'assistant',content:answer});persist();progress(100,'Groq AI 已就绪');setStatus('Groq AI 已就绪 · '+(data.model||'云端模型'));}catch(e){pending.textContent=e.message||'本次请求失败，请稍后重试。';setStatus(e.message||'AI 请求失败');progress(0,'等待重试');}finally{busy=false;send.disabled=false;$('boxeLocalAiLog').scrollTop=$('boxeLocalAiLog').scrollHeight;}}
-  fab.addEventListener('click',()=>{panel.classList.toggle('open');if(panel.classList.contains('open'))switchChatTab('ai');});$('boxeChatTabAI').addEventListener('click',()=>switchChatTab('ai'));$('boxeChatTabSupport').addEventListener('click',()=>switchChatTab('support'));$('boxeSupportRefresh').addEventListener('click',()=>loadSupport().then(()=>setStatus('会话已刷新。')).catch(e=>setStatus(e.message)));$('boxeSupportNew').addEventListener('click',createSupport);$('boxeSupportSend').addEventListener('click',sendSupport);panel.querySelector('.bl-close').addEventListener('click',()=>panel.classList.remove('open'));$('boxeLocalAiSend').addEventListener('click',sendMessage);$('boxeLocalAiInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}});
+  fab.addEventListener('click',()=>{panel.classList.toggle('open');if(panel.classList.contains('open'))switchChatTab('ai');});$('boxeChatTabAI').addEventListener('click',()=>switchChatTab('ai'));$('boxeChatTabSupport').addEventListener('click',()=>switchChatTab('support'));$('boxeSupportRefresh').addEventListener('click',()=>loadSupport().then(()=>setStatus('会话已刷新。')).catch(e=>setStatus(e.message)));$('boxeSupportNew').addEventListener('click',createSupport);$('boxeSupportSend').addEventListener('click',sendSupport);$('boxeSupportInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendSupport();}});panel.querySelector('.bl-close').addEventListener('click',()=>panel.classList.remove('open'));$('boxeLocalAiSend').addEventListener('click',sendMessage);$('boxeLocalAiInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}});
   window.boxeLocalAI={start:()=>checkService(),ask:prompt=>{panel.classList.add('open');$('boxeLocalAiInput').value=String(prompt||'').slice(0,1200);sendMessage();},getState:()=>({status:'remote',ready:true,provider:'Groq'})};
   window.boxeOpenChatCenter=()=>{panel.classList.add('open');switchChatTab('support');};
   document.addEventListener('click',e=>{const b=e.target.closest('[data-act="openChatCenter"]');if(!b)return;e.preventDefault();window.boxeOpenChatCenter();});
