@@ -1963,13 +1963,16 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-pap
 
   <main id="page-world" class="page">
     <div class="page-title">市场与活动中心</div>
-    <div class="world-tabs" role="tablist" aria-label="探索中心分类">
-      <button class="world-tab active" data-act="worldTab" data-tab="market">🛍️ 市场</button>
-      <button class="world-tab" data-act="worldTab" data-tab="tasks">🎯 任务</button>
-      <button class="world-tab" data-act="worldTab" data-tab="events">🎉 活动</button>
-      <button class="world-tab" data-act="worldTab" data-tab="achievements">🏆 成就</button>
-      <button class="world-tab" data-act="worldTab" data-tab="ranking">📈 排行</button>
-    </div>
+    <section class="panel bw-world-hub-nav">
+      <div class="sect-head"><h2>🌟 世界中心</h2><span class="muted">选择独立专区</span></div>
+      <div class="bw-world-nav-grid">
+        <button class="outline" data-act="nav" data-page="tasks"><span>🎯</span><b>每日任务</b><small>完成目标领取奖励</small></button>
+        <button class="outline" data-act="nav" data-page="events"><span>🎉</span><b>限时活动</b><small>参与当期主题活动</small></button>
+        <button class="outline" data-act="nav" data-page="achievements"><span>🏆</span><b>成就荣誉</b><small>解锁收藏里程碑</small></button>
+        <button class="outline" data-act="nav" data-page="ranking"><span>📈</span><b>玩家排行</b><small>查看成长榜单</small></button>
+        <button class="outline" data-act="nav" data-page="collection"><span>🖼️</span><b>收藏展示室</b><small>展示个人珍藏</small></button>
+      </div>
+    </section>
     <section class="panel" data-world-panel="market" style="background:linear-gradient(135deg,#fff0e6,#fffaf5);border:1px solid #f3d5c4">
       <div class="eyebrow">YOUR WORLD, YOUR COLLECTION</div>
       <h2 style="font-size:22px;margin:5px 0 8px">收藏、玩家市场与消费返利</h2>
@@ -5714,7 +5717,7 @@ async function worldClaimAllMessages(){
 }
 
 
-const PAGES = ['home', 'mall', 'stash', 'wallet', 'me', 'level', 'mail', 'settings', 'updates', 'legal', 'about', 'security', 'storage', 'freedraw', 'world', 'scratch', 'shipping', 'wheel', 'treasure'];
+const PAGES = ['home', 'mall', 'stash', 'wallet', 'me', 'level', 'mail', 'settings', 'updates', 'legal', 'about', 'security', 'storage', 'freedraw', 'world', 'scratch', 'shipping', 'wheel', 'treasure', 'tasks', 'events', 'achievements', 'ranking', 'collection'];
 function navGroupFor(page){
   if(page==='home')return 'home';
   if(['mall','scratch','freedraw'].includes(page))return 'mall';
@@ -5882,6 +5885,23 @@ function renderShippingCenter(){
   if(!orders.length){list.innerHTML='<div class="panel" style="padding:30px 18px;text-align:center"><div style="font-size:38px">📦</div><b style="display:block;margin-top:8px">暂时没有发货订单</b><div class="muted" style="margin-top:5px">从仓库奖品详情提交发货申请后，会在这里显示。</div><button class="outline" data-act="nav" data-page="stash" style="margin-top:14px;padding:11px 18px">前往仓库</button></div>';return;}
   list.innerHTML=orders.map(({it,pr})=>{const sh=pr.shipping||{},uid=esc(it.uid),status=String(sh.status||'待审核'),sent=['已发货','运输中','派送中'].includes(status),done=status==='已签收';return '<article class="panel ship-status-card shipment-order-card" style="padding:14px;margin-bottom:12px"><div style="display:flex;align-items:flex-start;gap:11px"><div class="iicon" style="width:58px;height:58px;flex:0 0 58px;border-radius:15px">'+artImg(it)+'</div><div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><b>'+esc(it.name||pr.item||'奖品')+'</b><b class="stash-shipping-status" style="white-space:nowrap">'+esc(status)+'</b></div><div class="muted" style="font-size:11px;margin-top:5px">申请时间：'+esc(timeStr(sh.requestedAt))+'</div><div class="muted" style="font-size:11px;margin-top:4px">'+(sh.carrier?'快递：'+esc(sh.carrier):'等待管理员安排快递')+(sh.trackingNo?' · 单号：'+esc(sh.trackingNo):'')+'</div></div></div><div style="display:flex;gap:8px;margin-top:12px"><button type="button" class="outline" style="flex:1;padding:11px;border-radius:12px;background:#fffaf5;border-color:#ead8c8;color:#9b593b;font-weight:850" data-act="toggleShipmentTimeline">查看物流详情　⌄</button>'+(sent?'<button class="primary" style="flex:1;padding:11px;border-radius:12px" data-act="confirmShipmentReceived" data-uid="'+uid+'">确认已收到</button>':done?'<span style="flex:1;text-align:center;padding:10px;color:#28734b;font-weight:800">✓ 已签收</span>':'')+'</div><div class="stash-shipping-timeline" hidden>'+renderShippingTimeline(sh,false,'',0,it.uid)+'</div></article>';}).join('');
 }
+
+function mountWorldSubpages(){
+  const root=document.getElementById('page-world');if(!root||root.dataset.subpagesMounted==='1')return;
+  const definitions=[
+    {id:'tasks',title:'🎯 每日任务中心',selector:'[data-world-panel="tasks"]'},
+    {id:'events',title:'🎉 限时活动中心',selector:'[data-world-panel="events"]'},
+    {id:'achievements',title:'🏆 成就荣誉墙',selector:'[data-world-panel="achievements"]'},
+    {id:'ranking',title:'📈 玩家排行榜',selector:'[data-world-panel="ranking"]:has(#worldRanks)'},
+    {id:'collection',title:'🖼️ 我的收藏展示室',selector:'[data-world-panel="ranking"]:has(#worldRoom)'}
+  ];
+  definitions.forEach(def=>{
+    let page=document.getElementById('page-'+def.id);
+    if(!page){page=document.createElement('main');page.id='page-'+def.id;page.className='page';page.innerHTML='<div class="page-title">'+def.title+'</div>';root.parentNode.insertBefore(page,root.nextSibling);}
+    root.querySelectorAll(def.selector).forEach(panel=>{panel.style.display='';page.appendChild(panel);});
+  });
+  root.dataset.subpagesMounted='1';
+}
 function renderPage(page) {
   const u = U(); if (!u) return; updateTop();
   if (page !== 'home' && !$('#poolPage')?.classList.contains('show')) stopAiActivityTimers();
@@ -5900,7 +5920,10 @@ function renderPage(page) {
   }
   else if (page === 'mail') { renderMe(); renderWorld(); const u=U(); const inbox=u?worldInboxFor(worldUserKey(DB.current)||worldUserKey(u.name)||u.name):[]; const pending=inbox.filter(x=>!x.claimed&&Math.floor(Number(x.crystals)||0)>0); const summary=document.getElementById('meMailSummary'); if(summary)summary.textContent=`共 ${inbox.length} 封邮件 · ${pending.length} 封待领取奖励`; }
   else if (page === 'freedraw') renderFreeDraw();
-  else if (page === 'world') renderWorld();
+  else if (page === 'world' || page === 'tasks' || page === 'events' || page === 'achievements' || page === 'ranking' || page === 'collection') {
+    renderWorld();
+    if (page === 'tasks' || page === 'events' || page === 'achievements') renderWorldExtras();
+  }
   else if (page === 'scratch') renderScratch();
   updateNotificationDots();
 }
@@ -6361,6 +6384,12 @@ function adminPrintShipment(account,index){if(!isAdmin(U())){toast('无权限');
 @keyframes bwChestOpen{0%{transform:translateY(0) rotate(0) scale(1)}25%{transform:translateY(-18px) rotate(-9deg) scale(1.08)}50%{transform:translateY(0) rotate(9deg) scale(1.12)}75%{transform:translateY(-8px) rotate(-4deg) scale(1.05)}100%{transform:none}}
 </style>
 
+<style id="boxe-world-subpages-style">
+.bw-world-nav-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.bw-world-nav-grid button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:5px;padding:13px;border-radius:14px;background:linear-gradient(145deg,#fff,#fff8ef);border-color:#ead8bd;min-height:104px}
+.bw-world-nav-grid button>span{font-size:23px}.bw-world-nav-grid button>b{font-size:13px;color:#72502e}.bw-world-nav-grid button>small{font-size:10px;color:#9b866e}
+@media(min-width:600px){.bw-world-nav-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
 </body></html>');w.document.close();w.focus();w.print();}
 function adminToggleShipmentBlock(account,id){if(!isAdmin(U())){toast('无权限');return;}ensureShipmentCodes();const user=DB.users&&DB.users[account],pr=user&&Array.isArray(user.prizeRecords)?user.prizeRecords.find(x=>String(x.id)===String(id)):null;if(!pr){toast('找不到这件奖品');return;}pr.shipping=pr.shipping&&typeof pr.shipping==='object'?pr.shipping:{status:'待发货',events:[]};pr.shipping.blocked=!pr.shipping.blocked;pr.shipping.blockedAt=pr.shipping.blocked?Date.now():0;pr.shipping.blockReason=pr.shipping.blocked?'管理员针对该出货编号设置限制':'管理员解除该编号限制';persistNow();renderAdminSheet('records');toast(pr.shipping.blocked?'已限制该编号，其他同类奖品不受影响':'已解除该编号限制');}
 function adminEditShipment(account,id,index){if(!isAdmin(U())){toast('只有管理员可以处理发货订单');return;}const user=DB.users&&DB.users[account],pr=user&&Array.isArray(user.prizeRecords)?(Number.isInteger(Number(index))?user.prizeRecords[Number(index)]:user.prizeRecords.find(x=>String(x.id)===String(id))):null;if(!pr||!pr.shipping){toast('找不到这笔发货申请');return;}if(pr.shipping.status==='已签收'){toast('订单已签收并锁定，不能再修改');return;}adminEditingShipment={account,index:Number(index)};renderAdminSheet('records');const status=document.getElementById('adminShipStatus');if(status)status.value=pr.shipping.status||'待审核';}
@@ -6875,6 +6904,7 @@ function toast(msg) {
 }
 
 /* ========= 启动 ========= */
+mountWorldSubpages();
 (function boot() {
   const ls = readLS(); if (ls) DB = ls; applySavedPoolOdds(); applySavedPrizeOverrides();
   // 启动时先显示登录页；不能仅凭本机残留的 DB.current 自动进入空白/旧页面。
