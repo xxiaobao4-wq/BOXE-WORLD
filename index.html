@@ -1670,57 +1670,59 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-pap
   <main id="page-updates" class="page">
     <div class="page-title">📢 BOXÉ WORLD 更新公告</div>
     <button type="button" class="outline" data-act="openReleaseAnnouncement" style="width:100%;margin:0 0 12px;padding:12px;border-radius:13px">🔔 重新打开本次更新弹窗</button>
-    <section class="panel" style="background:linear-gradient(135deg,#fff3e7,#f7efff);border:1px solid #e9d9c6">
-      <div class="eyebrow">BOXÉ WORLD · RELEASE NOTES</div>
-      <h2 style="font-size:21px;margin:7px 0">版本 v4.9.0 · 聊天稳定性升级第一阶段</h2>
-      <p style="line-height:1.8;margin:8px 0">本次先处理玩家与 Admin 客服会话的稳定性：加入请求超时提示、重复操作锁、会话切换保护、空会话提示、发送状态反馈与自动刷新消息。保留现有客服接口、账号验证和云端聊天记录，不清空历史数据。</p>
-      <div class="muted">更新日期：2026年12月31日（GMT+8）</div>
-      <p style="line-height:1.8;margin:8px 0 0">商城主页、收藏册、任务活动、会员、物流和管理数据的完整升级仍需逐项接入现有真实数据与权限规则；不会把只有展示效果的页面冒充成已完成的真实功能。</p>
-    </section>
-    <section class="panel" style="background:linear-gradient(135deg,#fff4e7,#fff);border:1px solid #ead8bd">
-      <div class="eyebrow">BOXÉ WORLD · RELEASE NOTES</div>
-      <h2 style="font-size:21px;margin:7px 0">版本 v4.8.6</h2>
-      <p style="line-height:1.8;margin:10px 0 0">v4.8.6：新增聊天中心，整合 Groq AI 助手与 Admin 客服会话；聊天入口固定放在「我的－快捷功能」，不再悬浮遮挡页面。玩家可建立客服会话并查看 Admin 回复，Admin 可查看玩家会话并回复。</p>
-      <div class="muted">更新日期：2026年12月31日　｜　更新时间：2026-12-31（马来西亚时间，GMT+8）</div>
-      <p style="line-height:1.8;margin:10px 0 0">本次同时保留原有 AI 助手入口功能，并增加云端客服消息接口；玩家身份由旧 BOXÉ WORLD 登录会话验证，Admin 身份由旧项目 boxe_admins 表核验。聊天记录存放在独立 AI 项目，不修改余额、积分、仓库或订单。</p>
-      <p style="line-height:1.8;margin:10px 0 0">修正发货订单列表：后台只显示玩家已经提交的发货申请，不再混入全部奖品的出货编号清单；未申请的奖品不会显示为订单。申请识别只依据真实提交时间，默认物流状态不会被误判为申请。</p>
-    </section>
-    <section class="panel">
-      <div class="sect-head"><h2>✨ 本次新增</h2><span class="vip-badge">NEW</span></div><div class="listrow"><div><b>📦 发货订单列表修正</b><div class="muted">处理订单只列出已提交申请的奖品；未申请奖品不再混入订单列表，默认状态不会被误判为已申请。</div></div></div><div class="listrow"><div><b>💰 发货订单价值明细</b><div class="muted">后台按申请、审核通过、已发货分别统计奖品总价值，并在每笔订单显示奖品价值、申请时间及出货编号。</div></div></div>
-      <div class="listrow"><div><b>🔥 热门商品榜</b><div class="muted">主页汇总当前上架商品，优先展示有成交记录及近期上架的商品，可直接查看商品详情。</div></div></div>
-      <div class="listrow"><div><b>🏆 成就荣誉墙快捷入口</b><div class="muted">主页增加社区入口，可直接进入世界中心查看成就与排行榜。</div></div></div>
-      <div class="listrow"><div><b>🔔 消息通知中心快捷入口</b><div class="muted">主页增加消息中心入口，集中查看奖励邮件及市场交易通知。</div></div></div>
+    <section class="panel" style="position:relative;overflow:hidden;background:linear-gradient(135deg,#fff1df 0%,#fffaf5 48%,#f3edff 100%);border:1px solid #e9d7c2;padding:18px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <div class="eyebrow">BOXÉ WORLD · OFFICIAL RELEASE</div>
+        <span class="vip-badge">2026 · 12 · 31</span>
+      </div>
+      <div style="font-size:12px;letter-spacing:3px;color:#a27b56;margin-top:15px">A NEW CHAPTER BEGINS</div>
+      <h2 style="font-size:27px;line-height:1.18;margin:6px 0;color:#503c35">v4.9.0<br>体验焕新计划</h2>
+      <p style="font-size:13px;line-height:1.85;color:#725e54;margin:10px 0 14px">让每一次开盒、每一次收藏、每一次与客服的沟通，都更顺畅、更清晰。此次先强化客服会话稳定性，并为后续商城与社区升级建立清晰的版本路线。</p>
+      <div style="display:flex;gap:7px;flex-wrap:wrap">
+        <span style="padding:6px 9px;border-radius:20px;background:#fff9f2;color:#805a3d;font-size:10px;font-weight:800">客服稳定性</span>
+        <span style="padding:6px 9px;border-radius:20px;background:#fff9f2;color:#805a3d;font-size:10px;font-weight:800">消息体验</span>
+        <span style="padding:6px 9px;border-radius:20px;background:#fff9f2;color:#805a3d;font-size:10px;font-weight:800">持续升级</span>
+      </div>
     </section>
     <section class="panel">
-      <div class="sect-head"><h2>🛠️ 本次优化</h2></div>
-      <div class="listrow"><div><b>市场购买安全校验</b><div class="muted">确认购买后再次核对商品状态与余额，降低快速连点或并发确认造成重复购买的风险。</div></div></div>
-      <div class="listrow"><div><b>订单签收锁定</b><div class="muted">已签收订单不允许再修改物流时间轴记录。</div></div></div>
-      <div class="listrow"><div><b>热门榜局部更新</b><div class="muted">热门商品榜只在主页渲染时更新，不加入高频动态计时器。</div></div></div>
+      <div class="sect-head"><h2>✨ 本次版本重点</h2><span class="vip-badge">v4.9.0</span></div>
+      <div class="listrow"><div><b>💬 Admin 客服会话稳定性强化</b><div class="muted">为客服请求加入超时处理与清晰错误提示；避免请求长时间无响应，让玩家知道何时需要重新尝试。</div></div></div>
+      <div class="listrow"><div><b>🛡️ 防止重复操作</b><div class="muted">发送消息和建立会话期间加入操作锁，减少连续点击造成重复请求或状态混乱。</div></div></div>
+      <div class="listrow"><div><b>🔄 会话切换保护</b><div class="muted">切换不同玩家会话时识别最新请求，避免较早返回的消息覆盖当前会话内容。</div></div></div>
+      <div class="listrow"><div><b>📨 消息状态与自动刷新</b><div class="muted">增加载入中、空会话及发送反馈；客服窗口开启时定期检查新消息，帮助玩家及时看到 Admin 回复。</div></div></div>
+      <div class="listrow"><div><b>🔐 保留原有账号与聊天记录</b><div class="muted">继续使用现有登录身份、客服接口和云端记录，不主动清空历史消息，不改动余额、积分、仓库及订单数据。</div></div></div>
     </section>
     <section class="panel">
-      <div class="sect-head"><h2>🛠️ 本次优化</h2></div>
-      <div class="listrow"><div><b>动态刷新节奏</b><div class="muted">出货与市场动态分别局部更新，降低刷新频率，避免整组列表反复重绘。</div></div></div>
-      <div class="listrow"><div><b>主页公告入口</b><div class="muted">主页只展示最新版本公告入口，完整历史统一放在设置中心更新公告页。</div></div></div>
+      <div class="sect-head"><h2>📱 玩家如何使用</h2></div>
+      <div class="listrow"><div><b>01 · 打开聊天中心</b><div class="muted">登录后从原有聊天入口进入「Admin 客服」，查看自己的咨询会话。</div></div></div>
+      <div class="listrow"><div><b>02 · 发送问题</b><div class="muted">输入内容后点击发送，也可以按 Enter 发送；等待状态提示完成后再继续操作。</div></div></div>
+      <div class="listrow"><div><b>03 · 查看回复</b><div class="muted">保持客服窗口打开，系统会定期检查新消息。若网络中断或等待超时，请检查网络并重新打开会话。</div></div></div>
+      <div class="listrow"><div><b>04 · Admin 处理咨询</b><div class="muted">Admin 可在客服收件箱选择玩家会话并回复；请确认当前选中的玩家与会话后再发送。</div></div></div>
     </section>
     <section class="panel">
-      <div class="sect-head"><h2>🔧 本次问题修复</h2></div>
-      <div class="listrow"><div><b>动态闪屏问题</b><div class="muted">取消每 0.5 秒连续插入两条记录的刷新方式，改为低频单条更新并分开刷新两个动态区域。</div></div></div>
+      <div class="sect-head"><h2>🧭 BOXÉ WORLD 升级路线</h2><span class="muted">持续推进</span></div>
+      <div class="listrow"><div><b>🏠 商城主页与发现体验</b><div class="muted">整理今日精选、热门盲盒、新品推荐与活动入口，让玩家更容易找到想要的内容。</div></div></div>
+      <div class="listrow"><div><b>🎁 收藏册与愿望清单</b><div class="muted">完善奖品收藏展示、收藏统计与心愿追踪，后续以真实仓库和奖品数据为准。</div></div></div>
+      <div class="listrow"><div><b>🏆 会员、签到与活动任务</b><div class="muted">整合等级进度、每日任务、连续签到和活动奖励，规则与领取状态保持可核对。</div></div></div>
+      <div class="listrow"><div><b>🛍️ 交易市场与订单体验</b><div class="muted">逐步完善商品分类、收藏、评价、成交记录及订单流程，交易数据必须来自实际业务记录。</div></div></div>
+      <div class="listrow"><div><b>📦 物流与 Admin 数据中心</b><div class="muted">改善物流追踪、库存提醒、订单汇总与后台经营数据查看，并严格区分玩家权限与管理员权限。</div></div></div>
+    </section>
+    <section class="panel" style="background:#fffaf5;border:1px solid #eee0d3">
+      <div class="sect-head"><h2>🔎 更新范围与说明</h2></div>
+      <p class="muted" style="line-height:1.85;margin:4px 0 10px">本次 v4.9.0 已落地的是客服前端稳定性处理与版本公告整理。上方升级路线属于后续开发方向，并不代表所有商城、收藏、优惠券、评价或后台分析功能已在本版开放。</p>
+      <p class="muted" style="line-height:1.85;margin:0">聊天体验仍受网络、云端服务和账号权限影响；本次代码检查不等同于真实玩家与 Admin 双账号实机验收。若遇到异常，请重新打开会话并向 Admin 提供出现问题的步骤。</p>
     </section>
     <section class="panel">
       <div class="sect-head"><h2>📚 历史更新记录</h2></div>
-      <div class="listrow"><div><b>v4.6.0 · 2026-12-31 09:56（GMT+8）</b><div class="muted">所有奖品生成独立出货编号；编号仅后台可见；发货限制按单件编号执行，不再按品类或名称整体封锁。</div></div></div>
-      <div class="listrow"><div><b>v4.5.9 · 2026-12-31 00:08（GMT+8）</b><div class="muted">全站页面排版统一优化；整理页面标题、卡片、表格、表单、独立奖池页、管理员界面和弹窗；改善手机端安全留白。</div></div></div>
-      <div class="listrow"><div><b>v4.5.8 · 2026-12-30 23:48（GMT+8）</b><div class="muted">修复首页出货动态与市场成交文字过浅；统一卡片、按钮和热门商品榜的对齐与间距。</div></div></div>
-      <div class="listrow"><div><b>v4.5.7 · 2026-12-30 23:48（GMT+8）</b><div class="muted">恢复橙色、白色与浅色系；保留主页原有排版和入口。</div></div></div>
-      <div class="listrow"><div><b>v4.5.6 · 2026-12-30 23:35（GMT+8）</b><div class="muted">修复在线更新提示无法关闭，增加独立关闭按钮并同步版本号。</div></div></div>
-      <div class="listrow"><div><b>v4.5.1 · 2026-12-30 21:54（GMT+8）</b><div class="muted">出货与市场动态分开局部刷新；主页新增最新公告入口；设置中心补齐更新历史。</div></div></div>
-      <div class="listrow"><div><b>v4.5.0 · 2026-12-30 21:48（GMT+8）</b><div class="muted">新增市场世界角色购买动态；市场动态持续滚动，且不影响真实余额、库存和订单。</div></div></div>
-      <div class="listrow"><div><b>v4.4.9 · 2026-12-30 21:38（GMT+8）</b><div class="muted">新增应用内更新公告中心、版本更新记录页、新版本首次进入自动公告弹窗与设置中心查看入口。</div></div></div>
-      <div class="listrow"><div><b>v4.4.7 及之前版本</b><div class="muted">此前版本持续进行功能维护、体验优化与问题修复。由于旧版本未逐条整理为公告，本页不补写未经核实的具体项目。</div></div></div>
+      <div class="listrow"><div><b>v4.8.22 · 2026-12-31</b><div class="muted">调整聊天入口按钮尺寸与文字，尝试统一主页快捷按钮的显示比例。</div></div></div>
+      <div class="listrow"><div><b>v4.8.20 · 2026-12-31</b><div class="muted">统一全站文字层级、卡片间距、按钮触控尺寸与手机窄屏适配；修复打印发货单相关脚本结构。</div></div></div>
+      <div class="listrow"><div><b>v4.8.6 · 2026-12-31</b><div class="muted">新增聊天中心，整合 AI 助手与 Admin 客服会话入口；玩家可建立客服咨询，Admin 可查看并回复。</div></div></div>
+      <div class="listrow"><div><b>v4.6.0 · 2026-12-31</b><div class="muted">奖品生成独立出货编号；编号仅后台可见；发货限制按单件编号执行。</div></div></div>
+      <div class="listrow"><div><b>v4.5.9 · 2026-12-31</b><div class="muted">全站页面排版统一优化，整理页面标题、卡片、表格、表单和手机端留白。</div></div></div>
+      <div class="listrow"><div><b>v4.4.9 · 2026-12-30</b><div class="muted">新增应用内更新公告中心、版本记录页与新版本首次进入公告弹窗。</div></div></div>
     </section>
     <div class="muted" style="text-align:center;font-size:11px;padding:4px 0 18px">BOXÉ WORLD · 每次正式更新将在此同步公告</div>
   </main>
-
   <main id="page-legal" class="page">
     <div class="page-title">📚 法律与政策中心</div>
     <section class="panel" style="background:linear-gradient(135deg,#fff8ef,#fff);border:1px solid #ead8bd">
@@ -2084,14 +2086,15 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-pap
 <div id="boxeReleaseModal" aria-hidden="true">
   <section class="brm-card" role="dialog" aria-modal="true" aria-labelledby="brmTitle">
     <button type="button" class="brm-close" id="boxeReleaseClose" aria-label="关闭更新公告">×</button>
-    <div class="brm-kicker">BOXÉ WORLD · WHAT'S NEW</div>
-    <h2 id="brmTitle">🎉 最新版本 v4.8.5</h2>
-    <div class="brm-date">更新日期：2026年12月31日<br>更新时间：13:55（马来西亚时间，GMT+8）</div>
-    <div class="brm-section"><b>🤖 Groq AI 助手（v4.7.9）</b><p>• 恢复 Groq 云端 AI，使用服务器端 Edge Function；Groq API Key 仅保存在 Supabase Secret，不写入网页或 GitHub。</p><p>• 使用现有 BOXÉ WORLD 登录会话验证，不迁移玩家账号、余额或存档；AI 仅提供规则说明，不执行充值、抽奖、发货或修改账户数据。</p><p>• 免费额度优先：请求限流，遇到供应商免费额度限制时暂停，不自动升级付费。AI 功能需要联网。</p></div>
-    <div class="brm-section"><b>✨ 新增功能</b><p>• 恢复 BOXÉ WORLD 原有柔和米白、香槟金与淡紫配色。</p><p>• 保留主页排版，更新品牌专属标语与真实 iPhone 17 Pro 产品照片。</p></div>
-    <div class="brm-section"><b>🛠️ 功能优化</b><p>• 恢复原始橙白浅色系配色；保留主页排版与导航；更新提示可手动关闭。</p><p>• 已签收订单锁定物流时间轴，不允许继续修改。</p></div>
-    <div class="brm-section"><b>🔧 问题修复与完整检查</b><p>• 修复发货单打印函数中的 HTML 字符串未闭合问题，避免主应用脚本解析失败。</p><p>• 将物流时间轴样式移回页面样式区，恢复正常加载。</p><p>• 恢复全站 JavaScript 自动语法检查，覆盖主应用、Groq AI、兼容 AI 文件与 worker.js。</p><p>• 修复 GitHub Pages 发布检查流程，确认本次网页发布成功。</p><p>• 防止同一件奖品重复提交有效发货申请，避免覆盖原物流进度；审核未通过后允许修正资料重新申请，并保留旧申请物流历史。</p><p>• 手机首页改为真实内容顺序调整：品牌横幅后立即显示分类、搜索和全部可抽盲盒；隐藏重复新品/限定区，快捷入口及社区内容移到盲盒之后。</p></div>
-    <div class="brm-actions"><button type="button" class="brm-secondary" id="boxeReleaseLater">稍后再看</button><button type="button" class="brm-primary" id="boxeReleaseGotIt">知道了</button></div>
+    <div class="brm-kicker">BOXÉ WORLD · OFFICIAL RELEASE</div>
+    <div style="font-size:11px;letter-spacing:3px;color:#a27b56;margin:12px 0 4px">A NEW CHAPTER BEGINS</div>
+    <h2 id="brmTitle">🎉 v4.9.0 · 体验焕新计划</h2>
+    <div class="brm-date">2026年12月31日 · 马来西亚时间（GMT+8）</div>
+    <div class="brm-section"><b>💬 Admin 客服稳定性强化</b><p>• 为客服请求加入超时保护，避免一直等待却没有反馈。</p><p>• 发送与建立会话期间增加操作锁，降低连续点击造成重复请求的情况。</p><p>• 切换会话时保护最新请求，减少旧消息覆盖当前对话。</p><p>• 增加载入、空会话、发送状态与错误提示；客服窗口打开时定期检查新消息。</p></div>
+    <div class="brm-section"><b>🔐 账号与资料安全</b><p>• 保留现有 BOXÉ WORLD 登录验证、客服接口与云端聊天记录。</p><p>• 本次不主动清空聊天历史，不修改玩家余额、积分、仓库或订单数据。</p></div>
+    <div class="brm-section"><b>🧭 接下来持续升级</b><p>• 商城主页：今日精选、热门盲盒、新品与活动发现。</p><p>• 收藏与会员：收藏册、愿望清单、等级、签到和任务奖励。</p><p>• 市场与后台：商品体验、订单评价、物流追踪、库存提醒和数据中心。</p></div>
+    <div class="brm-section"><b>ℹ️ 重要说明</b><p>本版已落地的重点是客服前端稳定性处理。其他列出的商城与社区项目属于后续开发路线，并非本版全部开放。聊天仍需网络与云端服务正常；代码检查通过不代表已完成双账号手机实机验收。</p></div>
+    <div class="brm-actions"><button type="button" class="brm-secondary" id="boxeReleaseLater">稍后再看</button><button type="button" class="brm-primary" id="boxeReleaseGotIt">查看完整更新</button></div>
   </section>
 </div>
 <div id="boxeUpdateNotice" role="status" aria-live="polite"><div class="bu-copy"><b>发现新版本</b><div id="boxeUpdateText">更新已准备好，刷新即可使用。</div></div><button type="button" id="boxeApplyUpdate">立即更新</button><button type="button" id="boxeUpdateDismiss" aria-label="关闭更新提示">×</button></div>
