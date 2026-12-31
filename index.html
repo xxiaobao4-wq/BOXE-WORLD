@@ -6538,9 +6538,12 @@ document.addEventListener('click', function(e) {
       const wheel=document.getElementById('bwLuckyWheel'),btn=document.getElementById('bwWheelSpin'),out=document.getElementById('bwWheelResult');
       if(!wheel||!btn||!out||btn.disabled)break;
       btn.disabled=true;out.textContent='好运正在转动…';
-      const stop=(Math.floor(Math.random()*8)*45)+360*5+Math.floor(Math.random()*45);
-      wheel.style.transform='rotate('+stop+'deg)';
-      setTimeout(()=>{out.textContent='✨ 本次互动结果：'+['惊喜','好运','闪耀','收藏','幸运','神秘','特别','再来'][Math.floor(Math.random()*8)]+'！';btn.disabled=false;},4350);
+      const labels=['惊喜','好运','闪耀','收藏','幸运','神秘','特别','再来'];
+      const picked=Math.floor(Math.random()*labels.length),current=Number(wheel.dataset.rotation)||0;
+      const target=(360-(picked*45+22.5)+360)%360;
+      const stop=current+360*5+((target-(current%360)+360)%360);
+      wheel.dataset.rotation=String(stop);wheel.style.transform='rotate('+stop+'deg)';
+      setTimeout(()=>{out.textContent='✨ 本次互动结果：'+labels[picked]+'！';btn.disabled=false;},4350);
       break;
     }
     case 'treasureOpen': {
