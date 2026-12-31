@@ -6053,8 +6053,8 @@ document.addEventListener('click', function(e) {
     case 'editNick': openEditNick(); break;
     case 'saveNick': saveNick(); break;
     case 'logout': doLogout().catch(err => { console.error('退出登录失败', err); toast('退出登录失败，请再试一次'); }); break;
-    case 'stashTab': stashTab = el.dataset.tab; renderStash(); break;
-    case 'stashTabSelect': if(el.value&&el.value!=='more'){stashTab=el.value;renderStash();} break;
+    case 'stashTab': stashTab = el.dataset.tab; renderStash(); updateNotificationDots(); break;
+    case 'stashTabSelect': if(el.value&&el.value!=='more'){stashTab=el.value;renderStash();updateNotificationDots();} break;
     case 'exportDrawStats': exportDrawStats(); break;
     case 'zoomInventoryCard': { const u=U(); const it=u&&u.inventory.find(x=>x.uid===el.dataset.uid); if(it)openCardZoom(it); break; }
     case 'toggleItemLock': { const u=U(),it=u&&u.inventory.find(x=>x.uid===el.dataset.uid);if(it){it.locked=!it.locked;persistNow();openItemSheet(it.uid);toast(it.locked?'已锁定收藏，防止误出售':'已解锁收藏');}break; }
