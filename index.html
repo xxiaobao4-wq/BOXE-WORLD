@@ -1264,6 +1264,7 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-pap
           <button class="outline" data-act="nav" data-page="me" style="padding:12px 4px;display:flex;flex-direction:column;gap:5px"><span style="font-size:22px">📩</span><b style="font-size:11px">邮件奖励</b></button>
           <button class="outline" data-act="nav" data-page="freedraw" style="padding:12px 4px;display:flex;flex-direction:column;gap:5px"><span style="font-size:22px">🎟️</span><b style="font-size:11px">幸运号码</b></button>
           <button class="outline" data-act="nav" data-page="world" style="padding:12px 4px;display:flex;flex-direction:column;gap:5px"><span style="font-size:22px">🌍</span><b style="font-size:11px">世界</b></button>
+          <button class="outline" data-act="nav" data-page="shipping" style="padding:12px 4px;display:flex;flex-direction:column;gap:5px"><span style="font-size:22px">📦</span><b style="font-size:11px">物流中心</b></button>
         </div>
       </div>
     </section>
@@ -1399,6 +1400,7 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-pap
       <div class="cloud-sync-row"><div><b>☁️ 云端存档状态</b><div class="muted" id="meCloudStatus">正在检查云端连接…</div></div><button class="outline" data-act="manualCloudSync">立即同步</button></div>
       <div class="listrow" data-act="openSecurityCenter" style="cursor:pointer"><div><b>🛡️ 安全中心</b><div class="muted">账号保护、登录会话与数据安全检查</div></div><b>›</b></div>
       <div class="listrow" data-act="openStorageCenter" style="cursor:pointer"><div><b>💾 存储中心</b><div class="muted">查看空间占用、检查缓存与安全清理</div></div><b>›</b></div>
+      <div class="listrow" data-act="nav" data-page="shipping" style="cursor:pointer"><div><b>📦 物流中心</b><div class="muted">查看发货申请、快递进度与签收状态</div></div><b>查看 ›</b></div>
       <div class="listrow" data-act="nav" data-page="updates" style="cursor:pointer"><div><b>📢 更新公告</b><div class="muted">查看新增功能、优化内容与问题修复</div></div><b>查看 ›</b></div>
       <div class="listrow" data-act="checkAppUpdate" style="cursor:pointer">
         <div><b>🔄 在线版本更新</b><div class="muted" id="appVersionLabel">当前版本 v4.2.0 · 点击检查更新</div></div>
@@ -1440,6 +1442,8 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-pap
       <div class="listrow" data-act="nav" data-page="about"><div><b>ℹ️ 关于 BOXÉ WORLD</b><div class="muted">平台介绍、版本信息与更新说明</div></div><b>›</b></div>
     </section>
   </main>
+
+  <main id="page-shipping" class="page"><div class="page-title">📦 物流中心</div><div class="muted" style="margin:-4px 0 12px">集中追踪已提交发货申请的奖品订单</div><section id="shippingCenterSummary" class="panel" style="margin-bottom:12px"></section><section id="shippingCenterList"></section></main>
 
   <main id="page-updates" class="page">
     <div class="page-title">📢 BOXÉ WORLD 更新公告</div>
@@ -3488,9 +3492,8 @@ function renderStashItems() {
   } else {
     body = `<div class="stash-grid">${list.map(it => { const isSel = selected.has(it.uid); const poolLabel=POOL_MAP[it.poolId]?.name||it.poolId||''; return `<div class="itemcard ${batchMode && isSel ? 'sel' : ''}" data-act="item" data-uid="${esc(it.uid)}" data-stash-search="${esc((it.name||'')+' '+poolLabel+' '+(it.rarity||''))}">${batchMode ? `<div class="selbox">${isSel ? '✓' : ''}</div>` : ''}<div class="iart">${artImg(it)}</div><div class="iname">${esc(it.name)}</div><div class="irar" style="color:${rarityColor(it.rarity)}">${it.locked||(()=>{const pr=findPrizeRecordForItem(u,it);return !!(pr&&pr.shipping&&pr.shipping.requestedAt);})()?'🔒 ':''}${it.rarity}</div>${it.drawCode||it.drawNo?'<div style="font-size:10px;color:#9a7444;font-weight:800;letter-spacing:.6px;margin-top:3px">NO. '+esc(it.drawCode||String(it.drawNo).padStart(7,'0'))+'</div>':''}<div class="ival">◆ ${fmt(it.value)}</div></div>`; }).join('')}</div>`;
   }
-  const shippingOrders=(u.inventory||[]).map(it=>({it,pr:findPrizeRecordForItem(u,it)})).filter(x=>x.pr&&x.pr.shipping&&x.pr.shipping.requestedAt).sort((a,b)=>Number(b.pr.shipping.updatedAt||b.pr.shipping.requestedAt||0)-Number(a.pr.shipping.updatedAt||a.pr.shipping.requestedAt||0));
-  const shippingPanel=shippingOrders.length?'<div class="panel" style="margin:0 0 14px;padding:14px"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><b>📦 我的发货订单</b><span class="muted">'+shippingOrders.length+' 笔</span></div>'+shippingOrders.map(({it,pr})=>{const sh=pr.shipping||{};return '<div class="stash-shipping-order"><div class="stash-shipping-top"><b>'+esc(it.name||pr.item||'奖品')+'</b><b class="stash-shipping-status">'+esc(sh.status||'待审核')+'</b></div><div class="muted stash-shipping-meta">'+(sh.carrier?'快递：'+esc(sh.carrier):'等待管理员安排快递')+(sh.trackingNo?' · 单号：'+esc(sh.trackingNo):'')+'</div><div class="muted stash-shipping-meta">最近更新：'+esc(timeStr(sh.updatedAt||sh.requestedAt))+'</div>'+'<button type="button" class="outline" style="width:100%;padding:10px 12px;margin-top:9px;border-radius:12px;background:#fffaf5;border-color:#ead7c8;color:#9b593b;font-weight:800" data-act="toggleShipmentTimeline">查看物流详情　⌄</button><div class="stash-shipping-timeline" hidden>'+renderShippingTimeline(sh,false,'',0,it.uid)+'</div>'+(['已发货','运输中','派送中'].includes(sh.status)?'<button class="primary" style="width:100%;padding:11px;border-radius:12px;margin-top:10px" data-act="confirmShipmentReceived" data-uid="'+esc(it.uid)+'">✓ 确认已收到奖品</button>':sh.status==='已签收'?'<div class="admin-mini" style="margin-top:9px;color:#28734b;font-weight:800">✓ 玩家已确认签收 · '+esc(timeStr(sh.receivedAt||sh.updatedAt))+'</div>':'')+'</div>';}).join('')+'</div>':'';
-  $('#stashBody').innerHTML = head + '<div class="stash-filter-panel">'+filters+'</div>' + batchbar + shippingPanel + body;
+
+  $('#stashBody').innerHTML = head + '<div class="stash-filter-panel">'+filters+'</div>' + batchbar + body;
 }
 
 function renderCollectionStats(){
@@ -3919,7 +3922,7 @@ function openItemSheet(uid) {
   const u = U(); const it = u.inventory.find(x => x.uid === uid);
   if (!it) { toast('物品不存在'); return; }
   const pool = POOL_MAP[it.poolId];
-  const prizeRecord=findPrizeRecordForItem(u,it),ship=prizeRecord&&prizeRecord.shipping||{};const shippingPanel=prizeRecord?`<div class="ship-status-card"><b>📦 奖品配送</b><div class="muted" style="margin-top:4px">${esc(ship.status||'待发货')}${ship.carrier?' · '+esc(ship.carrier):''}${ship.trackingNo?' · '+esc(ship.trackingNo):''}</div>${ship.requestedAt?`<div class="muted" style="margin-top:5px">收件人：${esc(ship.recipient||'')} · ${esc(ship.phone||'')}</div><div class="muted">地址：${esc([ship.country,ship.state,ship.city,ship.postcode,ship.address].filter(Boolean).join(' '))}</div>${ship.carrier?`<div class="muted">快递：${esc(ship.carrier)} · 单号：${esc(ship.trackingNo||'')}</div>`:''}<button type="button" class="outline" style="width:100%;padding:12px;margin-top:12px;border-radius:13px;background:#fffaf4;border-color:#ead8c8;color:#a15a37;font-weight:850" data-act="toggleShipmentTimeline">查看物流详情　⌄</button><div class="stash-shipping-timeline" hidden>${renderShippingTimeline(ship,false,'',0,uid)}</div>${['已发货','运输中','派送中'].includes(ship.status)?'<button class="primary" style="width:100%;padding:13px;border-radius:13px;margin-top:12px" data-act="confirmShipmentReceived" data-uid="'+esc(uid)+'">✓ 确认已收到奖品</button>':ship.status==='已签收'?'<div class="admin-mini" style="margin-top:10px;color:#28734b;font-weight:800">✓ 已由玩家确认签收 · '+esc(timeStr(ship.receivedAt||ship.updatedAt))+'</div>':''}`:'<button class="primary" style="width:100%;padding:12px;border-radius:13px;margin-top:10px" data-act="openShipmentRequest" data-uid="'+esc(uid)+'">申请发货</button>'}</div>`:'';
+  const prizeRecord=findPrizeRecordForItem(u,it),ship=prizeRecord&&prizeRecord.shipping||{};const shippingPanel=prizeRecord?(ship.requestedAt?'<button type="button" class="outline" style="width:100%;padding:11px;margin-top:12px;border-radius:13px" data-act="nav" data-page="shipping">📦 查看物流中心 · '+esc(ship.status||'待审核')+'</button>':'<button class="primary" style="width:100%;padding:12px;border-radius:13px;margin-top:10px" data-act="openShipmentRequest" data-uid="'+esc(uid)+'">申请发货</button>'):'';
   openSheet(`<div class="sheet-head"><div><h2>${esc(it.name)}</h2></div><button class="close" data-act="closeSheet">×</button></div><div style="display:flex;gap:14px;margin-top:14px;align-items:center"><div class="iicon" style="width:74px;height:74px;border-radius:20px">${artImg(it)}</div><div style="flex:1"><div class="vip-badge" style="background:${rarityColor(it.rarity)};font-size:11px">${rarityLabel(it.rarity)}</div><div class="muted" style="margin-top:7px">来自 ${pool ? esc(pool.name) : it.poolId}</div><div class="muted">获得时间 ${timeStr(it.ts)}</div></div></div>${shippingPanel}<div class="oddsbox" style="margin-top:16px"><div class="listrow" style="cursor:default"><span>稀有度</span><b style="color:${rarityColor(it.rarity)}">${rarityLabel(it.rarity)}</b></div><div class="listrow" style="cursor:default"><span>回收价值</span><b class="cost">◆ ${fmt(it.value)}</b></div><div class="listrow" style="cursor:default"><span>所属系列</span><b>${pool ? esc(pool.name) : '—'}</b></div></div><div class="notice">♻️ 回收 = 奖品价值 1:1 兑换为水晶（RM1 = ◆1）。${it.locked?' 此物品已锁定，解锁后才能出售或回收。':''}</div><button class="outline" style="width:100%;padding:12px;border-radius:14px;margin-top:12px" data-act="toggleItemLock" data-uid="${esc(uid)}">${it.locked?'🔓 解锁收藏':'🔒 锁定收藏'}</button><button class="primary" style="width:100%;padding:15px;border-radius:16px;margin-top:10px" data-act="confirmRecycle" data-uid="${esc(uid)}" ${it.locked?'disabled':''}>回收获得 ◆ ${fmt(it.value)} 水晶</button>`);
 }
 function confirmRecycle(uid) {
@@ -5250,7 +5253,7 @@ async function worldClaimAllMessages(){
 }
 
 
-const PAGES = ['home', 'mall', 'stash', 'wallet', 'me', 'level', 'mail', 'settings', 'updates', 'legal', 'about', 'security', 'storage', 'freedraw', 'world', 'scratch'];
+const PAGES = ['home', 'mall', 'stash', 'wallet', 'me', 'level', 'mail', 'settings', 'updates', 'legal', 'about', 'security', 'storage', 'freedraw', 'world', 'scratch', 'shipping'];
 function navGroupFor(page){
   if(page==='home')return 'home';
   if(['mall','scratch','freedraw'].includes(page))return 'mall';
@@ -5409,6 +5412,15 @@ async function securityChangePassword(){
   catch(e){console.error('修改密码失败',e);toast('修改密码失败：'+String(e.message||e).slice(0,80));}
 }
 
+function renderShippingCenter(){
+  const u=U();if(!u)return;
+  const orders=(u.inventory||[]).map(it=>({it,pr:findPrizeRecordForItem(u,it)})).filter(x=>x.pr&&x.pr.shipping&&x.pr.shipping.requestedAt).sort((a,b)=>Number(b.pr.shipping.updatedAt||b.pr.shipping.requestedAt||0)-Number(a.pr.shipping.updatedAt||a.pr.shipping.requestedAt||0));
+  const summary=document.getElementById('shippingCenterSummary'),list=document.getElementById('shippingCenterList');
+  if(summary)summary.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div class="eyebrow">BOXÉ DELIVERY SERVICE</div><b style="font-size:18px">我的发货订单</b><div class="muted" style="margin-top:4px">仅显示你已经提交申请的奖品</div></div><div style="font-size:27px;font-weight:950;color:#b76b3e">'+orders.length+'<small style="font-size:11px;display:block;text-align:center;color:#9b887b">笔订单</small></div></div>';
+  if(!list)return;
+  if(!orders.length){list.innerHTML='<div class="panel" style="padding:30px 18px;text-align:center"><div style="font-size:38px">📦</div><b style="display:block;margin-top:8px">暂时没有发货订单</b><div class="muted" style="margin-top:5px">从仓库奖品详情提交发货申请后，会在这里显示。</div><button class="outline" data-act="nav" data-page="stash" style="margin-top:14px;padding:11px 18px">前往仓库</button></div>';return;}
+  list.innerHTML=orders.map(({it,pr})=>{const sh=pr.shipping||{},uid=esc(it.uid),status=String(sh.status||'待审核'),sent=['已发货','运输中','派送中'].includes(status),done=status==='已签收';return '<article class="panel ship-status-card shipment-order-card" style="padding:14px;margin-bottom:12px"><div style="display:flex;align-items:flex-start;gap:11px"><div class="iicon" style="width:58px;height:58px;flex:0 0 58px;border-radius:15px">'+artImg(it)+'</div><div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><b>'+esc(it.name||pr.item||'奖品')+'</b><b class="stash-shipping-status" style="white-space:nowrap">'+esc(status)+'</b></div><div class="muted" style="font-size:11px;margin-top:5px">申请时间：'+esc(timeStr(sh.requestedAt))+'</div><div class="muted" style="font-size:11px;margin-top:4px">'+(sh.carrier?'快递：'+esc(sh.carrier):'等待管理员安排快递')+(sh.trackingNo?' · 单号：'+esc(sh.trackingNo):'')+'</div></div></div><div style="display:flex;gap:8px;margin-top:12px"><button type="button" class="outline" style="flex:1;padding:11px;border-radius:12px;background:#fffaf5;border-color:#ead8c8;color:#9b593b;font-weight:850" data-act="toggleShipmentTimeline">查看物流详情　⌄</button>'+(sent?'<button class="primary" style="flex:1;padding:11px;border-radius:12px" data-act="confirmShipmentReceived" data-uid="'+uid+'">确认已收到</button>':done?'<span style="flex:1;text-align:center;padding:10px;color:#28734b;font-weight:800">✓ 已签收</span>':'')+'</div><div class="stash-shipping-timeline" hidden>'+renderShippingTimeline(sh,false,'',0,it.uid)+'</div></article>';}).join('');
+}
 function renderPage(page) {
   const u = U(); if (!u) return; updateTop();
   if (page !== 'home' && !$('#poolPage')?.classList.contains('show')) stopAiActivityTimers();
@@ -5418,6 +5430,7 @@ function renderPage(page) {
   else if (page === 'wallet') renderWallet();
   else if (page === 'security') renderSecurityCenter();
   else if (page === 'storage') renderStorageCenter();
+  else if (page === 'shipping') renderShippingCenter();
   else if (page === 'me') { renderMe(); renderWorld(); }
   else if (page === 'level' || page === 'settings') renderMe();
   else if (page === 'updates') { /* 更新公告为静态版本记录 */ }
@@ -6129,7 +6142,7 @@ document.addEventListener('click', function(e) {
     case 'openShipmentRequest': openShipmentRequest(el.dataset.uid); break;
     case 'submitShipmentRequest': submitShipmentRequest(el.dataset.uid); break;
     case 'confirmShipmentReceived': confirmShipmentReceived(el.dataset.uid); break;
-    case 'toggleShipmentTimeline': { const card=el.closest('.stash-shipping-order,.ship-status-card'); const detail=card&&card.querySelector('.stash-shipping-timeline'); if(detail){ const opening=detail.hidden; detail.hidden=!opening; el.textContent=opening?'收起物流详情　⌃':'查看物流详情　⌄'; } break; }
+    case 'toggleShipmentTimeline': { const card=el.closest('.shipment-order-card'); const detail=card&&card.querySelector('.stash-shipping-timeline'); if(detail){ const opening=detail.hidden; detail.hidden=!opening; el.textContent=opening?'收起物流详情　⌃':'查看物流详情　⌄'; } break; }
     case 'askShipmentAI': { const u=U(); const it=(u&&u.inventory||[]).find(x=>x.uid===el.dataset.uid); const pr=it&&findPrizeRecordForItem(u,it); const sh=pr&&pr.shipping; if(!it||!sh){toast('找不到这笔发货订单');break;} const ev=(Array.isArray(sh.events)?sh.events:[]).map(x=>timeStr(x.ts)+'｜'+(x.status||'物流更新')+'｜'+(x.note||'')).join('\n'); const prompt='请根据以下 BOXÉ WORLD 订单页面已有的物流资料，用简体中文简短解释目前进度、下一步通常会发生什么，以及是否有资料矛盾。不要编造快递实时位置、预计送达时间或任何未提供的状态；如需实时追踪，请提醒用户以快递公司官方查询为准。\n奖品：'+(it.name||pr.item||'奖品')+'\n当前状态：'+(sh.status||'待审核')+'\n快递公司：'+(sh.carrier||'尚未填写')+'\n运单号：'+(sh.trackingNo||'尚未填写')+'\n物流节点：\n'+(ev||'暂无物流节点'); if(window.boxeLocalAI&&typeof window.boxeLocalAI.ask==='function')window.boxeLocalAI.ask(prompt);else toast('AI 助手尚未加载，请刷新后重试'); break; }
     case 'adminAddRankRow': adminAddRankRow(); break;
     case 'adminRemoveRankRow': el.closest('.rank-admin-row')?.remove(); refreshAdminRankNumbers(); break;
