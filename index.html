@@ -1309,6 +1309,51 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-pap
   #page-home .pool-grid .pool-info{padding:8px!important}
 }
 </style>
+<style id="boxe-mobile-nav-repair-485">
+/* v4.8.5: repair duplicated and overflowing mobile navigation */
+@media(max-width:700px){
+  #page-home .home-primary-nav{display:none!important}
+  #app nav.nav{
+    position:fixed!important;left:0!important;right:0!important;bottom:0!important;
+    transform:none!important;width:100%!important;max-width:none!important;
+    display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
+    align-items:stretch!important;justify-content:initial!important;gap:2px!important;
+    box-sizing:border-box!important;margin:0!important;
+    padding:6px 5px calc(6px + env(safe-area-inset-bottom))!important;
+    min-height:64px!important;height:auto!important;
+    border-radius:16px 16px 0 0!important;
+    background:rgba(255,255,255,.98)!important;
+    border:1px solid #f0e4dc!important;border-bottom:0!important;
+    box-shadow:0 -4px 18px rgba(90,62,45,.10)!important;
+    z-index:999!important;overflow:visible!important;
+  }
+  #app nav.nav>button{
+    display:flex!important;position:relative!important;
+    flex:initial!important;width:100%!important;min-width:0!important;max-width:none!important;
+    min-height:48px!important;height:48px!important;margin:0!important;padding:4px 1px!important;
+    flex-direction:column!important;align-items:center!important;justify-content:center!important;
+    gap:3px!important;border:0!important;border-radius:10px!important;
+    background:transparent!important;color:#8b817c!important;
+    font-size:10px!important;line-height:1.15!important;font-weight:800!important;
+    white-space:nowrap!important;overflow:visible!important;
+  }
+  #app nav.nav>button .ico{
+    display:block!important;max-width:none!important;font-size:19px!important;
+    line-height:1!important;overflow:visible!important;
+  }
+  #app nav.nav>button.active{
+    background:#fff0e6!important;color:#d85d32!important;
+  }
+  #app nav.nav>button.active .ico{color:#d85d32!important}
+  #app nav.nav>button .bw-nav-dot{position:absolute!important;top:3px!important;right:calc(50% - 17px)!important}
+  body{padding-bottom:0!important}
+}
+@media(max-width:360px){
+  #app nav.nav{gap:0!important;padding-left:3px!important;padding-right:3px!important}
+  #app nav.nav>button{font-size:9px!important}
+  #app nav.nav>button .ico{font-size:18px!important}
+}
+</style>
 </head>
 <body>
 
@@ -1399,7 +1444,7 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-pap
 
     <section class="panel" data-act="nav" data-page="updates" style="margin:10px 0 12px;padding:12px 14px!important;border:1px solid #ead8bd;background:linear-gradient(110deg,#fff8eb,#fff 68%,#faf4ff);cursor:pointer">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
-        <div style="min-width:0"><div class="eyebrow">LATEST RELEASE · v4.8.4</div><b style="display:block;color:#634d68;font-size:13px;margin:3px 0">📢 最新更新公告</b><small class="muted">Groq 云端 AI 接入 · 修复发货单打印脚本 · 全站脚本检查恢复</small></div>
+        <div style="min-width:0"><div class="eyebrow">LATEST RELEASE · v4.8.5</div><b style="display:block;color:#634d68;font-size:13px;margin:3px 0">📢 最新更新公告</b><small class="muted">Groq 云端 AI 接入 · 修复发货单打印脚本 · 全站脚本检查恢复</small></div>
         <b style="color:#9a7aab;white-space:nowrap">查看 ›</b>
       </div>
     </section>
@@ -1977,7 +2022,7 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-pap
   <section class="brm-card" role="dialog" aria-modal="true" aria-labelledby="brmTitle">
     <button type="button" class="brm-close" id="boxeReleaseClose" aria-label="关闭更新公告">×</button>
     <div class="brm-kicker">BOXÉ WORLD · WHAT'S NEW</div>
-    <h2 id="brmTitle">🎉 最新版本 v4.8.4</h2>
+    <h2 id="brmTitle">🎉 最新版本 v4.8.5</h2>
     <div class="brm-date">更新日期：2026年12月31日<br>更新时间：13:55（马来西亚时间，GMT+8）</div>
     <div class="brm-section"><b>🤖 Groq AI 助手（v4.7.9）</b><p>• 恢复 Groq 云端 AI，使用服务器端 Edge Function；Groq API Key 仅保存在 Supabase Secret，不写入网页或 GitHub。</p><p>• 使用现有 BOXÉ WORLD 登录会话验证，不迁移玩家账号、余额或存档；AI 仅提供规则说明，不执行充值、抽奖、发货或修改账户数据。</p><p>• 免费额度优先：请求限流，遇到供应商免费额度限制时暂停，不自动升级付费。AI 功能需要联网。</p></div>
     <div class="brm-section"><b>✨ 新增功能</b><p>• 恢复 BOXÉ WORLD 原有柔和米白、香槟金与淡紫配色。</p><p>• 保留主页排版，更新品牌专属标语与真实 iPhone 17 Pro 产品照片。</p></div>
@@ -6609,7 +6654,7 @@ function renderAdminSheet(tab){
  
 /* ========= 在线版本检查（仅更新网页，不改动玩家存档） ========= */
 (function boxeOnlineUpdater(){
-  const APP_VERSION='4.8.4';
+  const APP_VERSION='4.8.5';
   const MANIFEST_URL='./version.json';
   const label=()=>document.getElementById('appVersionLabel');
   let updateReady=false;
