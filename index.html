@@ -1617,9 +1617,10 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-pap
     <button type="button" class="outline" data-act="openReleaseAnnouncement" style="width:100%;margin:0 0 12px;padding:12px;border-radius:13px">🔔 重新打开本次更新弹窗</button>
     <section class="panel" style="background:linear-gradient(135deg,#fff4e7,#fff);border:1px solid #ead8bd">
       <div class="eyebrow">BOXÉ WORLD · RELEASE NOTES</div>
-      <h2 style="font-size:21px;margin:7px 0">版本 v4.7.6</h2>
-      <p style="line-height:1.8;margin:10px 0 0">v4.7.6：收藏页面重新排版：筛选按钮改为自动换行，奖品卡片改为双列大卡片，图片与文字放大；主要操作按钮加高加宽。物流订单只在独立物流中心显示，主页和设置均可进入。</p>
+      <h2 style="font-size:21px;margin:7px 0">版本 v4.8.6</h2>
+      <p style="line-height:1.8;margin:10px 0 0">v4.8.6：新增聊天中心，整合 Groq AI 助手与 Admin 客服会话；聊天入口固定放在「我的－快捷功能」，不再悬浮遮挡页面。玩家可建立客服会话并查看 Admin 回复，Admin 可查看玩家会话并回复。</p>
       <div class="muted">更新日期：2026年12月31日　｜　更新时间：2026-12-31（马来西亚时间，GMT+8）</div>
+      <p style="line-height:1.8;margin:10px 0 0">本次同时保留原有 AI 助手入口功能，并增加云端客服消息接口；玩家身份由旧 BOXÉ WORLD 登录会话验证，Admin 身份由旧项目 boxe_admins 表核验。聊天记录存放在独立 AI 项目，不修改余额、积分、仓库或订单。</p>
       <p style="line-height:1.8;margin:10px 0 0">修正发货订单列表：后台只显示玩家已经提交的发货申请，不再混入全部奖品的出货编号清单；未申请的奖品不会显示为订单。申请识别只依据真实提交时间，默认物流状态不会被误判为申请。</p>
     </section>
     <section class="panel">
@@ -6708,7 +6709,7 @@ function renderAdminSheet(tab){
   setInterval(()=>{if(document.visibilityState==='visible')check(true);},60000);
 })();
 </script>
-<script src="./boxe-groq-ai.js?v=202612311245"></script>
+<script src="./boxe-groq-ai.js?v=202612311430"></script>
 
 <style id="boxe-premium-notice-refresh">
 /* Premium notice dialog refinement */
