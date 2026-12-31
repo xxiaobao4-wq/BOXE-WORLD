@@ -1276,7 +1276,7 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-pap
 
     <section class="panel" data-act="nav" data-page="updates" style="margin:10px 0 12px;padding:12px 14px!important;border:1px solid #ead8bd;background:linear-gradient(110deg,#fff8eb,#fff 68%,#faf4ff);cursor:pointer">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
-        <div style="min-width:0"><div class="eyebrow">LATEST RELEASE · v4.6.0</div><b style="display:block;color:#634d68;font-size:13px;margin:3px 0">📢 最新更新公告</b><small class="muted">修复首页动态文字显示 · 统一卡片排版 · 更新公告版本同步</small></div>
+        <div style="min-width:0"><div class="eyebrow">LATEST RELEASE · v4.6.5</div><b style="display:block;color:#634d68;font-size:13px;margin:3px 0">📢 最新更新公告</b><small class="muted">发货申请审核流程升级 · 订单价值统计与明细 · 审核状态锁定</small></div>
         <b style="color:#9a7aab;white-space:nowrap">查看 ›</b>
       </div>
     </section>
@@ -1438,12 +1438,12 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-pap
     <button type="button" class="outline" data-act="openReleaseAnnouncement" style="width:100%;margin:0 0 12px;padding:12px;border-radius:13px">🔔 重新打开本次更新弹窗</button>
     <section class="panel" style="background:linear-gradient(135deg,#fff4e7,#fff);border:1px solid #ead8bd">
       <div class="eyebrow">BOXÉ WORLD · RELEASE NOTES</div>
-      <h2 style="font-size:21px;margin:7px 0">版本 v4.6.0</h2>
+      <h2 style="font-size:21px;margin:7px 0">版本 v4.6.5</h2>
       <div class="muted">更新日期：2026年12月31日　｜　更新时间：09:56（马来西亚时间，GMT+8）</div>
-      <p style="line-height:1.8;margin:10px 0 0">每件中奖奖品新增独立出货编号，编号只显示在管理员后台；管理员可按单件编号限制或解除发货，限制不影响同名称、同品类的其他奖品；玩家端不显示出货编号，原有申请发货与物流流程保留。</p>
+      <p style="line-height:1.8;margin:10px 0 0">发货订单只在玩家实际提交申请后生成；管理员先审核通过或审核未通过，未审核订单不能跳过审核直接发货，未通过必须填写原因。后台增加申请订单数、各状态数量、申请奖品总值、审核通过总值和已发货总值；每笔订单显示奖品价值、申请时间与后台出货编号。已签收及审核未通过订单锁定。</p>
     </section>
     <section class="panel">
-      <div class="sect-head"><h2>✨ 本次新增</h2><span class="vip-badge">NEW</span></div>
+      <div class="sect-head"><h2>✨ 本次新增</h2><span class="vip-badge">NEW</span></div><div class="listrow"><div><b>📦 发货订单审核机制</b><div class="muted">只有玩家提交申请才生成订单；管理员审核通过后才可进入备货及物流处理，审核未通过需填写原因。</div></div></div><div class="listrow"><div><b>💰 发货订单价值明细</b><div class="muted">后台按申请、审核通过、已发货分别统计奖品总价值，并在每笔订单显示奖品价值、申请时间及出货编号。</div></div></div>
       <div class="listrow"><div><b>🔥 热门商品榜</b><div class="muted">主页汇总当前上架商品，优先展示有成交记录及近期上架的商品，可直接查看商品详情。</div></div></div>
       <div class="listrow"><div><b>🏆 成就荣誉墙快捷入口</b><div class="muted">主页增加社区入口，可直接进入世界中心查看成就与排行榜。</div></div></div>
       <div class="listrow"><div><b>🔔 消息通知中心快捷入口</b><div class="muted">主页增加消息中心入口，集中查看奖励邮件及市场交易通知。</div></div></div>
@@ -6426,7 +6426,7 @@ function renderAdminSheet(tab){
  
 /* ========= 在线版本检查（仅更新网页，不改动玩家存档） ========= */
 (function boxeOnlineUpdater(){
-  const APP_VERSION='4.6.4';
+  const APP_VERSION='4.6.5';
   const MANIFEST_URL='./version.json';
   const label=()=>document.getElementById('appVersionLabel');
   let updateReady=false;
