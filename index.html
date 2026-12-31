@@ -1883,9 +1883,9 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-pap
   <section class="brm-card" role="dialog" aria-modal="true" aria-labelledby="brmTitle">
     <button type="button" class="brm-close" id="boxeReleaseClose" aria-label="关闭更新公告">×</button>
     <div class="brm-kicker">BOXÉ WORLD · WHAT'S NEW</div>
-    <h2 id="brmTitle">🎉 最新版本 v4.7.3</h2>
+    <h2 id="brmTitle">🎉 最新版本 v4.7.7</h2>
     <div class="brm-date">更新日期：2026年12月31日<br>更新时间：09:58（马来西亚时间，GMT+8）</div>
-    <div class="brm-section"><b>🤖 本地 AI 助手（v4.7.3）</b><p>• 新增 Qwen 2.5 0.5B Q8 浏览器本地 AI 助手；首次使用需联网下载模型，后续优先使用本机缓存。</p><p>• 不调用 Groq 或付费 AI API；模型回答仅供参考，余额、抽奖、订单与风控仍以系统数据和规则为准。</p><p>• 新增极速回答模式：回答长度进一步缩短至最多48个新 token、减少聊天上下文；显示当前使用 WebGPU 或 WASM。仓库发货订单的物流时间轴默认收起，点击「查看物流详情」才展开，避免遮挡奖品列表。</p></div>
+    <div class="brm-section"><b>🤖 Groq AI 助手（v4.7.7）</b><p>• 恢复 Groq 云端 AI，使用服务器端 Edge Function；Groq API Key 仅保存在 Supabase Secret，不写入网页或 GitHub。</p><p>• 使用现有 BOXÉ WORLD 登录会话验证，不迁移玩家账号、余额或存档；AI 仅提供规则说明，不执行充值、抽奖、发货或修改账户数据。</p><p>• 免费额度优先：请求限流，遇到供应商免费额度限制时暂停，不自动升级付费。AI 功能需要联网。</p></div>
     <div class="brm-section"><b>✨ 新增功能</b><p>• 恢复 BOXÉ WORLD 原有柔和米白、香槟金与淡紫配色。</p><p>• 保留主页排版，更新品牌专属标语与真实 iPhone 17 Pro 产品照片。</p></div>
     <div class="brm-section"><b>🛠️ 功能优化</b><p>• 恢复原始橙白浅色系配色；保留主页排版与导航；更新提示可手动关闭。</p><p>• 已签收订单锁定物流时间轴，不允许继续修改。</p></div>
     <div class="brm-section"><b>🔧 问题修复</b><p>• 修复快速连点购买时缺少确认后状态复核的问题。</p><p>• 修正红点判断与刷新时机，避免已处理事项残留红点或未领取事项漏提示。</p><p>• 我的入口同步提示未领取等级奖励；市场入口同步提示未读邮件。</p></div>
@@ -2686,6 +2686,7 @@ const BOXE_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_4g5d-laPPuRQrLxuBjsEaA_WpG
 const boxeSupabase = (window.supabase && window.supabase.createClient)
   ? window.supabase.createClient(BOXE_SUPABASE_URL, BOXE_SUPABASE_PUBLISHABLE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } })
   : null;
+window.boxeSupabase = boxeSupabase;
 let boxeAuthUser = null;
 let boxeCloudAdmin = false;
 let boxeCloudReady = false;
