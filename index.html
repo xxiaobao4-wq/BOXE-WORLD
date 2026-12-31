@@ -3886,7 +3886,7 @@ function closeSheet() {
 }
 
 /* ========= 物品 / 回收 ========= */
-function findPrizeRecordForItem(u,it){return (u&&Array.isArray(u.prizeRecords)?u.prizeRecords:[]).find(p=>p&&(String(p.inventoryUid||'')===String(it.uid)||(!p.inventoryUid&&String(p.drawCode||'')===String(it.drawCode||'')&&String(p.item||'')===String(it.name||''))));}
+function findPrizeRecordForItem(u,it){if(!u||!it)return null;const rows=Array.isArray(u.prizeRecords)?u.prizeRecords:[];const uid=String(it.uid||'');if(uid){const exact=rows.find(p=>p&&String(p.inventoryUid||'')===uid);if(exact)return exact;}const code=String(it.drawCode||'');if(code){const exact=rows.find(p=>p&&String(p.drawCode||'')===code&&String(p.itemId||'')===String(it.itemId||'')&&String(p.poolId||'')===String(it.poolId||''));if(exact)return exact;}return null;}
 function ensureShipmentCodes(){const seen=new Set();Object.entries(DB.users||{}).forEach(([account,user])=>{if(!user||!Array.isArray(user.prizeRecords))return;user.prizeRecords.forEach((pr,index)=>{if(!pr)return;if(!pr.shipping||typeof pr.shipping!=='object')pr.shipping={status:'待发货',carrier:'',trackingNo:'',events:[]};let code=String(pr.shipmentNo||'').trim();if(!code){const raw=String(pr.id||('LEGACY'+account+index)).replace(/[^a-z0-9]/gi,'').toUpperCase().slice(-14)||String(index+1);code='BX-'+raw;}if(seen.has(code)){let n=2,base=code;while(seen.has(base+'-'+n))n++;code=base+'-'+n;}seen.add(code);pr.shipmentNo=code;const inv=(user.inventory||[]).find(it=>String(it.uid||'')===String(pr.inventoryUid||''))||(!pr.inventoryUid?(user.inventory||[]).slice().reverse().find(it=>String(it.drawCode||'')===String(pr.drawCode||'')&&String(it.name||'')===String(pr.item||'')):null);if(inv){inv.shipmentNo=code;if(!pr.inventoryUid)pr.inventoryUid=inv.uid;}});});}
 
 function isShipmentRequested(u,it){const pr=findPrizeRecordForItem(u,it);return !!(pr&&pr.shipping&&(pr.shipping.requestedAt||pr.shipping.status||pr.shipping.events&&pr.shipping.events.length));}
@@ -4775,19 +4775,21 @@ function stageSkip() { const p=currentStagePool, r=currentStageResults; if(!p ||
 async function stageSell(){
   const u=U(), results=Array.isArray(currentStageResults)?currentStageResults:[];
   if(!u||!results.length){toast('没有可出售的开盒奖品');return;}
-  const invNow=Array.isArray(u.inventory)?u.inventory:[];
-  const blocked=results.filter(result=>{const it=invNow.find(x=>String(x.name||'')===String(result.name||'')&&String(x.poolId||'')===String(result.poolId||currentStagePool?.id||''));return it&&isShipmentRequested(u,it);});
-  if(blocked.length){toast('本次奖品包含已申请发货的物品，已阻止出售');return;}
+  const inv=Array.isArray(u.inventory)?u.inventory:[], used=new Set(), matched=[];
+  // 每件奖品按唯一抽奖编号匹配，不能按名称/品类判断发货锁定。
+  for(const result of results){
+    const code=String(result.drawCode||'');
+    let idx=code?inv.findIndex((it,i)=>!used.has(i)&&String(it.drawCode||'')===code):-1;
+    if(idx<0&&result.uid)idx=inv.findIndex((it,i)=>!used.has(i)&&String(it.uid||'')===String(result.uid));
+    if(idx<0&&result.drawNo)idx=inv.findIndex((it,i)=>!used.has(i)&&Number(it.drawNo)===Number(result.drawNo)&&String(it.poolId||'')===String(result.poolId||currentStagePool?.id||''));
+    if(idx<0){toast('出售失败：无法唯一对应本次抽出的奖品，物品已保留');return;}
+    used.add(idx);matched.push({idx,item:inv[idx]});
+  }
+  if(matched.some(x=>isShipmentRequested(u,x.item))){toast('本次抽出的奖品中有同一件已申请发货，其他独立编号不受影响');return;}
   const total=results.reduce((sum,it)=>sum+(Number(it.value)||0),0);
   const ok=await customConfirm('确认出售奖品',`出售本次 ${results.length} 件奖品，将获得 ◆ ${fmt(total)} 水晶。`, '确认出售','保留奖品');
   if(!ok)return;
-  const inv=Array.isArray(u.inventory)?u.inventory:[], remove=[];
-  for(const result of results){
-    const idx=inv.findIndex((it,i)=>!remove.includes(i)&&String(it.name||'')===String(result.name||'')&&String(it.poolId||'')===String(result.poolId||currentStagePool?.id||''));
-    if(idx>=0)remove.push(idx);
-  }
-  if(remove.length!==results.length){toast('出售失败：仓库奖品匹配不完整，奖品已保留');return;}
-  remove.sort((a,b)=>b-a).forEach(i=>inv.splice(i,1));
+  matched.map(x=>x.idx).sort((x,y)=>y-x).forEach(i=>inv.splice(i,1));
   u.balance=(Number(u.balance)||0)+total;
   addRecord(u,'sell','盲盒奖品直接出售 · '+results.length+'件',total);
   persistNow();renderStash();updateTop();toast('奖品已出售，水晶到账 ◆ '+fmt(total));stageDone();
