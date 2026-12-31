@@ -1461,7 +1461,7 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-pap
 
     <section class="panel" data-act="nav" data-page="updates" style="margin:10px 0 12px;padding:12px 14px!important;border:1px solid #ead8bd;background:linear-gradient(110deg,#fff8eb,#fff 68%,#faf4ff);cursor:pointer">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
-        <div style="min-width:0"><div class="eyebrow">LATEST RELEASE · v4.8.14</div><b style="display:block;color:#634d68;font-size:13px;margin:3px 0">📢 最新更新公告</b><small class="muted">主页所有非盲盒模块统一移到上方 · 全部盲盒、新品、限定专区集中放在最底部</small></div>
+        <div style="min-width:0"><div class="eyebrow">LATEST RELEASE · v4.8.15</div><b style="display:block;color:#634d68;font-size:13px;margin:3px 0">📢 最新更新公告</b><small class="muted">主页严格按指定顺序排列：品牌、六个快捷入口、分类、公告、出货动态、市场成交、热门商品榜、社区、搜索、收藏中心；三个盲盒专区统一放最底部</small></div>
         <b style="color:#9a7aab;white-space:nowrap">查看 ›</b>
       </div>
     </section>
@@ -3631,26 +3631,32 @@ function renderHome() {
   $('#homeNew').innerHTML = nw.map(poolCard).join('');
   $('#homeLimit').innerHTML = lim.map(poolCard).join('');
 
-  // Mobile home order: hero + shortcuts first, every non-box module above, all blind-box sections last.
+  // Mobile home order: exact requested sequence, with collection center before all box sections.
   const home = document.getElementById('page-home');
   if (home && window.matchMedia('(max-width: 680px)').matches) {
-    const directSections = Array.from(home.children).filter(el =>
-      el.matches('section') && !el.classList.contains('hero')
-    );
-    const hero = Array.from(home.children).find(el => el.matches('.home-brand-hero'));
-    const shortcut = directSections.find(el => el.id === 'homeQuickLinks' || el.querySelector('[data-page="wallet"]'));
-    const allBoxesSection = directSections.find(el => el.querySelector('#homeHot'));
-    const newSection = directSections.find(el => el.querySelector('#homeNew'));
-    const limitedSection = directSections.find(el => el.querySelector('#homeLimit'));
-    const boxSections = [allBoxesSection, newSection, limitedSection].filter(Boolean);
-    const otherSections = directSections.filter(el =>
-      el !== shortcut && !boxSections.includes(el)
-    );
-    // 顺序：品牌 → 快捷入口 → 所有其他主页模块 → 全部盲盒/新品/限定。
-    const ordered = [hero, shortcut, ...otherSections, ...boxSections].filter(Boolean);
+    const sections = Array.from(home.children).filter(el => el.matches('section'));
+    const pick = test => sections.find(test);
+    const hero = pick(el => el.matches('.home-brand-hero'));
+    const shortcuts = pick(el => el.id === 'homeQuickLinks');
+    const categories = pick(el => !!el.querySelector('#cats'));
+    const updates = pick(el => el.matches('[data-page="updates"]'));
+    const shipment = pick(el => el.getAttribute('aria-label') === '最新出货动态');
+    const market = pick(el => el.getAttribute('aria-label') === '最新市场成交');
+    const hotMarket = pick(el => !!el.querySelector('#homeHotMarket'));
+    const community = pick(el => el.textContent.includes('社区中心'));
+    const search = pick(el => !!el.querySelector('#searchInput'));
+    const collection = pick(el => !!el.querySelector('.collect-hub'));
+    const allBoxes = pick(el => !!el.querySelector('#homeHot'));
+    const newBoxes = pick(el => !!el.querySelector('#homeNew'));
+    const limitedBoxes = pick(el => !!el.querySelector('#homeLimit'));
+    const boxSections = [allBoxes, newBoxes, limitedBoxes].filter(Boolean);
+    const mainOrder = [hero, shortcuts, categories, updates, shipment, market, hotMarket, community, search, collection];
+    const used = new Set([...mainOrder, ...boxSections].filter(Boolean));
+    const remaining = sections.filter(el => !used.has(el));
+    const ordered = [...mainOrder, ...remaining, ...boxSections].filter(Boolean);
     ordered.forEach(el => home.appendChild(el));
-    if (newSection) newSection.hidden = false;
-    if (limitedSection) limitedSection.hidden = false;
+    if (newBoxes) newBoxes.hidden = false;
+    if (limitedBoxes) limitedBoxes.hidden = false;
   }
 }
 
