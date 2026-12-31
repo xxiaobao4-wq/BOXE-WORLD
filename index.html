@@ -1461,7 +1461,7 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-pap
 
     <section class="panel" data-act="nav" data-page="updates" style="margin:10px 0 12px;padding:12px 14px!important;border:1px solid #ead8bd;background:linear-gradient(110deg,#fff8eb,#fff 68%,#faf4ff);cursor:pointer">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
-        <div style="min-width:0"><div class="eyebrow">LATEST RELEASE · v4.8.11</div><b style="display:block;color:#634d68;font-size:13px;margin:3px 0">📢 最新更新公告</b><small class="muted">主页所有主要模块整体上移 · 快捷入口紧跟品牌横幅 · 手机页面间距压缩</small></div>
+        <div style="min-width:0"><div class="eyebrow">LATEST RELEASE · v4.8.12</div><b style="display:block;color:#634d68;font-size:13px;margin:3px 0">📢 最新更新公告</b><small class="muted">盲盒区固定移至主页最底部 · 其他主页模块全部排在盲盒上方 · 手机间距优化</small></div>
         <b style="color:#9a7aab;white-space:nowrap">查看 ›</b>
       </div>
     </section>
@@ -3644,13 +3644,14 @@ function renderHome() {
     if (hero && catsSection && searchSection && allBoxesSection) {
       const shortcut = Array.from(home.querySelectorAll(':scope > .section')).find(el => el.querySelector('[data-page="wallet"]'));
       let anchor = hero.nextSibling;
-      // 手机主页顺序：品牌横幅 → 快捷入口 → 分类 → 搜索 → 全部盲盒，避免快捷入口被推到页面最底部。
-      [shortcut, catsSection, searchSection, allBoxesSection].filter(Boolean).forEach(el => {
+      // 手机主页顺序：品牌横幅 → 快捷入口 → 分类 → 搜索 → 其他主页内容 → 全部盲盒（固定放最底部）。
+      [shortcut, catsSection, searchSection].filter(Boolean).forEach(el => {
         home.insertBefore(el, anchor);
         anchor = el.nextSibling;
       });
       if (newSection) newSection.hidden = true;
       if (limitedSection) limitedSection.hidden = true;
+      if (allBoxesSection) home.appendChild(allBoxesSection);
     }
   }
 }
@@ -6687,7 +6688,7 @@ function renderAdminSheet(tab){
  
 /* ========= 在线版本检查（仅更新网页，不改动玩家存档） ========= */
 (function boxeOnlineUpdater(){
-  const APP_VERSION='4.8.11';
+  const APP_VERSION='4.8.12';
   const MANIFEST_URL='./version.json';
   const label=()=>document.getElementById('appVersionLabel');
   let updateReady=false;
