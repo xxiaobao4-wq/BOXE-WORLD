@@ -5092,6 +5092,9 @@ async function stageSell(){
   const total=results.reduce((sum,it)=>sum+(Number(it.value)||0),0);
   const ok=await customConfirm('确认出售奖品',`出售本次 ${results.length} 件奖品，将获得 ◆ ${fmt(total)} 水晶。`, '确认出售','保留奖品');
   if(!ok)return;
+  const okAgain=await customConfirm('再次确认出售',`最后确认：出售这 ${results.length} 件奖品，到账 ◆ ${fmt(total)} 水晶。此操作无法撤回。`,'确定出售','取消出售');
+  if(!okAgain)return;
+  if(U()!==u){toast('账号状态已变化，已取消出售');return;}
   matched.map(x=>x.idx).sort((x,y)=>y-x).forEach(i=>inv.splice(i,1));
   u.balance=(Number(u.balance)||0)+total;
   addRecord(u,'sell','盲盒奖品直接出售 · '+results.length+'件',total);
@@ -5862,7 +5865,7 @@ function initScratchTouchLayer(canvas){
   canvas.style.touchAction='none';canvas.style.pointerEvents='auto';canvas.style.position='absolute';canvas.style.inset='0';canvas.style.width='100%';canvas.style.height='100%';canvas.style.zIndex='5';
   canvas.addEventListener('pointerdown',start,{passive:false});canvas.addEventListener('pointermove',move,{passive:false});canvas.addEventListener('pointerup',end,{passive:false});canvas.addEventListener('pointercancel',end,{passive:false});
 }
-async function scratchSell(){const u=U();if(!u||!scratchPendingPrize)return;const pending=scratchPendingPrize.slice(),amount=pending.reduce((a,x)=>a+Number(x.value||0),0);const ok=await customConfirm('再次确认出售奖励',`请再次确认出售本次刮刮乐的 ${pending.length} 件奖励，获得 ◆ ${fmt(amount)} 水晶。出售后无法放回仓库。`,'确认出售','放入仓库');if(!ok)return;if(!U()||scratchPendingPrize!==scratchPendingPrize)return;u.balance=Number(u.balance||0)+amount;addRecord(u,'sell','刮刮乐奖励出售 · '+pending.length+'件',amount);scratchPendingPrize=null;persistNow();toast('奖励已出售，水晶到账 ◆'+fmt(amount));scratchClose();}
+async function scratchSell(){const u=U();if(!u||!scratchPendingPrize)return;const source=scratchPendingPrize,pending=source.slice(),amount=pending.reduce((a,x)=>a+Number(x.value||0),0);const ok=await customConfirm('再次确认出售奖励',`请再次确认出售本次刮刮乐的 ${pending.length} 件奖励，获得 ◆ ${fmt(amount)} 水晶。出售后无法放回仓库。`,'确认出售','放入仓库');if(!ok)return;if(U()!==u||scratchPendingPrize!==source)return;u.balance=Number(u.balance||0)+amount;addRecord(u,'sell','刮刮乐奖励出售 · '+pending.length+'件',amount);scratchPendingPrize=null;persistNow();toast('奖励已出售，水晶到账 ◆'+fmt(amount));scratchClose();}
 function scratchStore(){const u=U();if(!u||!scratchPendingPrize)return;u.inventory=Array.isArray(u.inventory)?u.inventory:[];scratchPendingPrize.forEach(x=>u.inventory.push({...x,rarity:'刮刮乐奖品',value:Number(x.value||0)}));addRecord(u,'prize','刮刮乐奖品入仓 · '+scratchPendingPrize.length+'件',0);scratchPendingPrize=null;persistNow();toast('奖品已放入仓库');scratchClose();}
 function scratchClose(){const stage=document.getElementById('scratchStage');if(stage){stage.classList.remove('show','revealing','revealed','win-big');stage.querySelectorAll('.scratch-touch-layer,.scratch-reveal-now').forEach(x=>x.remove());}scratchTouchDone=false;renderScratch();updateTop();}
 
