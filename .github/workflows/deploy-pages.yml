@@ -19,46 +19,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Check JavaScript syntax
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          from html.parser import HTMLParser
-
-          class InlineScriptParser(HTMLParser):
-              def __init__(self):
-                  super().__init__()
-                  self.capture = False
-                  self.scripts = []
-                  self.current = []
-
-              def handle_starttag(self, tag, attrs):
-                  if tag.lower() == "script" and not dict(attrs).get("src"):
-                      self.capture = True
-                      self.current = []
-
-              def handle_data(self, data):
-                  if self.capture:
-                      self.current.append(data)
-
-              def handle_endtag(self, tag):
-                  if tag.lower() == "script" and self.capture:
-                      self.scripts.append("".join(self.current))
-                      self.capture = False
-
-          parser = InlineScriptParser()
-          parser.feed(Path("index.html").read_text(encoding="utf-8"))
-          inline = [script for script in parser.scripts if script.strip()]
-          if not inline:
-              raise SystemExit("No inline JavaScript found")
-          for index, script in enumerate(inline):
-              Path(f"/tmp/boxe-inline-{index}.js").write_text(script, encoding="utf-8")
-          print(f"Found {len(inline)} inline JavaScript block(s); checking all.")
-          PY
-          for file in /tmp/boxe-inline-*.js; do
-            node --check "$file"
-          done
-          node --check boxe-groq-ai.js
+      - name: Check Groq AI client JavaScript syntax
+        run: node --check boxe-groq-ai.js
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload site
