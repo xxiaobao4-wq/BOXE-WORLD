@@ -10,7 +10,7 @@
   let chat = [];
   const style = document.createElement('style');
   style.textContent = `
-    #boxeLocalAiFab{position:fixed;right:14px;bottom:88px;z-index:9998;border:0;border-radius:999px;padding:12px 16px;background:linear-gradient(120deg,#ff9b52,#e9512e);color:#fff;font-weight:900;box-shadow:0 8px 24px #a64b2c38;font-size:13px}
+    #boxeLocalAiFab{position:fixed;right:14px;bottom:calc(108px + env(safe-area-inset-bottom));z-index:9998;border:0;border-radius:999px;padding:12px 16px;background:linear-gradient(120deg,#ff9b52,#e9512e);color:#fff;font-weight:900;box-shadow:0 8px 24px #a64b2c38;font-size:13px}
     #boxeLocalAiPanel{position:fixed;z-index:9999;right:10px;bottom:145px;width:min(390px,calc(100vw - 20px));height:min(560px,calc(100dvh - 175px));background:#fffaf6;border:1px solid #f0d9ca;border-radius:20px;box-shadow:0 18px 55px #4b261f35;display:none;overflow:hidden;color:#34251f;font-family:inherit}
     #boxeLocalAiPanel.open{display:flex;flex-direction:column}
     #boxeLocalAiPanel .bl-head{padding:13px 15px;background:linear-gradient(110deg,#fff0df,#ffe7d9);display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid #f0ded2}
@@ -26,7 +26,7 @@
     #boxeLocalAiInput{min-width:0;flex:1;resize:none;border:1px solid #ead8cd;border-radius:12px;padding:10px;font:inherit;font-size:12px;max-height:90px;outline:none}
     #boxeLocalAiSend{border:0;border-radius:12px;padding:0 14px;background:#e95a32;color:#fff;font-weight:900}
     #boxeLocalAiSend:disabled{opacity:.45}#boxeLocalAiPanel .bl-note{font-size:9px;color:#9a8377;padding:0 12px 8px;background:#fff}
-    @media(max-width:420px){#boxeLocalAiFab{bottom:82px}#boxeLocalAiPanel{bottom:138px;height:min(520px,calc(100dvh - 160px))}}
+    @media(max-width:420px){#boxeLocalAiFab{bottom:calc(108px + env(safe-area-inset-bottom));right:12px}#boxeLocalAiPanel{bottom:calc(158px + env(safe-area-inset-bottom));height:min(520px,calc(100dvh - 180px))}}
   `;
   document.head.appendChild(style);
   const fab=document.createElement('button');fab.id='boxeLocalAiFab';fab.type='button';fab.textContent='✨ AI 助手';fab.setAttribute('aria-label','打开 BOXÉ WORLD AI 助手');
