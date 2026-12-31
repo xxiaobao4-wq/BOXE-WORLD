@@ -3579,9 +3579,11 @@ function renderHome() {
     const newSection = Array.from(home.querySelectorAll(':scope > .section')).find(el => el.querySelector('#homeNew'));
     const limitedSection = Array.from(home.querySelectorAll(':scope > .section')).find(el => el.querySelector('#homeLimit'));
     if (hero && catsSection && searchSection && allBoxesSection) {
-      [catsSection, searchSection, allBoxesSection].forEach(el => home.insertBefore(el, hero.nextSibling));
-      home.insertBefore(searchSection, allBoxesSection);
-      home.insertBefore(allBoxesSection, null);
+      let anchor = hero.nextSibling;
+      [catsSection, searchSection, allBoxesSection].forEach(el => {
+        home.insertBefore(el, anchor);
+        anchor = el.nextSibling;
+      });
       if (newSection) newSection.hidden = true;
       if (limitedSection) limitedSection.hidden = true;
       const shortcut = Array.from(home.querySelectorAll(':scope > .section')).find(el => el.querySelector('[data-page="wallet"]'));
