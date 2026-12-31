@@ -1384,13 +1384,6 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-pap
 #page-home #homeQuickLinks{margin:7px 10px 9px!important}
 @media(max-width:390px){#page-home .home-brand-hero{padding:11px 12px!important;min-height:124px!important}#page-home .home-brand-hero h1{font-size:17px!important;max-width:69%!important}#page-home .home-brand-hero p{font-size:9px!important;max-width:69%!important}#page-home .home-brand-hero .hero-art{width:78px!important;height:86px!important}}
 </style>
-<style id="boxe-home-lifted-actions-4817">
-/* v4.8.17：社区及收藏中心的功能按钮集中到品牌横幅下方 */
-#page-home #homeLiftedActions{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:3px!important}
-#page-home #homeLiftedActions button{display:flex!important;align-items:center!important;justify-content:center!important;min-width:0!important;min-height:42px!important;padding:5px 2px!important;border-radius:9px!important;font-size:9px!important;line-height:1.2!important;white-space:normal!important;overflow-wrap:anywhere!important}
-#page-home #homeLiftedActions button.home-lifted-action{margin:0!important}
-@media(max-width:390px){#page-home #homeLiftedActions{grid-template-columns:repeat(4,minmax(0,1fr))!important}#page-home #homeLiftedActions button{min-height:40px!important;font-size:8px!important}}
-</style>
 </head>
 <body>
 
@@ -1468,7 +1461,7 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-pap
 
     <section class="panel" data-act="nav" data-page="updates" style="margin:10px 0 12px;padding:12px 14px!important;border:1px solid #ead8bd;background:linear-gradient(110deg,#fff8eb,#fff 68%,#faf4ff);cursor:pointer">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
-        <div style="min-width:0"><div class="eyebrow">LATEST RELEASE · v4.8.17</div><b style="display:block;color:#634d68;font-size:13px;margin:3px 0">📢 最新更新公告</b><small class="muted">本次把社区与收藏中心的功能按钮集中搬到品牌横幅下方，手机端小尺寸分栏显示</small></div>
+        <div style="min-width:0"><div class="eyebrow">LATEST RELEASE · v4.8.16</div><b style="display:block;color:#634d68;font-size:13px;margin:3px 0">📢 最新更新公告</b><small class="muted">主页严格按指定顺序排列：品牌、六个快捷入口、分类、公告、出货动态、市场成交、热门商品榜、社区、搜索、收藏中心；三个盲盒专区统一放最底部</small></div>
         <b style="color:#9a7aab;white-space:nowrap">查看 ›</b>
       </div>
     </section>
@@ -3640,31 +3633,6 @@ function renderHome() {
   $('#homeNew').innerHTML = nw.map(poolCard).join('');
   $('#homeLimit').innerHTML = lim.map(poolCard).join('');
 
-  // v4.8.17：把主页下方分散的功能按钮集中搬到品牌横幅下方快捷区。
-  const quickHost = document.querySelector('#homeQuickLinks .panel > div');
-  if (quickHost) {
-    let extra = document.getElementById('homeLiftedActions');
-    if (!extra) {
-      extra = document.createElement('div');
-      extra.id = 'homeLiftedActions';
-      extra.setAttribute('aria-label','更多快捷功能');
-      extra.style.cssText = 'display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;margin-top:3px';
-      quickHost.parentElement.appendChild(extra);
-    }
-    const homeSections = Array.from(document.querySelectorAll('#page-home > section'));
-    const community = homeSections.find(el => el.textContent.includes('社区中心'));
-    const collection = homeSections.find(el => !!el.querySelector('.collect-hub'));
-    [community, collection].filter(Boolean).forEach(section => {
-      const buttons = Array.from(section.querySelectorAll('button[data-act]'));
-      buttons.forEach(btn => {
-        btn.classList.add('home-lifted-action');
-        extra.appendChild(btn);
-      });
-      if (buttons.length) section.hidden = true;
-    });
-  }
-
-  // Mobile home order：品牌第一，全部功能按钮紧跟其后，动态分类与内容再往下。
   const home = document.getElementById('page-home');
   if (home && window.matchMedia('(max-width: 680px)').matches) {
     const sections = Array.from(home.children).filter(el => el.matches('section'));
