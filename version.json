@@ -1,4 +1,4 @@
 {
-  "version": "4.7.7",
-  "notes": "恢复 Groq 云端 AI 助手：通过 Supabase Edge Function 在服务器端调用 Groq，API Key 仅保存在 Supabase Secret，不写入网页或 GitHub；使用现有 BOXÉ WORLD 登录会话验证，不迁移账号与存档；免费额度优先，达到供应商限制时暂停，不自动升级付费。AI 仅提供规则说明，不执行充值、抽奖、发货或修改账户数据。更新日期：2026-12-31（马来西亚时间 GMT+8）。"
+  "version": "4.7.8",
+  "notes": "BOXÉ WORLD 全站检查与修复：修复发货单打印函数中未闭合的 HTML 字符串，恢复主应用脚本解析；将物流时间轴 CSS 放回页面样式区；恢复 GitHub Pages 自动检查主应用、Groq AI、兼容 AI 文件和 worker.js 的 JavaScript 语法；Groq 云端 AI 使用服务器端 Supabase Edge Function，API Key 仅保存在 Supabase Secret，使用现有登录会话验证，不迁移账号与存档；免费额度优先，达到供应商限制时暂停，不自动升级付费。更新日期：2026-12-31（马来西亚时间 GMT+8）。"
 }
