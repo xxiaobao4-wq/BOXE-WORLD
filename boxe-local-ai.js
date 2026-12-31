@@ -131,13 +131,13 @@
     const pending = addMessage('assistant','正在启动本地模型…');
     try {
       const pipe = await loadModel();
-      setStatus('正在本机生成回答…');
-      pending.textContent = '正在思考…';
+      setStatus('正在本机生成回答…已启用快速回答模式');
+      pending.textContent = '正在快速整理答案…';
       const messages = [
         {role:'system',content:'你是 BOXÉ WORLD 的中文游戏助手。使用简体中文，回答简洁、友善。只解释平台一般规则和操作流程；不得声称已执行充值、扣款、抽奖、发货、修改余额或订单。不要索取密码、验证码、API密钥或完整支付资料。遇到余额、中奖概率、订单状态、物流、账号权限等具体账户数据问题，说明需要以 BOXÉ WORLD 页面实时显示为准，不要编造。小模型可能出错，遇到不确定内容要明确说不确定。'},
-        ...chat.slice(-8)
+        ...chat.slice(-4)
       ];
-      const output = await pipe(messages, { max_new_tokens: 160, do_sample: true, temperature: 0.65, repetition_penalty: 1.08 });
+      const output = await pipe(messages, { max_new_tokens: 88, do_sample: false, repetition_penalty: 1.05 });
       const generated = output && output[0] && output[0].generated_text;
       let answer = '';
       if (Array.isArray(generated)) {
