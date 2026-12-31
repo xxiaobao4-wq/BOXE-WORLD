@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#fff2ed">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>BOXÉ WORLD 4.9.2 · 高级潮玩收藏平台</title>
+<title>BOXÉ WORLD 4.9.5 · 高级潮玩收藏平台</title>
 <style>
 :root{
   --red:#d84315;
@@ -4315,6 +4315,11 @@ function renderRechargeSheet() {
       <div style="background:#fff;border-radius:12px;padding:9px"><b style="color:#d64a29">交易明细</b><div class="muted" style="font-size:11px">每笔充值有独立订单编号</div></div>
       <div style="background:#fff;border-radius:12px;padding:9px"><b style="color:#d64a29">游戏模式</b><div class="muted" style="font-size:11px">充值后水晶将计入账户余额</div></div></div>
       </div><div class="oddsbox"><b style="font-size:14px">选择付款方式</b><div id="rechargeMethodGrid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px">${methods.map(m => `<button class="pay-tab ${st.method === m.id ? 'active' : ''}" style="position:relative;display:flex;align-items:center;gap:10px;text-align:left;padding:12px 10px;border:1px solid ${st.method===m.id?'#d84a2a':'#eee0d7'};border-radius:15px;background:${st.method===m.id?'#fff2eb':'#fff'};min-height:72px" data-act="pickMethod" data-m="${m.id}"><span style="width:35px;height:35px;flex:0 0 35px;border-radius:11px;display:grid;place-items:center;background:${m.color}18;color:${m.color};font-size:20px">${m.icon}</span><span style="min-width:0;display:flex;flex-direction:column;gap:3px"><b style="font-size:12px;color:#382b25">${m.name}</b><small style="font-size:10px;color:#98877e">${m.sub}</small></span><span class="method-check" style="position:absolute;right:7px;top:6px;color:#d84a2a;font-weight:900;${st.method===m.id?'':'display:none'}">✓</span></button>`).join('')}</div></div>
+      <div class="oddsbox" style="margin-top:14px;border:1px solid #ead8bc;background:linear-gradient(135deg,#fffaf0,#fff4e8)">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span style="font-size:20px">🎟️</span><div><b style="font-size:14px">兑换充值码</b><div class="muted" style="font-size:11px">输入 Admin 发给你的代码，余额自动到账</div></div></div>
+        <div style="display:flex;gap:8px;align-items:center"><input class="inp" id="boxeRedeemCodeInput" style="margin:0;flex:1;min-width:0;text-transform:uppercase" autocomplete="off" autocapitalize="characters" placeholder="输入兑换码"><button class="primary" style="padding:12px 15px;border-radius:13px;white-space:nowrap" data-act="redeemCodeNow">立即兑换</button></div>
+        <div class="muted" style="font-size:10.5px;margin-top:8px">兑换金额由后台设定；每个账号及兑换码的使用次数会由云端核验。</div>
+      </div>
       <button class="primary" id="rechargeNext" style="width:100%;padding:15px;border-radius:16px;margin-top:5px" data-act="rechargeNext" ${(!amt || !(amt.rm > 0)) ? 'disabled' : ''}>${(!amt || !(amt.rm > 0)) ? (st.method === 'usdt' ? '请输入 USDT 数量' : '请先选择充值金额') : (st.method === 'usdt' ? '确认订单 · USDT ' + fmt(amt.usdt) : '确认订单 · RM ' + fmt(amt.rm))}</button>`);
     bindCustomRechargeInput(); bindUsdtAmountInput();
   } else if (st.step === 'checkout') {
@@ -4553,6 +4558,97 @@ async function processRechargePayment() {
 }
 function finishRecharge() { clearRechargeTimer(); rechargeState._paying = false; closeSheet(); }
 
+
+
+/* ========= 云端充值兑换码：玩家兑换 + Admin 管理 ========= */
+async function redeemCodeNow(){
+  const input=$('#boxeRedeemCodeInput'), code=String(input&&input.value||'').trim().toUpperCase();
+  if(!code){toast('请先输入兑换码');return;}
+  if(!boxeSupabase||!boxeAuthUser||boxeOfflineMode){toast('请先登录在线云端账号，再兑换充值码');return;}
+  if(window.__boxeRedeeming)return;
+  window.__boxeRedeeming=true;
+  const button=document.querySelector('[data-act="redeemCodeNow"]');
+  if(button){button.disabled=true;button.textContent='核验中…';}
+  try{
+    await boxeCloudWriteQueue;
+    const {data,error}=await boxeSupabase.rpc('boxe_redeem_code',{p_code:code});
+    if(error)throw error;
+    const old=DB.users[DB.current]||{};
+    const fresh=await boxeLoadUserState(DB.current,old);
+    if(!fresh)throw new Error('兑换已处理，但重新读取云端余额失败；请刷新后核对钱包');
+    DB.users[DB.current]=fresh;
+    writeLS();
+    try{queueIDBSave(JSON.parse(JSON.stringify(DB)));}catch(e){}
+    closeSheet();renderPage(curPage);updateTop();
+    if($('#poolPage')&&$('#poolPage').classList.contains('show'))renderPoolPage();
+    toast('兑换成功！已到账 ◆'+fmt(data&&data.amount||0));
+  }catch(e){
+    console.warn('BOXE redeem failed',e);
+    toast(String(e&&e.message||'兑换失败，请检查代码后重试').replace(/^.*?: /,'').slice(0,130));
+  }finally{
+    window.__boxeRedeeming=false;
+    if(button){button.disabled=false;button.textContent='立即兑换';}
+  }
+}
+async function loadAdminRedeemCodes(){
+  const host=$('#adminRedeemCodeList');if(!host)return;
+  if(!isAdmin(U())||!boxeSupabase){host.innerHTML='<div class="admin-mini">需要有效的云端 Admin 会话。</div>';return;}
+  host.innerHTML='<div class="admin-mini" style="padding:12px 0">正在读取…</div>';
+  try{
+    const {data,error}=await boxeSupabase.rpc('boxe_admin_list_redeem_codes');
+    if(error)throw error;
+    const rows=Array.isArray(data)?data:[];
+    host.innerHTML=rows.length?rows.map(c=>{
+      const status=c.status==='active'?'使用中':c.status==='paused'?'已暂停':'已作废';
+      const type=c.code_type==='single'?'单次专属':'多人通用';
+      const exp=c.expires_at?timeStr(Date.parse(c.expires_at)):'长期有效';
+      return `<div style="padding:13px 0;border-bottom:1px solid #f0e4dc">
+        <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><b style="font-size:15px;letter-spacing:.5px;overflow-wrap:anywhere">${esc(c.code)}</b><b style="color:${c.status==='active'?'#27865d':'#a58b7c'}">${status}</b></div>
+        <div class="admin-mini" style="margin:5px 0">到账 ◆${fmt(c.amount)} · ${type} · 已兑换 ${c.used_count}/${c.max_uses}</div>
+        <div class="admin-mini">指定账号：${esc(c.assigned_username||'不限')} · 有效期：${esc(exp)}</div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:9px">
+          <button class="outline" data-act="adminRedeemCodeStatus" data-id="${esc(c.id)}" data-status="${c.status==='active'?'paused':'active'}">${c.status==='active'?'暂停':'恢复'}</button>
+          ${c.status==='revoked'?'':`<button class="danger" data-act="adminRedeemCodeStatus" data-id="${esc(c.id)}" data-status="revoked">作废</button>`}
+        </div></div>`;
+    }).join(''):'<div class="admin-mini" style="padding:16px 0">目前还没有兑换码。</div>';
+  }catch(e){host.innerHTML='<div class="admin-mini" style="color:#c34b32">读取失败：'+esc(e&&e.message||'云端请求失败')+'</div>';}
+}
+async function adminCreateRedeemCode(){
+  if(!isAdmin(U())||!boxeSupabase){toast('当前账号没有云端 Admin 权限');return;}
+  const amount=Number($('#adminRedeemAmount')&&$('#adminRedeemAmount').value);
+  const type=$('#adminRedeemType')&&$('#adminRedeemType').value||'single';
+  const maxUses=Math.max(1,Math.floor(Number($('#adminRedeemMaxUses')&&$('#adminRedeemMaxUses').value)||1));
+  const code=String($('#adminRedeemCode')&&$('#adminRedeemCode').value||'').trim().toUpperCase();
+  const username=String($('#adminRedeemUsername')&&$('#adminRedeemUsername').value||'').trim();
+  const expiryValue=$('#adminRedeemExpiry')&&$('#adminRedeemExpiry').value;
+  if(!(amount>0)||!Number.isFinite(amount)){toast('请输入有效的兑换金额');return;}
+  let expiresAt=null;if(expiryValue){const d=new Date(expiryValue);if(!Number.isFinite(d.getTime())){toast('有效期格式不正确');return;}expiresAt=d.toISOString();}
+  const btn=document.querySelector('[data-act="adminCreateRedeemCode"]');if(btn){btn.disabled=true;btn.textContent='正在创建…';}
+  try{
+    const {data,error}=await boxeSupabase.rpc('boxe_admin_create_redeem_code',{
+      p_code:code||null,p_amount:amount,p_code_type:type,p_max_uses:type==='single'?1:maxUses,
+      p_expires_at:expiresAt,p_assigned_username:username||null
+    });
+    if(error)throw error;
+    if($('#adminRedeemAmount'))$('#adminRedeemAmount').value='';
+    if($('#adminRedeemCode'))$('#adminRedeemCode').value='';
+    if($('#adminRedeemUsername'))$('#adminRedeemUsername').value='';
+    if($('#adminRedeemExpiry'))$('#adminRedeemExpiry').value='';
+    await loadAdminRedeemCodes();
+    toast('兑换码已创建：'+(data&&data.code||'成功'));
+  }catch(e){toast('创建失败：'+String(e&&e.message||e).slice(0,120));}
+  finally{if(btn){btn.disabled=false;btn.textContent='生成并派发兑换码';}}
+}
+async function adminRedeemCodeStatus(id,status){
+  if(!isAdmin(U())||!boxeSupabase){toast('无管理员权限');return;}
+  try{
+    const {data,error}=await boxeSupabase.rpc('boxe_admin_set_redeem_code_status',{p_id:id,p_status:status});
+    if(error)throw error;
+    if(!data)throw new Error('找不到这条兑换码');
+    await loadAdminRedeemCodes();
+    toast(status==='active'?'兑换码已恢复':status==='paused'?'兑换码已暂停':'兑换码已作废');
+  }catch(e){toast('操作失败：'+String(e&&e.message||e).slice(0,110));}
+}
 
 /* ========= 提现 ========= */
 let withdrawState = { step: 'form', amount: '', bank: { num: '', name: '', exp: '', bank: 'MALAYSIA BANK' }, record: null };
@@ -6143,6 +6239,16 @@ function renderAdminSheetOriginal(tab) {
     <div class="admin-odds-card" style="margin-top:12px"><b>玩家消费返利计算</b>${users.map(x=>{const spend=worldSpendTotal(x),rate=Number(DB.cashbackRate??5),reward=Math.max(0,Math.floor(spend*rate/100)-Number(x.cashbackPaid||0));return `<div class="admin-odds-row"><span style="flex:1"><b>${esc(x.nick||x.name)}</b><div class="admin-mini">累计消费 ◆${fmt(spend)} · 可派发返利 ◆${fmt(reward)}</div></span><button class="outline" data-act="adminSendCashback" data-name="${esc(x.name)}" data-amount="${reward}" ${reward<=0?'disabled':''}>派发返利</button></div>`}).join('')||'<div class="admin-mini">暂无玩家</div>'}</div>`;
   } else if(tab==='finance') {
     body = renderAdminFinance();
+  } else if(tab==='redeem') {
+    body = `<div class="admin-odds-card"><b>🎟️ 创建充值兑换码</b><div class="admin-mini" style="margin:6px 0 12px">金额由 Admin 决定，兑换成功后直接增加玩家云端水晶余额。</div>
+      <label class="admin-mini">兑换金额（RM / 水晶）</label><input class="inp" id="adminRedeemAmount" type="number" min="0.01" step="0.01" placeholder="输入金额，不设固定档位">
+      <label class="admin-mini">兑换码（留空自动生成）</label><input class="inp" id="adminRedeemCode" maxlength="48" placeholder="例如 BOXE-2027-GIFT">
+      <label class="admin-mini">兑换类型</label><select class="inp" id="adminRedeemType"><option value="single">单人专属码（仅可成功兑换 1 次）</option><option value="multi">多人通用码（可设置兑换次数）</option></select>
+      <label class="admin-mini">多人通用码可兑换次数</label><input class="inp" id="adminRedeemMaxUses" type="number" min="1" step="1" value="100">
+      <label class="admin-mini">指定玩家账号（选填；填写后仅该账号可兑换）</label><input class="inp" id="adminRedeemUsername" maxlength="80" placeholder="留空则由符合次数限制的玩家兑换">
+      <label class="admin-mini">有效期（选填）</label><input class="inp" id="adminRedeemExpiry" type="datetime-local">
+      <button class="primary" style="width:100%;padding:13px;border-radius:13px" data-act="adminCreateRedeemCode">生成并派发兑换码</button></div>
+      <div class="admin-odds-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>兑换码列表</b><button class="outline" data-act="adminTab" data-v="redeem">刷新</button></div><div id="adminRedeemCodeList"><div class="admin-mini" style="padding:14px 0">正在读取云端兑换码…</div></div></div>`;
   } else if(tab==='health') {
     const healthUsers=Object.values(DB.users||{}), issues=[];
     let inv=0,opens=0,records=0,missingIds=0,negativeBalances=0;
@@ -6162,7 +6268,7 @@ function renderAdminSheetOriginal(tab) {
       <div class="admin-odds-card"><b>需要人工检查</b><div class="admin-mini">${issues.length?issues.map(x=>'• '+esc(x)).join('<br>'):'当前已加载数据未发现上述常见异常。此项为本地静态检查，不代表 Supabase 线上读写已验证。'}</div></div>
       <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="outline" style="flex:1" data-act="adminExport">导出备份</button><button class="primary" style="flex:1" data-act="manualCloudSync">尝试同步</button></div>`;
   }
-  const root=document.getElementById('adminPage'),inner=document.getElementById('adminPageInner');if(!root||!inner){toast('管理员界面初始化失败');return;}root.classList.add('show');root.setAttribute('aria-hidden','false');document.body.classList.add('admin-open');inner.innerHTML=`<div class="admin-layout"><aside class="admin-side"><div class="admin-brand">BOXÉ WORLD <span style="display:block;font-size:10px;color:#a99588;font-weight:600;margin-top:3px">ADMIN CONTROL CENTER</span></div><div class="admin-side-foot"><b style="color:#a74424">管理模式已开启</b><br>独立管理工作台 · 玩家端与后台分离<br>账户及订单操作请仔细核对</div><nav class="admin-side-nav"><button class="admin-tab ${adminTab==='overview'?'active':''}" data-act="adminTab" data-v="overview">总览</button><div class="admin-nav-caption">PLAYER & INVENTORY</div><button class="admin-tab ${adminTab==='users'?'active':''}" data-act="adminTab" data-v="users">用户管理</button><div class="admin-nav-caption">BOX CONFIGURATION</div><button class="admin-tab ${adminTab==='odds'?'active':''}" data-act="adminTab" data-v="odds">爆率设置</button><button class="admin-tab ${adminTab==='prices'?'active':''}" data-act="adminTab" data-v="prices">奖品价格</button><button class="admin-tab ${adminTab==='records'?'active':''}" data-act="adminTab" data-v="records">发货订单</button><button class="admin-tab ${adminTab==='ranking'?'active':''}" data-act="adminTab" data-v="ranking">排行榜管理</button><div class="admin-nav-caption">FINANCE & SYSTEM</div><button class="admin-tab ${adminTab==='finance'?'active':''}" data-act="adminTab" data-v="finance">资金流水</button><button class="admin-tab ${adminTab==='messages'?'active':''}" data-act="adminTab" data-v="messages">奖励邮件</button><button class="admin-tab ${adminTab==='health'?'active':''}" data-act="adminTab" data-v="health">数据健康</button></nav></aside><main class="admin-main"><header class="admin-main-head"><div><div class="eyebrow">BOXÉ WORLD / ADMIN WORKSPACE</div><h2>管理控制台 · ${({overview:'总览',users:'用户管理',odds:'爆率设置',prices:'奖品价格',records:'出货记录',finance:'资金流水',messages:'奖励邮件',health:'数据健康',ranking:'排行榜管理'})[tab]||'管理中心'}</h2></div><button class="close" data-act="closeSheet" aria-label="退出管理员后台">×</button></header><section class="admin-main-body">${body}</section></main></div>`;
+  const root=document.getElementById('adminPage'),inner=document.getElementById('adminPageInner');if(!root||!inner){toast('管理员界面初始化失败');return;}root.classList.add('show');root.setAttribute('aria-hidden','false');document.body.classList.add('admin-open');inner.innerHTML=`<div class="admin-layout"><aside class="admin-side"><div class="admin-brand">BOXÉ WORLD <span style="display:block;font-size:10px;color:#a99588;font-weight:600;margin-top:3px">ADMIN CONTROL CENTER</span></div><div class="admin-side-foot"><b style="color:#a74424">管理模式已开启</b><br>独立管理工作台 · 玩家端与后台分离<br>账户及订单操作请仔细核对</div><nav class="admin-side-nav"><button class="admin-tab ${adminTab==='overview'?'active':''}" data-act="adminTab" data-v="overview">总览</button><div class="admin-nav-caption">PLAYER & INVENTORY</div><button class="admin-tab ${adminTab==='users'?'active':''}" data-act="adminTab" data-v="users">用户管理</button><div class="admin-nav-caption">BOX CONFIGURATION</div><button class="admin-tab ${adminTab==='odds'?'active':''}" data-act="adminTab" data-v="odds">爆率设置</button><button class="admin-tab ${adminTab==='prices'?'active':''}" data-act="adminTab" data-v="prices">奖品价格</button><button class="admin-tab ${adminTab==='records'?'active':''}" data-act="adminTab" data-v="records">发货订单</button><button class="admin-tab ${adminTab==='ranking'?'active':''}" data-act="adminTab" data-v="ranking">排行榜管理</button><div class="admin-nav-caption">FINANCE & SYSTEM</div><button class="admin-tab ${adminTab==='finance'?'active':''}" data-act="adminTab" data-v="finance">资金流水</button><button class="admin-tab ${adminTab==='redeem'?'active':''}" data-act="adminTab" data-v="redeem">兑换码管理</button><button class="admin-tab ${adminTab==='messages'?'active':''}" data-act="adminTab" data-v="messages">奖励邮件</button><button class="admin-tab ${adminTab==='health'?'active':''}" data-act="adminTab" data-v="health">数据健康</button></nav></aside><main class="admin-main"><header class="admin-main-head"><div><div class="eyebrow">BOXÉ WORLD / ADMIN WORKSPACE</div><h2>管理控制台 · ${({overview:'总览',users:'用户管理',odds:'爆率设置',prices:'奖品价格',records:'出货记录',finance:'资金流水',redeem:'兑换码管理',messages:'奖励邮件',health:'数据健康',ranking:'排行榜管理'})[tab]||'管理中心'}</h2></div><button class="close" data-act="closeSheet" aria-label="退出管理员后台">×</button></header><section class="admin-main-body">${body}</section></main></div>`;
 }
 let adminEditingShipment=null;
 function adminPrintShipment(account,index){if(!isAdmin(U())){toast('无权限');return;}const user=DB.users&&DB.users[account],pr=user&&Array.isArray(user.prizeRecords)?user.prizeRecords[Number(index)]:null,sh=pr&&pr.shipping;if(!pr||!sh||!sh.requestedAt){toast('订单资料不存在');return;}const w=window.open('','_blank');if(!w){toast('请允许浏览器打开打印窗口');return;}w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>BOXÉ WORLD 发货单</title><style>body{font:15px Arial;padding:30px;color:#222}h1{font-size:22px}section{border:1px solid #ddd;border-radius:12px;padding:16px;margin:14px 0}</style></head><body><h1>BOXÉ WORLD · 奖品发货单</h1><section><b>订单编号：</b>'+esc(pr.id||'—')+'<br><b>奖品：</b>'+esc(pr.item||'')+'<br><b>系列：</b>'+esc(pr.pool||'')+'</section><section><h3>收件资料</h3>'+esc(sh.recipient||'')+'<br>'+esc(sh.phone||'')+'<br>'+esc([sh.country,sh.state,sh.city,sh.postcode,sh.address].filter(Boolean).join(' '))+'</section><section><h3>物流资料</h3>'+esc(sh.carrier||'待填写')+'<br>'+esc(sh.trackingNo||'待填写')+'<br>'+esc(sh.status||'待审核')+'</section></body></html>');w.document.close();w.focus();w.print();}
@@ -6396,6 +6502,9 @@ document.addEventListener('click', function(e) {
     case 'batchSell': openBatchSellConfirm(); break;
     case 'doBatchSell': doBatchSell(); break;
     case 'recharge': openRecharge(); break;
+    case 'redeemCodeNow': redeemCodeNow(); break;
+    case 'adminCreateRedeemCode': adminCreateRedeemCode(); break;
+    case 'adminRedeemCodeStatus': adminRedeemCodeStatus(el.dataset.id,el.dataset.status); break;
     case 'pickAmount': pickAmount(Number(el.dataset.i)); break;
     case 'applyCustomAmount': applyCustomAmount(); break;
     case 'pickMethod': pickMethod(el.dataset.m); break;
@@ -6729,7 +6838,9 @@ applyAppLanguage($('#poolPage'));
 
 /* ========= 3.0 稳定性与数据健康中心 ========= */
 function renderAdminSheet(tab){
-  return renderAdminSheetOriginal(tab);
+  const result=renderAdminSheetOriginal(tab);
+  if(tab==='redeem') loadAdminRedeemCodes();
+  return result;
 }
 
 
@@ -6767,7 +6878,7 @@ function renderAdminSheet(tab){
  
 /* ========= 在线版本检查（仅更新网页，不改动玩家存档） ========= */
 (function boxeOnlineUpdater(){
-  const APP_VERSION='4.9.3';
+  const APP_VERSION='4.9.5';
   const MANIFEST_URL='./version.json';
   const label=()=>document.getElementById('appVersionLabel');
   let updateReady=false;
