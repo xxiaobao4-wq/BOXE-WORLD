@@ -10,6 +10,7 @@
   let generator = null;
   let loadingPromise = null;
   let busy = false;
+  let runtimeDevice = '尚未检测';
   let chat = [];
   let downloadState = { status: 'idle', progress: 0, file: '', loaded: 0, total: 0 };
 
@@ -100,8 +101,10 @@
           generator = null;
         }
       }
+      if (generator) runtimeDevice = 'WebGPU';
       if (!generator) {
-        setStatus('正在使用兼容模式加载 Qwen Q8（手机 CPU/WASM）…');
+        runtimeDevice = 'WASM / CPU';
+        setStatus('设备未能启动 WebGPU，正在使用兼容模式（手机 CPU/WASM）；回答速度可能较慢。');
         try {
           generator = await pipeline('text-generation', MODEL_ID, { dtype: 'q8', device: 'wasm', progress_callback: (p) => { if(p && p.status==='progress') setProgress({status:'downloading',progress:p.progress||0,file:p.file||'',loaded:p.loaded||0,total:p.total||0}); else if(p && p.status) setProgress({status:p.status,progress:downloadState.progress,file:p.file||''}); } });
         } catch (e) {
@@ -131,13 +134,13 @@
     const pending = addMessage('assistant','正在启动本地模型…');
     try {
       const pipe = await loadModel();
-      setStatus('正在本机生成回答…已启用快速回答模式');
+      setStatus('极速回答中 · '+runtimeDevice+' · 正在本机生成');
       pending.textContent = '正在快速整理答案…';
       const messages = [
-        {role:'system',content:'你是 BOXÉ WORLD 的中文游戏助手。使用简体中文，回答简洁、友善。只解释平台一般规则和操作流程；不得声称已执行充值、扣款、抽奖、发货、修改余额或订单。不要索取密码、验证码、API密钥或完整支付资料。遇到余额、中奖概率、订单状态、物流、账号权限等具体账户数据问题，说明需要以 BOXÉ WORLD 页面实时显示为准，不要编造。小模型可能出错，遇到不确定内容要明确说不确定。'},
-        ...chat.slice(-4)
+        {role:'system',content:'你是 BOXÉ WORLD 的中文游戏助手。使用简体中文，回答非常简洁，通常不超过80字，最多3点。只解释平台一般规则和操作流程；不得声称已执行充值、扣款、抽奖、发货、修改余额或订单。不要索取密码、验证码、API密钥或完整支付资料。遇到余额、中奖概率、订单状态、物流、账号权限等具体账户数据问题，说明需要以 BOXÉ WORLD 页面实时显示为准，不要编造。小模型可能出错，遇到不确定内容要明确说不确定。'},
+        ...chat.slice(-2)
       ];
-      const output = await pipe(messages, { max_new_tokens: 88, do_sample: false, repetition_penalty: 1.05 });
+      const output = await pipe(messages, { max_new_tokens: 48, do_sample: false, repetition_penalty: 1.02 });
       const generated = output && output[0] && output[0].generated_text;
       let answer = '';
       if (Array.isArray(generated)) {
@@ -161,7 +164,7 @@
   }
 
   fab.addEventListener('click', () => panel.classList.toggle('open'));
-  window.boxeLocalAI = { start: () => loadModel(), ask: (prompt) => { panel.classList.add('open'); inputEl().value=String(prompt||'').slice(0,800); sendMessage(); }, getState: () => ({...downloadState,ready:!!generator,loading:!!loadingPromise}) };
+  window.boxeLocalAI = { start: () => loadModel(), ask: (prompt) => { panel.classList.add('open'); inputEl().value=String(prompt||'').slice(0,800); sendMessage(); }, getState: () => ({...downloadState,ready:!!generator,loading:!!loadingPromise,device:runtimeDevice}) };
   document.addEventListener('click', e => { const b=e.target.closest('[data-act="downloadLocalAI"]'); if(!b)return; e.preventDefault(); b.disabled=true; setStatus('正在启动本地模型下载…'); loadModel().catch(()=>{}).finally(()=>{b.disabled=false;}); });
   panel.querySelector('.bl-close').addEventListener('click', () => panel.classList.remove('open'));
   sendEl().addEventListener('click', sendMessage);
