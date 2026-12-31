@@ -1842,11 +1842,11 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-pap
   <section class="brm-card" role="dialog" aria-modal="true" aria-labelledby="brmTitle">
     <button type="button" class="brm-close" id="boxeReleaseClose" aria-label="关闭更新公告">×</button>
     <div class="brm-kicker">BOXÉ WORLD · WHAT'S NEW</div>
-    <h2 id="brmTitle">🎉 最新版本 v4.5.9</h2>
-    <div class="brm-date">更新日期：2026年12月30日<br>更新时间：23:35（马来西亚时间，GMT+8）</div>
+    <h2 id="brmTitle">🎉 最新版本 v4.6.1</h2>
+    <div class="brm-date">更新日期：2026年12月31日<br>更新时间：09:58（马来西亚时间，GMT+8）</div>
     <div class="brm-section"><b>✨ 新增功能</b><p>• 恢复 BOXÉ WORLD 原有柔和米白、香槟金与淡紫配色。</p><p>• 保留主页排版，更新品牌专属标语与真实 iPhone 17 Pro 产品照片。</p></div>
     <div class="brm-section"><b>🛠️ 功能优化</b><p>• 恢复原始橙白浅色系配色；保留主页排版与导航；更新提示可手动关闭。</p><p>• 已签收订单锁定物流时间轴，不允许继续修改。</p></div>
-    <div class="brm-section"><b>🔧 问题修复</b><p>• 修复快速连点购买时缺少确认后状态复核的问题。</p><p>• 阻止已签收订单通过编辑物流时间入口继续变更记录。</p></div>
+    <div class="brm-section"><b>🔧 问题修复</b><p>• 修复快速连点购买时缺少确认后状态复核的问题。</p><p>• 修正红点判断与刷新时机，避免已处理事项残留红点或未领取事项漏提示。</p><p>• 我的入口同步提示未领取等级奖励；市场入口同步提示未读邮件。</p></div>
     <div class="brm-actions"><button type="button" class="brm-secondary" id="boxeReleaseLater">稍后再看</button><button type="button" class="brm-primary" id="boxeReleaseGotIt">知道了</button></div>
   </section>
 </div>
@@ -5281,31 +5281,65 @@ function go(page) {
 function updateNotificationDots(){
   const u=U();
   const setNav=(key,on)=>{const el=document.querySelector(`[data-notify="${key}"]`);if(el)el.classList.toggle('on',!!on);};
-  const mark=(el,on)=>{if(!el)return;let dot=el.querySelector(':scope > .bw-inline-dot');if(on&&!dot){dot=document.createElement('span');dot.className='bw-inline-dot';dot.setAttribute('aria-label','有可领取事项');el.appendChild(dot);}else if(!on&&dot)dot.remove();};
-  if(!u){['stash','world','me'].forEach(k=>setNav(k,false));document.querySelectorAll('.bw-inline-dot').forEach(x=>x.remove());return;}
-  const today=todayStr();let collectionReady=false,taskReady=false,achievementReady=false,eventReady=false,pendingMail=false;
+  const mark=(el,on)=>{
+    if(!el)return;
+    let dot=el.querySelector(':scope > .bw-inline-dot');
+    if(on&&!dot){dot=document.createElement('span');dot.className='bw-inline-dot';dot.setAttribute('aria-label','有待处理事项');}
+    if(on&&dot&&!dot.isConnected)el.appendChild(dot);
+    if(!on&&dot)dot.remove();
+  };
+  if(!u){
+    ['stash','world','me'].forEach(k=>setNav(k,false));
+    document.querySelectorAll('.bw-inline-dot').forEach(x=>x.remove());
+    return;
+  }
+  let collectionReady=false,taskReady=false,achievementReady=false,eventReady=false,pendingMail=false,unreadMail=false,levelReady=false;
   let inbox=[];
   try{
-    const meta=u.collectionMeta||{claimed:{}};const claimed=meta.claimed||{};
-    const cards=(u.inventory||[]).filter(x=>x.poolId==='pkm'||x.poolId==='card');
+    const today=todayStr();
+    const meta=ensureCollectionMeta(u),claimed=meta.claimed||{};
+    const cards=(u.inventory||[]).filter(x=>x&&(x.poolId==='pkm'||x.poolId==='card'));
     const unique=new Set(cards.map(x=>x.itemId||x.name)).size;
     collectionReady=(unique>=3&&!claimed[today+'_unique_3'])||(cards.some(x=>x.rarity==='SP')&&!claimed[today+'_sp_card']);
-    const w=ensureWorldProgress(u);const claims=w.taskClaims||{};
-    taskReady=worldTaskDefinitions(u).some(t=>t.progress>=t.target&&!claims[today+'_'+t.id]);
-    const checks={first_open:(Number(u.opens)||0)>=1,collector_10:(u.inventory||[]).length>=10,sp_collector:(u.inventory||[]).some(x=>x.rarity==='SP'),open_100:(Number(u.opens)||0)>=100,open_500:(Number(u.opens)||0)>=500,collector_50:(u.inventory||[]).length>=50,collector_100:(u.inventory||[]).length>=100,a_collector:(u.inventory||[]).some(x=>x.rarity==='A'),multi_series:new Set((u.inventory||[]).map(x=>x.poolId).filter(Boolean)).size>=3,sp_three:(u.inventory||[]).filter(x=>x.rarity==='SP').length>=3,market_list:(DB.marketListings||[]).some(x=>(x.seller===u.name||x.sellerName===u.name)&&x.status==='上架')};
+    const w=ensureWorldProgress(u),claims=w.taskClaims||{};
+    taskReady=worldTaskDefinitions(u).some(t=>Number(t.progress)>=Number(t.target)&&!claims[today+'_'+t.id]);
+    const checks={
+      first_open:(Number(u.opens)||0)>=1,
+      collector_10:(u.inventory||[]).length>=10,
+      sp_collector:(u.inventory||[]).some(x=>x.rarity==='SP'),
+      open_100:(Number(u.opens)||0)>=100,
+      open_500:(Number(u.opens)||0)>=500,
+      collector_50:(u.inventory||[]).length>=50,
+      collector_100:(u.inventory||[]).length>=100,
+      a_collector:(u.inventory||[]).some(x=>x.rarity==='A'),
+      multi_series:new Set((u.inventory||[]).map(x=>x.poolId).filter(Boolean)).size>=3,
+      sp_three:(u.inventory||[]).filter(x=>x.rarity==='SP').length>=3,
+      market_list:(DB.marketListings||[]).some(x=>(x.seller===u.name||x.sellerName===u.name)&&x.status==='上架')
+    };
     achievementReady=Object.keys(checks).some(id=>checks[id]&&!w.achievements?.[id]);
     const now=Date.now(),active=now>=new Date('2026-12-20T00:00:00').getTime()&&now<=new Date('2027-01-05T23:59:59').getTime();
     eventReady=active&&!w.achievements?.winter_event&&(Number(u.opens)||0)>=5;
-    inbox=worldInboxFor(worldUserKey(DB.current)||worldUserKey(u.name)||u.name);
+    const accountKey=worldUserKey(DB.current)||worldUserKey(u.name)||u.name;
+    inbox=worldInboxFor(accountKey);
+    const read=new Set((u.world&&Array.isArray(u.world.readInbox)?u.world.readInbox:[]).map(String));
+    unreadMail=inbox.some(m=>!read.has(String(m.id)));
     pendingMail=inbox.some(m=>!m.claimed&&Math.floor(Number(m.crystals)||0)>0);
+    const xp=Math.max(0,Number(u.opens)||0)*20+uniqueCount(u)*35;
+    const lv=memberLevelOf(xp);
+    const claimedLevels=Array.isArray(u.memberLevelRewardsClaimed)?u.memberLevelRewardsClaimed:[];
+    levelReady=Array.from({length:lv},(_,i)=>i+1).some(n=>!claimedLevels.includes(n));
   }catch(e){console.warn('通知状态更新失败',e);}
-  setNav('stash',collectionReady);setNav('world',taskReady||achievementReady||eventReady);setNav('me',pendingMail);
+  const worldReady=taskReady||achievementReady||eventReady||unreadMail;
+  setNav('stash',collectionReady);
+  setNav('world',worldReady);
+  setNav('me',pendingMail||levelReady);
   mark(document.querySelector('.collect-tab[data-tab="tasks"]'),collectionReady);
   mark(document.querySelector('.world-tab[data-tab="tasks"]'),taskReady);
   mark(document.querySelector('.world-tab[data-tab="achievements"]'),achievementReady);
   mark(document.querySelector('.world-tab[data-tab="events"]'),eventReady);
-  mark(document.querySelector('#meMailCenter .sect-head h2'),pendingMail);
+  mark(document.querySelector('#meMailCenter .sect-head h2'),pendingMail||unreadMail);
   mark(document.querySelector('#meMailCenter [data-act="worldClaimAll"]'),pendingMail);
+  mark(document.querySelector('#meProfile h2'),levelReady);
   const pendingIds=new Set(inbox.filter(m=>!m.claimed&&Math.floor(Number(m.crystals)||0)>0).map(m=>String(m.id)));
   document.querySelectorAll('#worldInbox [data-act="worldClaimMessage"]').forEach(btn=>mark(btn,!btn.disabled&&pendingIds.has(String(btn.dataset.id))));
   document.querySelectorAll('#worldTasks [data-act="worldTaskClaim"]').forEach(btn=>mark(btn,!btn.disabled&&btn.textContent.includes('领取')));
@@ -6189,7 +6223,7 @@ function enterApp() {
   curPage = 'home';
   PAGES.forEach(p => { const el = document.getElementById('page-' + p); if (el) el.classList.toggle('active', p === 'home'); });
   syncMainNav();
-  renderHome(); updateTop();
+  renderHome(); updateTop(); updateNotificationDots();
 }
 async function doLogout() {
   const ok = await customConfirm('退出登录', '退出前先同步当前账号存档；离线时仍保留本机备份。', '退出', '取消');
@@ -6369,7 +6403,7 @@ function renderAdminSheet(tab){
  
 /* ========= 在线版本检查（仅更新网页，不改动玩家存档） ========= */
 (function boxeOnlineUpdater(){
-  const APP_VERSION='4.6.0';
+  const APP_VERSION='4.6.1';
   const MANIFEST_URL='./version.json';
   const label=()=>document.getElementById('appVersionLabel');
   let updateReady=false;
@@ -6443,4 +6477,13 @@ function renderAdminSheet(tab){
 </html>
 <style id="boxe-rank-shipping-premium">
 .rank-public-row{display:flex;align-items:center;gap:12px;padding:13px 12px;margin:7px 0;border:1px solid #f2e4d9;border-radius:15px;background:linear-gradient(110deg,#fffdf9,#fff8f2);box-shadow:0 4px 12px #8e58320b}.rank-public-no{width:30px;height:30px;display:grid;place-items:center;border-radius:10px;background:#f8ead7;color:#9a6b2d;font-size:12px}.rank-public-name{flex:1;min-width:0;font-weight:800;color:#49352c}.rank-public-spend{color:#2d211e;font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums}.rank-admin-card,.ship-status-card{padding:15px;border:1px solid #f0e1d6;border-radius:19px;background:linear-gradient(145deg,#fffefa,#fff6ef);box-shadow:0 8px 22px #8d56300d;margin:8px 0 14px}.rank-admin-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:13px}.rank-admin-head b,.ship-status-card>b{font-size:15px;color:#49352c}.rank-admin-head small{display:block;color:#9b8579;font-size:11px;margin-top:3px}.rank-admin-count{font-size:11px;color:#9b7043;background:#f8ead7;padding:5px 9px;border-radius:20px}.rank-admin-row{display:grid;grid-template-columns:25px minmax(0,1fr) minmax(90px,.8fr) 30px;gap:7px;align-items:center;padding:7px 0;border-bottom:1px solid #f4eae3}.rank-admin-no{font-size:11px;color:#a37b4a;text-align:center;font-weight:900}.rank-admin-row .inp{margin:0;padding:10px 9px;border-radius:11px;font-size:12px;min-width:0}.rank-admin-remove{height:32px;border-radius:10px;background:#fff0ec;color:#c84c36;font-size:20px;font-weight:800}.ship-label{display:block;color:#806b60;font-size:12px;font-weight:800;margin:5px 0}.ship-form-prize{display:flex;justify-content:space-between;gap:10px;padding:12px;border-radius:13px;background:#fff7ee;margin:10px 0 13px}.ship-form-prize span{font-size:11px;color:#9b8273}.ship-form-note{font-size:11px;line-height:1.65;color:#947e70;padding:10px 12px;background:#faf3ed;border-radius:12px}.ship-status-card{margin:15px 0 5px}.ship-admin-address{font-size:11px;line-height:1.7;background:#fff8f0;border-radius:10px;padding:8px;margin-top:7px;color:#715b4e;overflow-wrap:anywhere}.admin-page .admin-main{background:#fffaf6}.admin-page .admin-main-head{border-bottom:1px solid #f0e4dc}.admin-page .admin-side{background:linear-gradient(180deg,#fffaf5,#f8eee5);border-right:1px solid #f0e2d7}.admin-page .admin-tab{border-radius:12px;margin:3px 8px;color:#765f53}.admin-page .admin-tab.active{background:linear-gradient(100deg,#fff0df,#fce8dc);color:#9c512e;box-shadow:inset 3px 0 #d89b55}.admin-page .admin-odds-card,.admin-page .user-row{border:1px solid #f0e3da;border-radius:16px;background:#fffdfa;box-shadow:0 6px 18px #75452a0a;padding:13px;margin:9px 0}@media(max-width:720px){.admin-page .admin-layout{display:block}.admin-page .admin-side{position:sticky;top:0;z-index:5;border-right:0;border-bottom:1px solid #eee0d6;padding:8px}.admin-page .admin-brand{display:none}.admin-page .admin-side-nav{display:flex;overflow-x:auto;gap:5px;white-space:nowrap}.admin-page .admin-tab{flex:0 0 auto;margin:0;padding:9px 12px}.admin-page .admin-main{min-height:100%}.admin-page .admin-main-body{padding:12px}.rank-admin-row{grid-template-columns:22px minmax(0,1fr) minmax(78px,.75fr) 28px;gap:5px}.rank-admin-row .inp{font-size:11px;padding:9px 7px}}
+</style>
+
+<style id="boxe-notification-dot-fix-461">
+/* 通知红点：统一定位，避免挤压文字或因重复渲染叠加 */
+.nav button{position:relative;isolation:isolate}
+.bw-nav-dot{top:4px;right:calc(50% - 25px);width:9px;height:9px;pointer-events:none}
+.bw-inline-dot{width:8px;height:8px;flex:0 0 8px;margin-left:7px;vertical-align:middle;pointer-events:none}
+.collect-tab,.world-tab,#meMailCenter .sect-head h2,#meProfile h2{position:relative}
+@media(max-width:420px){.bw-nav-dot{right:calc(50% - 23px);width:8px;height:8px}.bw-inline-dot{width:7px;height:7px;flex-basis:7px;margin-left:5px}}
 </style>
