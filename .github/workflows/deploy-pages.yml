@@ -19,16 +19,49 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Check Groq AI client JavaScript syntax
-        run: node --check boxe-groq-ai.js
+      - name: Check all JavaScript syntax
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from html.parser import HTMLParser
+
+          class InlineScriptParser(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.active = False
+                  self.parts = []
+                  self.scripts = []
+              def handle_starttag(self, tag, attrs):
+                  if tag.lower() == "script" and not dict(attrs).get("src"):
+                      self.active = True
+                      self.parts = []
+              def handle_data(self, data):
+                  if self.active:
+                      self.parts.append(data)
+              def handle_endtag(self, tag):
+                  if tag.lower() == "script" and self.active:
+                      self.scripts.append("".join(self.parts))
+                      self.active = False
+
+          parser = InlineScriptParser()
+          parser.feed(Path("index.html").read_text(encoding="utf-8"))
+          scripts = [s for s in parser.scripts if s.strip()]
+          if not scripts:
+              raise SystemExit("No inline application script found")
+          for i, script in enumerate(scripts):
+              Path(f"/tmp/boxe-inline-{i}.js").write_text(script, encoding="utf-8")
+          print(f"Checking {len(scripts)} inline script(s)")
+          PY
+          for file in /tmp/boxe-inline-*.js; do node --check "$file"; done
+          node --check boxe-groq-ai.js
+          node --check boxe-local-ai.js
+          node --check worker.js
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
           path: .
-      - name: Wait for Pages artifact metadata
-        run: sleep 20
       - name: Deploy site
         id: deployment
         uses: actions/deploy-pages@v4
