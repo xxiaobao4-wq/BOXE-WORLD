@@ -925,6 +925,12 @@ body.admin-open #sheet .sheet{position:relative;z-index:100000!important;width:m
 #page-stash .stash-tabs{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:7px!important;align-items:stretch!important;width:100%!important;overflow:visible!important;}
 #page-stash .stash-tabs .collect-tab{box-sizing:border-box!important;width:100%!important;min-width:0!important;min-height:48px!important;height:48px!important;padding:7px 3px!important;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;white-space:nowrap!important;font-size:11px!important;line-height:1.2!important;border-radius:13px!important;}
 #page-stash .stash-tabs select.stash-more{appearance:none!important;-webkit-appearance:none!important;background:#fff8f1!important;border-color:#e9cdbb!important;color:#9b5a39!important;font-weight:900!important;text-align:center!important;text-align-last:center!important;padding:7px 2px!important;}
+
+/* v4.10.4: compact, balanced home community shortcuts */
+#page-home .bw-home-community-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;align-items:stretch!important;}
+#page-home .bw-home-community-actions>button{box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;width:100%!important;min-width:0!important;height:50px!important;min-height:50px!important;max-height:50px!important;padding:6px 8px!important;margin:0!important;border-radius:13px!important;font-size:13px!important;line-height:1.15!important;font-weight:800!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;box-shadow:none!important;}
+#page-home .bw-home-community-actions>button:active{transform:scale(.98)!important;}
+@media(max-width:380px){#page-home .bw-home-community-actions{gap:7px!important}#page-home .bw-home-community-actions>button{font-size:11px!important;padding:5px!important;gap:4px!important}}
 </style>
 <style id="boxe-premium-24">
 /* BOXÉ WORLD 2.4 PREMIUM full interface refresh */
@@ -1583,8 +1589,8 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-pap
       <div class="sect-head"><h2>🏅 社区中心</h2><span class="muted">成就与消息</span></div>
       <div class="panel" style="margin:0;padding:12px!important">
         <div class="bw-home-community-actions" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px">
-          <button class="outline" data-act="nav" data-page="world">🏆 成就荣誉墙与排行榜</button>
-          <button class="outline" data-act="nav" data-page="mail">🔔 消息通知中心</button>
+          <button class="outline" data-act="nav" data-page="world">🏆 成就排行榜</button>
+          <button class="outline" data-act="nav" data-page="mail">🔔 消息通知</button>
         </div>
       </div>
     </section>
