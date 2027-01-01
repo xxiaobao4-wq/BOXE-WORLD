@@ -1585,6 +1585,13 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-pap
       </div>
     </section>
 
+    <section class="section" id="homeChatShortcut">
+      <button class="home-chat-card" type="button" data-act="openChatCenter">
+        <span class="home-chat-orb">💬</span>
+        <span class="home-chat-copy"><b>需要帮助？随时问我们</b><small>AI 助手即时解答 · 也可以联系 Admin 客服</small></span>
+        <span class="home-chat-go">开始聊天&nbsp;›</span>
+      </button>
+    </section>
     <section class="section">
       <div class="sect-head"><h2>分类导航</h2></div>
       <div class="cats" id="cats"></div>
@@ -1802,9 +1809,10 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-pap
     <div class="page-title">📢 BOXÉ WORLD 更新公告</div>
     <section class="panel" style="background:linear-gradient(135deg,#fff0df,#fffaf5 55%,#f2eaff);border:1px solid #ead7c5;padding:17px">
       <div class="eyebrow">BOXÉ WORLD · OFFICIAL RELEASE · 2027.01.01</div>
-      <h2 style="font-size:22px;line-height:1.3;margin:8px 0;color:#503c35">v4.12.2 · 设置中心完整升级</h2>
-      <p style="font-size:13px;line-height:1.8;color:#725e54;margin:5px 0 10px">设置中心新增独立功能页面，手机浏览时隐藏主底部导航，避免遮挡页面内容。</p>
+      <h2 style="font-size:22px;line-height:1.3;margin:8px 0;color:#503c35">v4.12.3 · 主页聊天快捷入口</h2>
+      <p style="font-size:13px;line-height:1.8;color:#725e54;margin:5px 0 10px">主页新增醒目的聊天快捷入口，玩家无需先进入「我的」或「设置」，即可直接打开 AI 助手与 Admin 客服。</p>
       <div class="listrow"><div><b>🔔 通知偏好独立页</b><div class="muted">可分别设置邮件奖励、活动任务、订单物流与市场站内提醒；不代表手机推送已接入。</div></div></div>
+      <div class="listrow"><div><b>💬 主页聊天入口</b><div class="muted">在主页快捷功能区域加入独立聊天卡片，直接进入 AI 助手 / Admin 客服。</div></div></div>
       <div class="listrow"><div><b>🎨 个性化体验独立页</b><div class="muted">集中管理开盒动画、快速模式、音效、震动与减少动态效果。</div></div></div>
       <div class="listrow"><div><b>💬 帮助与意见反馈独立页</b><div class="muted">增加常见问题说明及 AI 助手 / Admin 客服入口。</div></div></div>
       <div class="listrow"><div><b>📱 独立页面导航优化</b><div class="muted">设置子页面隐藏底部主导航，保留页面返回按钮，减少内容遮挡。</div></div></div>
@@ -7179,7 +7187,7 @@ function renderAdminSheet(tab){
  
 /* ========= 在线版本检查（仅更新网页，不改动玩家存档） ========= */
 (function boxeOnlineUpdater(){
-  const APP_VERSION='4.12.1';
+  const APP_VERSION='4.12.3';
   const MANIFEST_URL='./version.json';
   const label=()=>document.getElementById('appVersionLabel');
   let updateReady=false;
@@ -7495,6 +7503,17 @@ html.bw-reduce-motion *,html.bw-reduce-motion *:before,html.bw-reduce-motion *:a
 #page-notifications .switch,#page-preferences .switch{flex:0 0 44px}
 #page-help .primary.big{min-height:54px;border-radius:16px}
 @media(max-width:420px){#page-settings .panel,#page-notifications .panel,#page-preferences .panel,#page-help .panel{padding:14px}#page-settings .listrow,#page-notifications .listrow,#page-preferences .listrow,#page-help .listrow{padding:12px 2px}}
+</style>
+
+<style id="boxe-home-chat-v4123">
+#page-home .home-chat-card{width:100%;display:flex;align-items:center;gap:11px;text-align:left;padding:14px 13px;border:1px solid #ead9c8;border-radius:18px;background:linear-gradient(115deg,#fff4e6 0%,#fffdf9 55%,#f4edff 100%);box-shadow:0 7px 22px rgba(130,85,54,.08);color:#5b4439;cursor:pointer}
+#page-home .home-chat-orb{display:grid;place-items:center;flex:0 0 43px;width:43px;height:43px;border-radius:15px;background:linear-gradient(145deg,#f8dfc1,#e9dafa);font-size:22px}
+#page-home .home-chat-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+#page-home .home-chat-copy b{font-size:13px;font-weight:900;line-height:1.3}
+#page-home .home-chat-copy small{font-size:10px;color:#89766b;line-height:1.4}
+#page-home .home-chat-go{flex:0 0 auto;padding:8px 10px;border-radius:11px;background:#fff;color:#9a674b;font-size:11px;font-weight:900;white-space:nowrap;border:1px solid #efdfd1}
+#page-home .home-chat-card:active{transform:scale(.985)}
+@media(max-width:360px){#page-home .home-chat-card{gap:8px;padding:12px 9px}#page-home .home-chat-go{padding:7px;font-size:10px}}
 </style>
 
 </body>
