@@ -193,7 +193,9 @@ h1,h2,h3,h4{margin:0}
 /* 独立奖池页 */
 #poolPage{position:fixed;top:0;bottom:0;left:0;right:0;margin:0 auto;width:100%;max-width:780px;z-index:110;display:none;flex-direction:column;overflow:hidden;background:linear-gradient(180deg,#fff3ea 0%,#ffe5ea 42%,#fff7f2 70%)}
 #poolPage.show{display:flex}
-.pp-scroll{flex:1 1 0;min-height:0;height:0;width:100%;box-sizing:border-box;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:0 0 calc(440px + env(safe-area-inset-bottom))!important;scrollbar-width:none;overscroll-behavior:contain;scroll-padding-bottom:440px}
+body.pool-detail-open .nav{display:none!important}
+body.pool-detail-open{overflow:hidden}
+.pp-scroll{flex:1 1 0;min-height:0;height:0;width:100%;box-sizing:border-box;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:0 0 calc(150px + env(safe-area-inset-bottom))!important;scrollbar-width:none;overscroll-behavior:contain;scroll-padding-bottom:150px}
 .pp-scroll::-webkit-scrollbar{display:none}
 .pp-top{position:sticky;top:0;z-index:8;width:100%;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;background:linear-gradient(180deg,rgba(255,243,234,.98),rgba(255,243,234,.82));backdrop-filter:blur(12px)}
 .pp-back{flex:0 0 auto;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.9);display:grid;place-items:center;font-size:24px;line-height:1;color:#5a4a43;box-shadow:0 4px 14px rgba(150,80,50,.12)}
@@ -286,7 +288,7 @@ h1,h2,h3,h4{margin:0}
 .pp-card-val{font-size:11.5px;font-weight:900;color:var(--red);margin-top:2px}
 .pp-card-sub{font-size:9px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-.pp-bottom{position:fixed;bottom:calc(76px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);right:auto;width:min(780px,100%);box-sizing:border-box;z-index:120;background:rgba(255,251,248,.98);backdrop-filter:blur(14px);padding:9px 12px 10px;box-shadow:0 -8px 26px rgba(140,70,45,.14);border-top:1px solid rgba(244,220,210,.9);border-radius:16px 16px 0 0}
+.pp-bottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);right:auto;width:min(780px,100%);box-sizing:border-box;z-index:120;background:rgba(255,251,248,.98);backdrop-filter:blur(14px);padding:9px 12px 10px;box-shadow:0 -8px 26px rgba(140,70,45,.14);border-top:1px solid rgba(244,220,210,.9);border-radius:16px 16px 0 0}
 .pp-info-row{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:#7a655d;margin-bottom:8px;padding:0 2px;gap:8px;white-space:nowrap;overflow:hidden}
 .pp-info-row b{color:#2d211e;font-weight:900;font-size:12.5px}
 .pp-btns{display:flex;gap:8px;width:100%}
@@ -4069,6 +4071,7 @@ function openPoolPage(id) {
   activePoolId = id; poolFilter = 'all';
   $('#ppTitle').textContent = p.name;
   updatePoolAccountBar();
+  document.body.classList.add('pool-detail-open');
   $('#poolPage').classList.add('show');
   renderPoolPage();
   startAiRoom(id);
@@ -4077,6 +4080,7 @@ function openPoolPage(id) {
 function closePoolPage() {
   stopAiRoom();
   $('#poolPage').classList.remove('show');
+  document.body.classList.remove('pool-detail-open');
   applySavedPoolOdds();
   renderPage(curPage);
   updateTop();
@@ -7062,7 +7066,7 @@ function renderAdminSheet(tab){
  
 /* ========= 在线版本检查（仅更新网页，不改动玩家存档） ========= */
 (function boxeOnlineUpdater(){
-  const APP_VERSION='4.11.6';
+  const APP_VERSION='4.11.7';
   const MANIFEST_URL='./version.json';
   const label=()=>document.getElementById('appVersionLabel');
   let updateReady=false;
