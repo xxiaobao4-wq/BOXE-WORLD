@@ -1572,9 +1572,9 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-pap
     <section class="section">
       <div class="sect-head"><h2>🏅 社区中心</h2><span class="muted">成就与消息</span></div>
       <div class="panel" style="margin:0;padding:12px!important">
-        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px">
-          <button class="outline" data-act="nav" data-page="world" style="padding:13px 8px;border-radius:14px">🏆 成就荣誉墙与排行榜</button>
-          <button class="outline" data-act="nav" data-page="mail" style="padding:13px 8px;border-radius:14px">🔔 消息通知中心</button>
+        <div class="bw-home-community-actions" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px">
+          <button class="outline" data-act="nav" data-page="world">🏆 成就荣誉墙与排行榜</button>
+          <button class="outline" data-act="nav" data-page="mail">🔔 消息通知中心</button>
         </div>
       </div>
     </section>
@@ -7210,4 +7210,8 @@ body{font-size:14px;line-height:1.58;letter-spacing:.05px}
 #page-home .boxe-chat-entry span:last-child,
 #page-home [data-act="openChatCenter"] b{font-size:9px!important;font-weight:800!important}
 #page-home [data-act="openChatCenter"] small{display:none!important}
+
+/* v4.10.1: compact community shortcuts on home only */
+#page-home .bw-home-community-actions>button{min-height:62px!important;height:auto!important;padding:9px 7px!important;border-radius:14px!important;font-size:14px!important;line-height:1.3!important;font-weight:750!important;white-space:normal!important;}
+#page-home .bw-home-community-actions{align-items:stretch!important;}
 </style>
