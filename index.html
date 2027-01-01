@@ -915,6 +915,11 @@ body.admin-open #sheet .sheet{position:relative;z-index:100000!important;width:m
  #page-stash .stash-filter-panel .chip{padding:9px 12px;font-size:12px}
 }
 
+
+/* v4.10.2: keep bottom-sheet actions above the fixed mobile navigation */
+#sheet.modal{align-items:flex-end!important;padding-bottom:calc(66px + env(safe-area-inset-bottom))!important;}
+#sheet.modal .sheet{max-height:calc(100dvh - 150px)!important;overflow-y:auto!important;overscroll-behavior:contain;padding-bottom:24px!important;}
+@supports not (height:100dvh){#sheet.modal .sheet{max-height:calc(100vh - 150px)!important;}}
 </style>
 <style id="boxe-premium-24">
 /* BOXÉ WORLD 2.4 PREMIUM full interface refresh */
