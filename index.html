@@ -1651,6 +1651,8 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-pap
     </section>
   </main>
 
+  <main id="page-recharge" class="page"><div class="page-title">充值中心</div><section class="section" id="rechargePageBody"></section></main>
+
   <main id="page-me" class="page">
     <div class="page-title">我的</div>
     <section class="panel" id="meProfile"></section>
@@ -4371,7 +4373,7 @@ function openRecharge() {
     orderId: '', timer: null, countdown: 0
   };
   clearRechargeTimer();
-  renderRechargeSheet();
+  if (typeof go === 'function') go('recharge'); else renderRechargeSheet();
 }
 function clearRechargeTimer() { if (rechargeState.timer) { clearInterval(rechargeState.timer); rechargeState.timer = null; } }
 function genOrderId() { return 'BX' + Date.now().toString().slice(-9) + Math.floor(Math.random() * 900 + 100); }
@@ -4386,6 +4388,7 @@ function getRechargeAmount() {
   return RECHARGE_OPTIONS[st.amountIdx] || null;
 }
 
+function renderRechargePage(html) { const root=document.getElementById('rechargePageBody'); if(!root)return; root.innerHTML=html; if(typeof applyAppLanguage==='function')applyAppLanguage(root); }
 function renderRechargeSheet() {
   const u = U(); const st = rechargeState;
   const methods = [
@@ -4397,7 +4400,7 @@ function renderRechargeSheet() {
   const selected = methods.find(m => m.id === st.method) || methods[0];
   if (st.step === 'amount') {
     const amt = getRechargeAmount();
-    openSheet(`<div class="sheet-head"><div><div class="eyebrow">BOXÉ WALLET</div><h2>充值中心</h2><div class="muted" style="font-size:11px;margin-top:3px">选择金额与付款方式</div></div><button class="close" data-act="closeSheet">×</button></div>
+    renderRechargePage(`<div class="sheet-head"><div><div class="eyebrow">BOXÉ WALLET</div><h2>充值中心</h2><div class="muted" style="font-size:11px;margin-top:3px">选择金额与付款方式</div></div><button class="close" data-act="pageBack">×</button></div>
       <div style="margin:14px 0;padding:17px;border-radius:20px;background:linear-gradient(125deg,#fff8f1,#ffe9dc);border:1px solid #f2d8c8"><div class="muted" style="font-size:12px">当前水晶余额</div><div style="margin:5px 0 2px;font-size:30px;font-weight:950;color:#c63b20">◆ ${fmt(u.balance)}</div><div style="font-size:11px;color:#967e72">RM 1 = ◆ 1</div></div>
       <div class="oddsbox"><b id="rechargeAmountTitle" style="font-size:14px">${st.method === 'usdt' ? 'USDT 充值金额' : '选择充值金额'}</b>
       <div id="usdtAmountPanel" style="display:${st.method === 'usdt' ? 'block' : 'none'};margin-top:10px"><label class="muted" style="display:block;font-size:12px;margin-bottom:6px">充值数量（USDT）</label><input class="inp" id="usdtAmountInput" style="margin:0" inputmode="decimal" placeholder="例如 25" value="${esc(st.usdtAmount || '')}"><div id="usdtCrystalPreview" style="margin-top:10px;padding:12px;border-radius:13px;background:#f0faf4;color:#23784a;font-weight:800">预计到账：◆ ${fmt((Number(st.usdtAmount)||0)*4)} 水晶</div><div class="muted" style="font-size:11px;margin-top:7px">兑换比例：1 USDT = 4 水晶 · TRC20 网络</div></div>
@@ -4423,7 +4426,7 @@ function renderRechargeSheet() {
     const isUsdt = st.method === 'usdt';
     const orderDisplay = isUsdt ? `USDT ${fmt(o.usdt)} ` : `RM ${fmt(o.rm)}`;
     const paymentPanel = st.method === 'bank' ? `<div class="oddsbox" style="margin-top:10px"><b style="font-size:14px">银行转账资料</b><label class="muted" style="display:block;font-size:12px;margin:12px 0 5px">银行名称</label><input class="inp" id="rechargeBankName" placeholder="例如 Maybank" value="${esc(st.bankInfo.bankName)}"><label class="muted" style="display:block;font-size:12px;margin:10px 0 5px">收款户名</label><input class="inp" id="rechargeReceiverName" placeholder="填写收款人姓名/公司名称" value="${esc(st.bankInfo.receiverName)}"><label class="muted" style="display:block;font-size:12px;margin:10px 0 5px">银行账号</label><input class="inp" id="rechargeBankAccount" inputmode="numeric" placeholder="填写银行账号" value="${esc(st.bankInfo.accountNumber)}"><label class="muted" style="display:block;font-size:12px;margin:10px 0 5px">付款备注</label><input class="inp" id="rechargePaymentNote" placeholder="订单编号" value="${esc(st.bankInfo.paymentNote || st.orderId)}"><div class="muted" style="font-size:11px;margin-top:8px">可自行填写或修改收款资料，付款备注建议使用订单编号。</div></div>` : isUsdt ? `<div class="oddsbox" style="margin-top:10px"><b style="font-size:14px">USDT 收款资料</b><div class="listrow"><span>充值数量</span><b>₮ ${fmt(o.usdt)}</b></div><div class="listrow"><span>网络</span><b>TRC20</b></div><div class="listrow"><span>兑换比例</span><b>1 USDT = 4 水晶</b></div><div class="listrow"><span>预计到账</span><b style="color:#23945a">◆ ${fmt(o.coins)}</b></div><label class="muted" style="display:block;font-size:12px;margin:12px 0 5px">收款名称</label><input class="inp" id="rechargeUsdtName" placeholder="填写收款名称" value="${esc(st.usdtInfo.receiverName)}"><label class="muted" style="display:block;font-size:12px;margin:10px 0 5px">USDT 收款地址（TRC20）</label><textarea class="inp" id="rechargeUsdtAddress" rows="3" placeholder="填写 TRC20 钱包地址" style="resize:vertical">${esc(st.usdtInfo.walletAddress)}</textarea></div>` : `<div class="qr-wrap" style="margin-top:10px"><canvas class="qr" id="qrCanvas" width="220" height="220"></canvas><div class="qr-name">${st.method === 'duitnow' ? 'DuitNow QR' : 'Touch ’n Go eWallet'}</div><div class="qr-amount">RM ${fmt(o.rm)}</div><div class="qr-merchant">订单编号：${esc(st.orderId)}</div></div>`;
-    openSheet(`<div class="sheet-head"><div><div class="eyebrow">BOXÉ WALLET</div><h2>账户充值</h2></div><button class="close" data-act="closeSheet">×</button></div>
+    renderRechargePage(`<div class="sheet-head"><div><div class="eyebrow">BOXÉ WALLET</div><h2>账户充值</h2></div><button class="close" data-act="pageBack">×</button></div>
       <div style="margin:14px 0 16px;padding:20px 16px 18px;border-radius:28px;background:#fff;border:1px solid #f1e3da;text-align:center;box-shadow:0 8px 26px #5a2b1610">
         ${isQr ? '' : `<div style="font-size:44px;margin:12px 0">${selected.icon}</div>`}
         <div style="font-size:23px;font-weight:950;color:#30231e">BOXÉ WORLD</div><div style="font-size:12px;color:#9a887f;margin-top:4px">${selected.name}${isUsdt ? ' · TRC20 网络' : ''}</div>
@@ -4445,14 +4448,14 @@ function renderRechargeSheet() {
     bindValue('rechargeUsdtAddress', st.usdtInfo, 'walletAddress');
     if (!isUsdt) startRechargeCountdown();
   } else if (st.step === 'security') {
-    openSheet(`<div class="sheet-head"><div><div class="eyebrow">PAYMENT CONFIRMATION</div><h2>安全确认</h2><div class="muted" style="font-size:12px;margin-top:4px">请输入密码</div></div><button class="close" data-act="closeSheet">×</button></div><div style="text-align:center;padding:26px 8px 12px"><div style="width:68px;height:68px;border-radius:22px;background:#fff1e8;color:#c84b2c;display:grid;place-items:center;font-size:30px;margin:0 auto 16px">🔒</div><h3 style="margin:0 0 8px">付款安全锁</h3><div class="muted" style="font-size:12px">请输入密码完成付款确认</div><input class="inp" id="rechargeSecurityPin" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="• • • • • •" style="text-align:center;letter-spacing:12px;font-size:24px;font-weight:900;max-width:250px;margin:22px auto 8px"></div><div style="display:flex;gap:10px;margin-top:18px"><button class="outline" style="flex:1;padding:14px;border-radius:15px" data-act="rechargeBack">返回</button><button class="primary" style="flex:1;padding:14px;border-radius:15px" data-act="rechargeConfirmPin">确认付款</button></div>`);
+    renderRechargePage(`<div class="sheet-head"><div><div class="eyebrow">PAYMENT CONFIRMATION</div><h2>安全确认</h2><div class="muted" style="font-size:12px;margin-top:4px">请输入密码</div></div><button class="close" data-act="pageBack">×</button></div><div style="text-align:center;padding:26px 8px 12px"><div style="width:68px;height:68px;border-radius:22px;background:#fff1e8;color:#c84b2c;display:grid;place-items:center;font-size:30px;margin:0 auto 16px">🔒</div><h3 style="margin:0 0 8px">付款安全锁</h3><div class="muted" style="font-size:12px">请输入密码完成付款确认</div><input class="inp" id="rechargeSecurityPin" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="• • • • • •" style="text-align:center;letter-spacing:12px;font-size:24px;font-weight:900;max-width:250px;margin:22px auto 8px"></div><div style="display:flex;gap:10px;margin-top:18px"><button class="outline" style="flex:1;padding:14px;border-radius:15px" data-act="rechargeBack">返回</button><button class="primary" style="flex:1;padding:14px;border-radius:15px" data-act="rechargeConfirmPin">确认付款</button></div>`);
     const pinInput = $('#rechargeSecurityPin'); if (pinInput) pinInput.addEventListener('input', () => { pinInput.value = pinInput.value.replace(/\D/g, '').slice(0, 6); });
   } else if (st.step === 'processing') {
-    openSheet(`<div style="text-align:center;padding:54px 0 48px"><div class="loading" style="width:72px;height:72px;margin:0 auto 28px;border-width:7px"></div><h2 style="font-size:27px;margin:0">正在处理支付...</h2><div class="muted" style="font-size:19px;margin-top:16px">请稍候</div></div>`);
+    renderRechargePage(`<div style="text-align:center;padding:54px 0 48px"><div class="loading" style="width:72px;height:72px;margin:0 auto 28px;border-width:7px"></div><h2 style="font-size:27px;margin:0">正在处理支付...</h2><div class="muted" style="font-size:19px;margin-top:16px">请稍候</div></div>`);
   } else if (st.step === 'success') {
     const amount = Number(st.successCoins || 0), base = Number(st.baseCoins || 0), bonus = Number(st.bonusCoins || 0);
     const methodLabel = st.method === 'usdt' ? 'USDT · TRC20' : ({duitnow:'DuitNow QR',tng:'Touch ’n Go QR',bank:'银行转账'}[st.method] || st.method);
-    openSheet(`<div style="width:100%;max-width:360px;margin:0 auto;padding:12px 4px 6px"><div style="text-align:center"><div style="width:64px;height:64px;border-radius:50%;background:#b9efd1;color:#30231e;display:grid;place-items:center;font-size:43px;font-weight:900;margin:0 auto 16px">✓</div><h2 style="font-size:23px;margin:0">充值成功</h2><div class="muted" style="font-size:12px;margin-top:7px">${methodLabel} · ${timeStr(st.completedAt || Date.now())}</div></div><div class="oddsbox" style="margin-top:16px"><div class="listrow"><span>充值金额</span><b>${st.method === 'usdt' ? 'USDT ' + fmt(st.usdtAmount) + ' · TRC20' : 'RM ' + fmt(st.amountRM)}</b></div><div class="listrow"><span>基础到账</span><b>◆ ${fmt(base)}</b></div><div class="listrow"><span>活动赠送</span><b style="color:#2f9e5a">+◆ ${fmt(bonus)}</b></div><div class="listrow"><span>总到账</span><b style="color:#2f9e5a">◆ ${fmt(amount)}</b></div><div class="listrow"><span>订单编号</span><b style="font-size:11px">${esc(st.orderId)}</b></div><div class="listrow"><span>状态</span><b>已完成</b></div></div><div class="muted" style="text-align:center;margin-top:12px">当前余额 ◆ ${fmt(u.balance)}</div><button class="primary" style="width:100%;padding:13px;border-radius:14px;font-size:16px;margin-top:18px" data-act="finishRecharge">完成</button></div>`);
+    renderRechargePage(`<div style="width:100%;max-width:360px;margin:0 auto;padding:12px 4px 6px"><div style="text-align:center"><div style="width:64px;height:64px;border-radius:50%;background:#b9efd1;color:#30231e;display:grid;place-items:center;font-size:43px;font-weight:900;margin:0 auto 16px">✓</div><h2 style="font-size:23px;margin:0">充值成功</h2><div class="muted" style="font-size:12px;margin-top:7px">${methodLabel} · ${timeStr(st.completedAt || Date.now())}</div></div><div class="oddsbox" style="margin-top:16px"><div class="listrow"><span>充值金额</span><b>${st.method === 'usdt' ? 'USDT ' + fmt(st.usdtAmount) + ' · TRC20' : 'RM ' + fmt(st.amountRM)}</b></div><div class="listrow"><span>基础到账</span><b>◆ ${fmt(base)}</b></div><div class="listrow"><span>活动赠送</span><b style="color:#2f9e5a">+◆ ${fmt(bonus)}</b></div><div class="listrow"><span>总到账</span><b style="color:#2f9e5a">◆ ${fmt(amount)}</b></div><div class="listrow"><span>订单编号</span><b style="font-size:11px">${esc(st.orderId)}</b></div><div class="listrow"><span>状态</span><b>已完成</b></div></div><div class="muted" style="text-align:center;margin-top:12px">当前余额 ◆ ${fmt(u.balance)}</div><button class="primary" style="width:100%;padding:13px;border-radius:14px;font-size:16px;margin-top:18px" data-act="finishRecharge">完成</button></div>`);
   }
 }
 function startRechargeCountdown() {
@@ -5733,7 +5736,7 @@ async function worldClaimAllMessages(){
 }
 
 
-const PAGES = ['home', 'mall', 'stash', 'wallet', 'me', 'level', 'mail', 'settings', 'updates', 'legal', 'about', 'security', 'storage', 'freedraw', 'world', 'scratch', 'shipping', 'wheel', 'treasure', 'tasks', 'events', 'achievements', 'ranking', 'collection'];
+const PAGES = ['home', 'mall', 'stash', 'wallet', 'recharge', 'me', 'level', 'mail', 'settings', 'updates', 'legal', 'about', 'security', 'storage', 'freedraw', 'world', 'scratch', 'shipping', 'wheel', 'treasure', 'tasks', 'events', 'achievements', 'ranking', 'collection'];
 function navGroupFor(page){
   if(page==='home')return 'home';
   if(['mall','scratch','freedraw'].includes(page))return 'mall';
@@ -5767,6 +5770,7 @@ function goBackPage() {
 }
 function go(page) {
   if (!PAGES.includes(page)) return;
+  if (curPage === 'recharge' && page !== 'recharge') clearRechargeTimer();
   if (!pageBackInProgress && curPage && curPage !== page) {
     pageHistory.push({page:curPage,scrollY:Math.max(0,window.scrollY||window.pageYOffset||0)});
     if (pageHistory.length > 30) pageHistory.shift();
@@ -5925,6 +5929,7 @@ function renderPage(page) {
   else if (page === 'mall') renderMall();
   else if (page === 'stash') renderStash();
   else if (page === 'wallet') renderWallet();
+  else if (page === 'recharge') renderRechargeSheet();
   else if (page === 'security') renderSecurityCenter();
   else if (page === 'storage') renderStorageCenter();
   else if (page === 'shipping') renderShippingCenter();
