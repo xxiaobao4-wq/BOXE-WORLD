@@ -5722,7 +5722,7 @@ function navGroupFor(page){
   if(page==='home')return 'home';
   if(['mall','scratch','freedraw'].includes(page))return 'mall';
   if(page==='stash')return 'stash';
-  if(page==='world')return 'world';
+  if(['world','wheel','treasure','tasks','events','achievements','ranking','collection'].includes(page))return 'world';
   return 'me';
 }
 function syncMainNav(){const group=navGroupFor(curPage);qsa('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===group));}
@@ -6998,7 +6998,7 @@ function renderAdminSheet(tab){
  
 /* ========= 在线版本检查（仅更新网页，不改动玩家存档） ========= */
 (function boxeOnlineUpdater(){
-  const APP_VERSION='4.9.5';
+  const APP_VERSION='4.10.0';
   const MANIFEST_URL='./version.json';
   const label=()=>document.getElementById('appVersionLabel');
   let updateReady=false;
