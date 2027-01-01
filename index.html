@@ -1509,6 +1509,25 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-pap
 @media(max-width:390px){.openstage.result-mode{padding-left:10px;padding-right:10px}.openstage.result-mode .reveal-wrap{gap:7px}.openstage.result-mode .reveal-wrap .rcard{padding:5px}.openstage.result-mode .stage-actions{gap:6px}}
 
 </style>
+
+<style id="boxe-mobile-stash-and-result-fix-4125">
+/* v4.12.5：手机浏览器仓库布局与开盒结果操作修复 */
+@media (max-width:600px){
+  #page-stash{box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;overflow-x:clip!important;padding:12px 12px calc(132px + env(safe-area-inset-bottom))!important}
+  #page-stash .stash-tabs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;width:100%!important}
+  #page-stash .stash-more-wrap{position:static!important;grid-column:1/-1!important;width:100%!important;min-width:0!important}
+  #page-stash .stash-more-menu{position:static!important;inset:auto!important;transform:none!important;float:none!important;box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:8px 0!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  #page-stash .stash-more-menu[hidden]{display:none!important}
+  #page-stash .stash-filter-panel,#page-stash #stashBody{min-width:0!important;max-width:100%!important}
+  #page-stash .stash-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+  #page-stash .batchbar{position:sticky!important;bottom:calc(76px + env(safe-area-inset-bottom))!important;z-index:35!important;display:flex!important;flex-wrap:wrap!important;padding:8px!important;border:1px solid #efdfd3!important;border-radius:16px!important;background:rgba(255,250,246,.97)!important;backdrop-filter:blur(12px)!important}
+  #page-stash .batchbar button{min-width:0!important;min-height:44px!important}
+  #stage.show{padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}
+  #stage.show #stageActions{position:relative!important;z-index:3!important;display:flex!important;flex-wrap:wrap!important;gap:8px!important;padding:10px 0 calc(18px + env(safe-area-inset-bottom))!important}
+  #stage.show #stageActions button{flex:1 1 28%!important;min-width:0!important;min-height:54px!important;white-space:normal!important}
+}
+</style>
+
 </head>
 <body>
 
@@ -5463,10 +5482,13 @@ async function stageSell(){
   }
   if(matched.some(x=>isShipmentRequested(u,x.item))){toast('本次抽出的奖品中有同一件已申请发货，其他独立编号不受影响');return;}
   const total=results.reduce((sum,it)=>sum+(Number(it.value)||0),0);
+  // 结果舞台是全屏层；先暂时让出层级，避免确认弹窗被结果卡片遮住。
+  const stage=$('#stage'), wasShowing=!!(stage&&stage.classList.contains('show'));
+  if(stage)stage.classList.remove('show');
   const ok=await customConfirm('确认出售奖品',`出售本次 ${results.length} 件奖品，将获得 ◆ ${fmt(total)} 水晶。`, '确认出售','保留奖品');
-  if(!ok)return;
+  if(!ok){if(stage&&wasShowing)stage.classList.add('show');return;}
   const okAgain=await customConfirm('再次确认出售',`最后确认：出售这 ${results.length} 件奖品，到账 ◆ ${fmt(total)} 水晶。此操作无法撤回。`,'确定出售','取消出售');
-  if(!okAgain)return;
+  if(!okAgain){if(stage&&wasShowing)stage.classList.add('show');return;}
   if(U()!==u){toast('账号状态已变化，已取消出售');return;}
   matched.map(x=>x.idx).sort((x,y)=>y-x).forEach(i=>inv.splice(i,1));
   u.balance=(Number(u.balance)||0)+total;
