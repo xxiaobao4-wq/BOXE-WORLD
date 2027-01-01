@@ -3856,7 +3856,7 @@ function renderStashItems() {
   else list.sort((a,b)=>(Number(b.ts)||0)-(Number(a.ts)||0));
   currentStashList = list;
   const totalValue = list.reduce((a, b) => a + b.value, 0);
-  const head = `<div class="panel" style="margin:0 0 14px"><div class="muted">当前仓库物品</div><div style="font-size:26px;color:var(--red);font-weight:900">${list.length} 件</div><div class="muted">可回收总价值 ◆ ${fmt(list.filter(x=>!x.locked).reduce((a,b)=>a+(Number(b.value)||0),0))} · 已锁定 ${list.filter(x=>x.locked).length} 件</div><div style="display:flex;gap:8px;margin-top:10px;align-items:center"><input id="stashSearchInput" class="inp" style="flex:1;min-width:0;margin:0" placeholder="搜索藏品名称 / 系列" autocomplete="off"><select id="stashSortSelect" class="inp" style="width:112px;margin:0"><option value="recent" ${stashSort==='recent'?'selected':''}>最新获得</option><option value="value" ${stashSort==='value'?'selected':''}>价值最高</option><option value="rarity" ${stashSort==='rarity'?'selected':''}>稀有度</option><option value="name" ${stashSort==='name'?'selected':''}>名称排序</option></select></div></div>`;
+  const head = `<div class="panel" style="margin:0 0 14px"><div class="muted">当前仓库物品</div><div style="font-size:26px;color:var(--red);font-weight:900">${list.length} 件</div><div class="muted">可回收总价值 ◆ ${fmt(list.filter(x=>!x.locked).reduce((a,b)=>a+(Number(b.value)||0),0))} · 已锁定 ${list.filter(x=>x.locked).length} 件</div><div style="display:flex;gap:8px;margin-top:10px;align-items:center"><input id="stashSearchInput" class="inp" style="flex:1;min-width:0;margin:0" placeholder="搜索藏品名称 / 系列" autocomplete="off"><div class="stash-sort-wrap"><button type="button" class="inp stash-sort-trigger" data-act="stashSortToggle" aria-expanded="false">${({recent:'最新获得',value:'价值最高',rarity:'稀有度',name:'名称排序'})[stashSort]||'最新获得'}　⌄</button><div class="stash-sort-menu" id="stashSortMenu" hidden><button type="button" data-act="stashSortPick" data-v="recent">最新获得</button><button type="button" data-act="stashSortPick" data-v="value">价值最高</button><button type="button" data-act="stashSortPick" data-v="rarity">稀有度</button><button type="button" data-act="stashSortPick" data-v="name">名称排序</button></div></div></div></div>`;
   const batchbar = `<div class="batchbar"><button class="outline" data-act="toggleBatch">${batchMode ? '退出出售' : '选择出售'}</button>${batchMode ? `<button class="outline" data-act="selectAll">${selected.size === currentStashList.length && currentStashList.length > 0 ? '取消全选' : '全选'}</button><button class="primary" data-act="batchSell">出售选中 (${selected.size})</button>` : ''}</div>`;
   let body;
   if (!list.length) {
@@ -6666,6 +6666,8 @@ document.addEventListener('click', function(e) {
     case 'editNick': openEditNick(); break;
     case 'saveNick': saveNick(); break;
     case 'logout': doLogout().catch(err => { console.error('退出登录失败', err); toast('退出登录失败，请再试一次'); }); break;
+    case 'stashSortToggle': { const menu=document.getElementById('stashSortMenu'); const opening=!!menu&&menu.hidden; if(menu)menu.hidden=!opening; el.setAttribute('aria-expanded',opening?'true':'false'); break; }
+    case 'stashSortPick': { stashSort=el.dataset.v||'recent'; const menu=document.getElementById('stashSortMenu'); if(menu)menu.hidden=true; renderStashItems(); break; }
     case 'stashMoreToggle': { const menu=document.getElementById('stashMoreMenu'); const opening=!!menu&&menu.hidden; if(menu)menu.hidden=!opening; el.setAttribute('aria-expanded',opening?'true':'false'); break; }
     case 'stashTab': stashTab = el.dataset.tab; const moreMenu=document.getElementById('stashMoreMenu'); if(moreMenu)moreMenu.hidden=true; const moreToggle=document.querySelector('#page-stash [data-act="stashMoreToggle"]'); if(moreToggle)moreToggle.setAttribute('aria-expanded','false'); renderStash(); updateNotificationDots(); break;
     case 'stashTabSelect': if(el.value&&el.value!=='more'){stashTab=el.value;renderStash();updateNotificationDots();} break;
@@ -7186,6 +7188,12 @@ button:disabled{transform:none!important}
 #page-stash .stash-more-menu[hidden]{display:none!important}
 #page-stash .stash-more-menu button{width:100%;min-height:42px;padding:9px 12px;border:0;border-radius:10px;background:transparent;color:#5b463a;text-align:left;font-size:13px;font-weight:800}
 #page-stash .stash-more-menu button:active{background:#f9e8dc}
+#page-stash .stash-sort-wrap{position:relative;flex:0 0 112px;min-width:0}
+#page-stash .stash-sort-trigger{width:100%;margin:0;padding:9px 8px;text-align:center;font-size:12px;white-space:nowrap}
+#page-stash .stash-sort-menu{position:absolute;z-index:80;top:calc(100% + 6px);right:0;width:145px;display:grid;gap:3px;padding:6px;border:1px solid #ead8c9;border-radius:13px;background:#fffaf5;box-shadow:0 10px 26px rgba(92,55,34,.16)}
+#page-stash .stash-sort-menu[hidden]{display:none!important}
+#page-stash .stash-sort-menu button{min-height:38px;padding:8px 10px;border:0;border-radius:9px;background:transparent;color:#5b463a;text-align:left;font-size:12px;font-weight:800}
+#page-stash .stash-sort-menu button:active{background:#f9e8dc}
 
 /* 独立页面为固定底部导航预留空间；主页布局保持原样 */
 .page:not(#page-home){padding-bottom:calc(112px + env(safe-area-inset-bottom))!important;box-sizing:border-box}
