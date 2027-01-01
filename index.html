@@ -1776,6 +1776,16 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-pap
   <main id="page-updates" class="page">
     <div class="page-title">📢 BOXÉ WORLD 更新公告</div>
     <button type="button" class="outline" data-act="openReleaseAnnouncement" style="width:100%;margin:0 0 12px;padding:12px;border-radius:13px">🔔 重新打开本次更新弹窗</button>
+    <section class="panel" style="position:relative;overflow:hidden;background:linear-gradient(135deg,#fff0df 0%,#fffaf5 52%,#f2eaff 100%);border:1px solid #ead7c5;padding:18px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div class="eyebrow">BOXÉ WORLD · OFFICIAL RELEASE</div><span class="vip-badge">2027 · 01 · 01</span></div>
+      <div style="font-size:12px;letter-spacing:2px;color:#a27b56;margin-top:13px">MOBILE RESULT SCREEN UPDATE</div>
+      <h2 style="font-size:25px;line-height:1.2;margin:7px 0;color:#503c35">v4.11.9 · 抽奖结果页布局修复</h2>
+      <p style="font-size:13px;line-height:1.85;color:#725e54;margin:8px 0 12px">针对多连抽结束后的奖品卡片与操作按钮重叠问题，重新整理手机结果页布局。</p>
+      <div class="listrow"><div><b>📱 奖品区域独立滚动</b><div class="muted">奖品图片、名称、等级、价格与编号保留在可滚动区域，方便查看全部抽奖结果。</div></div></div>
+      <div class="listrow"><div><b>🎯 底部操作区固定</b><div class="muted">「放入仓库」「直接出售」「再开」固定在结果页底部，不再压住奖品卡片内容。</div></div></div>
+      <div class="listrow"><div><b>🧩 原有结算逻辑保留</b><div class="muted">本次只调整结果页显示与操作区布局，不主动修改抽奖概率、奖品结算或玩家存档。</div></div></div>
+      <div class="listrow"><div><b>🔎 测试状态</b><div class="muted">JavaScript 语法检查及 GitHub Pages 自动部署已通过；手机实机多尺寸验收仍待进行。</div></div></div>
+    </section>
     <section class="panel" style="position:relative;overflow:hidden;background:linear-gradient(135deg,#fff1df 0%,#fffaf5 48%,#f3edff 100%);border:1px solid #e9d7c2;padding:18px">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
         <div class="eyebrow">BOXÉ WORLD · OFFICIAL RELEASE</div>
@@ -1791,7 +1801,7 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-pap
       </div>
     </section>
     <section class="panel">
-      <div class="sect-head"><h2>✨ 本次版本重点</h2><span class="vip-badge">v4.9.2</span></div>
+      <div class="sect-head"><h2>📚 历史版本重点</h2><span class="vip-badge">v4.9.2</span></div>
       <div class="listrow"><div><b>🛡️ 确认界面位置与出售二次确认</b><div class="muted">确认弹窗整体上移，减少被手机底部区域遮挡；盲盒奖品出售、批量出售、刮刮乐奖励出售及市场上架均增加最后一次确认，降低误操作。</div></div></div>
       <div class="listrow"><div><b>♡ 账号愿望清单</b><div class="muted">商城盲盒卡片可加入或移出愿望清单，并按当前玩家账号保存；可切换查看已收藏的盲盒。</div></div></div>
       <div class="listrow"><div><b>📊 Admin 经营数据概览</b><div class="muted">汇总已载入的开盒消费、充值/提款流水、真实市场成交、上架商品与出货记录，并标注数据范围。</div></div></div>
@@ -2228,13 +2238,12 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-pap
   <section class="brm-card" role="dialog" aria-modal="true" aria-labelledby="brmTitle">
     <button type="button" class="brm-close" id="boxeReleaseClose" aria-label="关闭更新公告">×</button>
     <div class="brm-kicker">BOXÉ WORLD · OFFICIAL RELEASE</div>
-    <div style="font-size:11px;letter-spacing:3px;color:#a27b56;margin:12px 0 4px">WALLET REDEMPTION UPDATE</div>
-    <h2 id="brmTitle">🎟️ v4.9.5 · 充值兑换码系统</h2>
-    <div class="brm-date">2026年12月31日 · 马来西亚时间（GMT+8）</div>
-    <div class="brm-section"><b>🎟️ 玩家充值兑换码</b><p>• 充值中心新增兑换码输入入口。</p><p>• 输入 Admin 派发的有效代码，云端核验成功后自动增加水晶余额。</p><p>• 兑换成功会写入钱包交易记录，并更新累计充值数据。</p></div>
-    <div class="brm-section"><b>🛠️ Admin 兑换码管理</b><p>• 可创建单次专属码或多人通用码，金额由 Admin 自定义。</p><p>• 可设置多人兑换次数、有效期，也可指定某个玩家账号。</p><p>• 可查看兑换进度，并暂停、恢复或作废兑换码。</p></div>
-    <div class="brm-section"><b>🔐 云端安全核验</b><p>• 兑换码状态、账号限制与剩余次数由 Supabase 数据库核验。</p><p>• 余额入账与兑换次数更新在同一数据库事务中完成，避免重复领取。</p><p>• 玩家端不能自行指定兑换金额。</p></div>
-    <div class="brm-section"><b>ℹ️ 验收说明</b><p>本次已部署数据库结构、权限控制与前端入口；尚未使用真实玩家账号完成端到端兑换验收。请先由 Admin 创建测试兑换码，再用玩家账号验证到账和重复兑换拦截。</p></div>
+    <div style="font-size:11px;letter-spacing:3px;color:#a27b56;margin:12px 0 4px">MOBILE RESULT SCREEN UPDATE</div>
+    <h2 id="brmTitle">🎁 v4.11.9 · 抽奖结果页布局修复</h2>
+    <div class="brm-date">2027年1月1日 · 马来西亚时间（GMT+8）</div>
+    <div class="brm-section"><b>📱 奖品展示优化</b><p>• 抽奖结果页改为手机优先的分区布局。</p><p>• 奖品卡片区域独立滚动，方便查看多连抽的全部奖品。</p><p>• 缩小窄屏卡片间距，尽量减少奖品信息挤压。</p></div>
+    <div class="brm-section"><b>🛠️ 操作按钮修复</b><p>•「放入仓库」「直接出售」「再开」操作区固定在结果页底部。</p><p>• 操作区不再覆盖奖品图片、名称、价格及编号。</p><p>• 保留现有抽奖、出售和入仓处理逻辑。</p></div>
+    <div class="brm-section"><b>🔎 验收说明</b><p>本次 JavaScript 语法检查与 GitHub Pages 自动部署已通过；不同手机尺寸的实际显示仍需继续实机检查。</p></div>
     <div class="brm-actions"><button type="button" class="brm-secondary" id="boxeReleaseLater">稍后再看</button><button type="button" class="brm-primary" id="boxeReleaseGotIt">查看完整更新</button></div>
   </section>
 </div>
@@ -7085,7 +7094,7 @@ function renderAdminSheet(tab){
  
 /* ========= 在线版本检查（仅更新网页，不改动玩家存档） ========= */
 (function boxeOnlineUpdater(){
-  const APP_VERSION='4.11.7';
+  const APP_VERSION='4.11.9';
   const MANIFEST_URL='./version.json';
   const label=()=>document.getElementById('appVersionLabel');
   let updateReady=false;
