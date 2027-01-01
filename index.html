@@ -6085,7 +6085,9 @@ function renderPage(page) {
   else if (page === 'storage') renderStorageCenter();
   else if (page === 'shipping') renderShippingCenter();
   else if (page === 'me') { renderMe(); renderWorld(); }
-  else if (page === 'level' || page === 'settings') { renderMe(); if(page==='settings'||page==='preferences'||page==='notifications') renderSettingsPreferences(); }\n  else if (page === 'notifications' || page === 'preferences') renderSettingsPreferences();\n  else if (page === 'help') { /* 帮助内容为静态页面 */ }
+  else if (page === 'level' || page === 'settings') { renderMe(); if(page==='settings') renderSettingsPreferences(); }
+  else if (page === 'notifications' || page === 'preferences') renderSettingsPreferences();
+  else if (page === 'help') { /* 帮助内容为静态页面 */ }
   else if (page === 'updates') { /* 更新公告为静态版本记录 */ }
   else if (page === 'legal' || page === 'about') {
     // 静态内容页无需重绘；由 go() 切换对应 main.page.active。
