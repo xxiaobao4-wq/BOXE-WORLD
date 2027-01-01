@@ -7186,6 +7186,11 @@ button:disabled{transform:none!important}
 #page-stash .stash-more-menu[hidden]{display:none!important}
 #page-stash .stash-more-menu button{width:100%;min-height:42px;padding:9px 12px;border:0;border-radius:10px;background:transparent;color:#5b463a;text-align:left;font-size:13px;font-weight:800}
 #page-stash .stash-more-menu button:active{background:#f9e8dc}
+
+/* 独立页面为固定底部导航预留空间；主页布局保持原样 */
+.page:not(#page-home){padding-bottom:calc(112px + env(safe-area-inset-bottom))!important;box-sizing:border-box}
+#page-recharge>.page-title{display:none!important}
+#page-recharge #rechargePageBody{padding-bottom:12px}
 </style>
 
 <style id="boxe-rank-shipping-premium">
