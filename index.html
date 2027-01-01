@@ -618,7 +618,7 @@ h1,h2,h3,h4{margin:0}
 .admin-mini{font-size:11px;color:#927c70;line-height:1.5}
 
 /* 最终结果卡片：手机端也固定三列，米白暖橙，不保留旧的左右交错列表 */
-#stage.openstage{display:none;box-sizing:border-box;overflow-y:auto;align-items:stretch;justify-content:flex-start;padding:calc(22px + env(safe-area-inset-top)) 12px calc(20px + env(safe-area-inset-bottom));}
+#stage.openstage{display:none;box-sizing:border-box;overflow-y:auto;overflow-x:hidden;align-items:stretch;justify-content:flex-start;padding:calc(22px + env(safe-area-inset-top)) 12px calc(170px + env(safe-area-inset-bottom));scroll-padding-bottom:170px;-webkit-overflow-scrolling:touch;}
 #stage.openstage.show{display:flex;}
 #stage .stage-eyebrow{display:block;width:100%;text-align:center;color:#a94e2d;font-size:15px;letter-spacing:1.4px;font-weight:1000;margin:16px 0 10px;}
 #stage .stage-title{color:#38251f;font-size:25px;text-align:center;line-height:1.2;margin:4px 0;}
@@ -638,7 +638,7 @@ h1,h2,h3,h4{margin:0}
 #stage #revealWrap .result-rarity{top:4px;left:4px;font-size:10px;min-width:22px;padding:3px 5px;border-radius:6px;}
 #stage #revealWrap .rcard-name{display:block;text-align:center;white-space:normal;overflow-wrap:anywhere;min-height:29px;margin:6px 0 2px;font-size:10.5px;line-height:1.25;color:#49352d;}
 #stage #revealWrap .rcard-val{display:block;text-align:center;font-size:11px;line-height:1.2;color:#d64c25;font-weight:1000;margin:2px 0 3px;}
-#stage .stage-actions{width:100%;max-width:440px;margin:16px auto 0;position:sticky;bottom:0;padding:9px 0 calc(8px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(255,248,241,0),#fff4ec 28%);}
+#stage .stage-actions{width:100%;max-width:440px;box-sizing:border-box;margin:16px auto 0;position:sticky;bottom:calc(78px + env(safe-area-inset-bottom));z-index:125;flex:0 0 auto;padding:12px 0 10px;background:linear-gradient(180deg,rgba(255,248,241,0),#fff4ec 28%);}
 #stage .stage-actions button{min-height:48px;}
 @media(max-width:360px){#stage #revealWrap{gap:8px 6px!important}#stage #revealWrap .rcard{padding:5px}#stage #revealWrap .rcard-name{font-size:9.5px}}
 
