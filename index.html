@@ -4072,6 +4072,8 @@ function openPoolPage(id) {
   $('#ppTitle').textContent = p.name;
   updatePoolAccountBar();
   document.body.classList.add('pool-detail-open');
+  const mainNav = document.querySelector('.nav');
+  if (mainNav) mainNav.style.setProperty('display', 'none', 'important');
   $('#poolPage').classList.add('show');
   renderPoolPage();
   startAiRoom(id);
@@ -4081,6 +4083,8 @@ function closePoolPage() {
   stopAiRoom();
   $('#poolPage').classList.remove('show');
   document.body.classList.remove('pool-detail-open');
+  const mainNav = document.querySelector('.nav');
+  if (mainNav) mainNav.style.removeProperty('display');
   applySavedPoolOdds();
   renderPage(curPage);
   updateTop();
