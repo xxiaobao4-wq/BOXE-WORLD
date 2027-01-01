@@ -1734,27 +1734,9 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-pap
         <div><b>🔄 在线版本更新</b><div class="muted" id="appVersionLabel">当前版本 v4.7.8 · 点击检查更新</div></div>
         <span style="color:var(--red);font-weight:900">检查 ›</span>
       </div>
-      <div class="listrow" data-act="toggleAnimSetting" style="cursor:default">
-        <div>
-          <b>开盒动画</b>
-          <div class="muted">关闭后开盒直接显示结果</div>
-        </div>
-        <div class="switch" id="animSwitch"></div>
-      </div>
-      <div class="listrow" data-act="toggleFastModeSetting" style="cursor:default">
-        <div>
-          <b>快速模式</b>
-          <div class="muted">开启后点击开盒直接扣款并抽取，不再弹出确认界面</div>
-        </div>
-        <div class="switch" id="fastModeSwitch"></div>
-      </div>
-      <div class="listrow" data-act="toggleSoundSetting" style="cursor:default">
-        <div>
-          <b>音效提示</b>
-          <div class="muted">开盒与中奖时播放提示音</div>
-        </div>
-        <div class="switch" id="soundSwitch"></div>
-      </div>
+      <div class="listrow" data-act="nav" data-page="notifications"><div><b>🔔 通知偏好</b><div class="muted">邮件、活动、订单与系统消息提醒选项</div></div><b>›</b></div>
+      <div class="listrow" data-act="nav" data-page="preferences"><div><b>🎨 个性化体验</b><div class="muted">开盒动画、音效、震动与动态效果</div></div><b>›</b></div>
+      <div class="listrow" data-act="nav" data-page="help"><div><b>💬 帮助与意见反馈</b><div class="muted">常见问题、联系 Admin 客服与提交建议</div></div><b>›</b></div>
     </section>
     <section class="panel" id="boxeAiModelSettings">
       <div class="sect-head"><div><h2>✨ AI 模型管理</h2><small class="muted">Groq 云端运行 · 免费额度优先</small></div><span class="vip-badge">GROQ AI</span></div>
@@ -1768,6 +1750,49 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-pap
       <div class="sect-head"><div><h2>📚 关于与法律政策</h2><small class="muted">平台规则、权益说明与隐私政策</small></div><span class="vip-badge">BOXÉ POLICY</span></div>
       <div class="listrow" data-act="nav" data-page="legal"><div><b>📄 法律与政策中心</b><div class="muted">服务协议、隐私、充值积分、抽奖、配送及退款规则</div></div><b>›</b></div>
       <div class="listrow" data-act="nav" data-page="about"><div><b>ℹ️ 关于 BOXÉ WORLD</b><div class="muted">平台介绍、版本信息与更新说明</div></div><b>›</b></div>
+    </section>
+  </main>
+
+  <main id="page-notifications" class="page">
+    <div class="page-title">🔔 通知偏好</div>
+    <section class="panel">
+      <div class="sect-head"><h2>站内消息提醒</h2><span class="vip-badge">偏好设置</span></div>
+      <div class="muted" style="margin-bottom:10px">这些选项控制应用内提醒偏好，不代表已接入手机系统推送通知。</div>
+      <div class="listrow" data-act="toggleNoticePref" data-key="noticeMail"><div><b>📩 邮件与奖励</b><div class="muted">有新邮件或待领取奖励时显示提醒</div></div><div class="switch" id="noticeMailSwitch"></div></div>
+      <div class="listrow" data-act="toggleNoticePref" data-key="noticeActivity"><div><b>🎉 活动与任务</b><div class="muted">显示活动、每日任务与成就提醒</div></div><div class="switch" id="noticeActivitySwitch"></div></div>
+      <div class="listrow" data-act="toggleNoticePref" data-key="noticeOrders"><div><b>📦 订单与物流</b><div class="muted">显示发货申请及物流状态提醒</div></div><div class="switch" id="noticeOrdersSwitch"></div></div>
+      <div class="listrow" data-act="toggleNoticePref" data-key="noticeMarket"><div><b>🛍️ 市场动态</b><div class="muted">显示市场相关站内提示</div></div><div class="switch" id="noticeMarketSwitch"></div></div>
+    </section>
+    <section class="panel"><div class="muted">重要账户及交易状态仍会保留在对应页面和记录中；关闭提醒不会删除消息、订单或奖励。</div></section>
+  </main>
+  <main id="page-preferences" class="page">
+    <div class="page-title">🎨 个性化体验</div>
+    <section class="panel">
+      <div class="sect-head"><h2>开盒体验</h2></div>
+      <div class="listrow" data-act="toggleAnimSetting"><div><b>✨ 开盒动画</b><div class="muted">关闭后减少开盒展示动画</div></div><div class="switch" id="animSwitch"></div></div>
+      <div class="listrow" data-act="toggleFastModeSetting"><div><b>⚡ 快速模式</b><div class="muted">开启后跳过开盒前确认步骤，请谨慎使用</div></div><div class="switch" id="fastModeSwitch"></div></div>
+      <div class="listrow" data-act="toggleSoundSetting"><div><b>🔊 音效提示</b><div class="muted">开盒与中奖时播放提示音</div></div><div class="switch" id="soundSwitch"></div></div>
+    </section>
+    <section class="panel">
+      <div class="sect-head"><h2>设备体验</h2></div>
+      <div class="listrow" data-act="toggleVibrationSetting"><div><b>📳 震动反馈</b><div class="muted">在支持震动的设备上提供轻微反馈</div></div><div class="switch" id="vibrationSwitch"></div></div>
+      <div class="listrow" data-act="toggleReduceMotionSetting"><div><b>🌿 减少动态效果</b><div class="muted">减少页面转场及部分动画</div></div><div class="switch" id="reduceMotionSwitch"></div></div>
+    </section>
+    <section class="panel"><div class="muted">设置会保存在当前账号资料中。部分浏览器或设备可能不支持震动反馈。</div></section>
+  </main>
+  <main id="page-help" class="page">
+    <div class="page-title">💬 帮助与意见反馈</div>
+    <section class="panel">
+      <div class="sect-head"><h2>常见问题</h2></div>
+      <div class="listrow"><div><b>开盒结果在哪里查看？</b><div class="muted">可在收藏中心查看奖品，并在相关记录页面查看开盒记录。</div></div></div>
+      <div class="listrow"><div><b>充值或余额有疑问怎么办？</b><div class="muted">先查看钱包与交易记录，再联系 Admin 客服核对。</div></div></div>
+      <div class="listrow"><div><b>奖品如何申请发货？</b><div class="muted">在收藏中心选择符合条件的奖品提交发货申请，再到物流中心查看进度。</div></div></div>
+      <div class="listrow"><div><b>页面显示异常怎么办？</b><div class="muted">先刷新页面；如仍异常，请提供页面截图及操作步骤。</div></div></div>
+    </section>
+    <section class="panel">
+      <div class="sect-head"><h2>联系与反馈</h2></div>
+      <button class="primary big" data-act="openChatCenter" style="width:100%">💬 联系 AI 助手 / Admin 客服</button>
+      <div class="muted" style="margin-top:10px">反馈时请描述发生问题的页面、操作步骤及大概时间。请勿发送密码、验证码或完整支付资料。</div>
     </section>
   </main>
 
@@ -5020,6 +5045,21 @@ function openLangSheet() {
   const u = U(); ensureSettings(u);
   openSheet(`<div class="sheet-head"><div><h2>语言与设置</h2></div><button class="close" data-act="closeSheet">×</button></div><div class="oddsbox" style="margin-top:12px"><div class="listrow" data-act="setLanguage" data-v="zh"><span>简体中文</span><b>${appLanguage === 'zh' ? '✓ 当前使用' : '切换'}</b></div><div class="listrow" data-act="setLanguage" data-v="en"><span>English</span><b>${appLanguage === 'en' ? '✓ Current' : 'Switch'}</b></div></div>`);
 }
+function renderSettingsPreferences(){
+  const u=U();if(!u)return;ensureSettings(u);
+  const defaults={noticeMail:true,noticeActivity:true,noticeOrders:true,noticeMarket:false};
+  Object.keys(defaults).forEach(k=>{if(typeof u.settings[k]!=='boolean')u.settings[k]=defaults[k];});
+  const ids={anim:'animSwitch',fastMode:'fastModeSwitch',sound:'soundSwitch',vibration:'vibrationSwitch',reduceMotion:'reduceMotionSwitch',noticeMail:'noticeMailSwitch',noticeActivity:'noticeActivitySwitch',noticeOrders:'noticeOrdersSwitch',noticeMarket:'noticeMarketSwitch'};
+  Object.entries(ids).forEach(([key,id])=>{const el=document.getElementById(id);if(el)el.classList.toggle('on',!!u.settings[key]);});
+  document.documentElement.classList.toggle('bw-reduce-motion',!!u.settings.reduceMotion);
+}
+function toggleNoticePreference(key){
+  const allowed=['noticeMail','noticeActivity','noticeOrders','noticeMarket'];const u=U();if(!u||!allowed.includes(key))return;
+  ensureSettings(u);if(typeof u.settings[key]!=='boolean')u.settings[key]=true;
+  u.settings[key]=!u.settings[key];persistNow();
+  const el=document.getElementById(key+'Switch');if(el)el.classList.toggle('on',u.settings[key]);
+  toast('通知偏好已'+(u.settings[key]?'开启':'关闭'));
+}
 function toggleAnimSetting() { const u = U(); if (!u) return; ensureSettings(u); u.settings.anim = !u.settings.anim; persistNow(); const sw = $('#animSwitch'); if (sw) sw.classList.toggle('on', u.settings.anim); const quick = document.querySelector('.pp-fast-toggle'); if (quick) { quick.style.opacity = u.settings.anim ? '1' : '.48'; quick.setAttribute('aria-pressed', String(u.settings.anim)); } toast('开盒动画已' + (u.settings.anim ? '开启' : '关闭')); }
 function toggleFastModeSetting() { const u=U(); if(!u)return; ensureSettings(u); u.settings.fastMode=!u.settings.fastMode; persistNow(); const sw=$('#fastModeSwitch'); if(sw)sw.classList.toggle('on',u.settings.fastMode); toast('快速模式已'+(u.settings.fastMode?'开启：直接开盒':'关闭：开盒前需要确认')); }
 async function confirmBuyPool(poolId,n){ closeSheet(); try { await buyPool(poolId,n,true); } catch(e) { console.error('确认开盒失败：',e); toast('开盒失败：'+String(e&&e.message||e).slice(0,100)); } }
@@ -5832,7 +5872,7 @@ async function worldClaimAllMessages(){
 }
 
 
-const PAGES = ['home', 'mall', 'stash', 'wallet', 'recharge', 'me', 'level', 'mail', 'settings', 'updates', 'legal', 'about', 'security', 'storage', 'freedraw', 'world', 'scratch', 'shipping', 'wheel', 'treasure', 'tasks', 'events', 'achievements', 'ranking', 'collection'];
+const PAGES = ['home', 'mall', 'stash', 'wallet', 'recharge', 'me', 'level', 'mail', 'settings', 'notifications', 'preferences', 'help', 'updates', 'legal', 'about', 'security', 'storage', 'freedraw', 'world', 'scratch', 'shipping', 'wheel', 'treasure', 'tasks', 'events', 'achievements', 'ranking', 'collection'];
 function navGroupFor(page){
   if(page==='home')return 'home';
   if(['mall','scratch','freedraw'].includes(page))return 'mall';
@@ -5875,6 +5915,9 @@ function go(page) {
   curPage = page;
   PAGES.forEach(p => { const el = document.getElementById('page-' + p); if (el) el.classList.toggle('active', p === page); });
   syncMainNav();
+  const primaryPages=['home','mall','stash','world','me'];
+  const bottomNav=document.querySelector('.nav');
+  if(bottomNav)bottomNav.classList.toggle('bw-nav-hidden',!primaryPages.includes(page));
   ensurePageBackButton(page);
   renderPage(page);
   const restoreY = pageBackInProgress ? pageRestoreScrollY : null;
@@ -6033,7 +6076,7 @@ function renderPage(page) {
   else if (page === 'storage') renderStorageCenter();
   else if (page === 'shipping') renderShippingCenter();
   else if (page === 'me') { renderMe(); renderWorld(); }
-  else if (page === 'level' || page === 'settings') renderMe();
+  else if (page === 'level' || page === 'settings') { renderMe(); if(page==='settings'||page==='preferences'||page==='notifications') renderSettingsPreferences(); }\n  else if (page === 'notifications' || page === 'preferences') renderSettingsPreferences();\n  else if (page === 'help') { /* 帮助内容为静态页面 */ }
   else if (page === 'updates') { /* 更新公告为静态版本记录 */ }
   else if (page === 'legal' || page === 'about') {
     // 静态内容页无需重绘；由 go() 切换对应 main.page.active。
@@ -6780,6 +6823,7 @@ document.addEventListener('click', function(e) {
     case 'toggleSoundSetting': toggleSoundSetting(); break;
     case 'toggleVibrationSetting': toggleVibrationSetting(); break;
     case 'toggleReduceMotionSetting': toggleReduceMotionSetting(); break;
+    case 'toggleNoticePref': toggleNoticePreference(el.dataset.key); break;
     case 'openAdmin': openAdmin(); break;
     case 'adminTab': renderAdminSheet(el.dataset.v); break;
     case 'adminEditShipment': adminEditShipment(el.dataset.account,el.dataset.id,el.dataset.index); break;
@@ -7431,6 +7475,15 @@ body{font-size:14px;line-height:1.58;letter-spacing:.05px}
 #page-settings .switch.on:after{left:22px}
 html.bw-reduce-motion *,html.bw-reduce-motion *:before,html.bw-reduce-motion *:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 @media(max-width:420px){#page-settings .cloud-sync-row{align-items:flex-start}#page-settings .cloud-sync-row .outline{font-size:11px;min-height:38px;padding:7px 9px}}
+
+/* v4.12.2 settings hub: clean mobile cards and hide primary navigation on independent pages */
+.nav.bw-nav-hidden{display:none!important}
+#page-settings .panel,#page-notifications .panel,#page-preferences .panel,#page-help .panel{border-radius:20px}
+#page-settings .listrow,#page-notifications .listrow,#page-preferences .listrow,#page-help .listrow{min-height:62px;gap:12px}
+#page-settings .listrow b,#page-notifications .listrow b,#page-preferences .listrow b{line-height:1.35}
+#page-notifications .switch,#page-preferences .switch{flex:0 0 44px}
+#page-help .primary.big{min-height:54px;border-radius:16px}
+@media(max-width:420px){#page-settings .panel,#page-notifications .panel,#page-preferences .panel,#page-help .panel{padding:14px}#page-settings .listrow,#page-notifications .listrow,#page-preferences .listrow,#page-help .listrow{padding:12px 2px}}
 </style>
 
 </body>
