@@ -3689,14 +3689,30 @@ function addPlayerActivity(poolId=activePoolId,refresh=true){
 }
 function startPlayerActivity(){
   seedPlayerActivity();if(playerActivityTimer)return;
-  // 降低刷新频率，每轮只增加一条，并只更新出货列表，避免整页频繁重绘。
+  // 10 位系统虚拟玩家，每位每秒 5 抽；总数按系列累计，动态列表仅保留最近 80 条以控制存储体积。
+  const virtualNames=['Mira','Noah','Leo','Sofia','Aiden','Luna','Ethan','Chloe','Ryan','Mia'];
   playerActivityTimer=setInterval(()=>{
     if(document.hidden)return;
-    addPlayerActivity(activePoolId,false);
+    const totals=readPlayerActivityTotals(),rows=readPlayerActivity(),batchByPool={};
+    for(let p=0;p<virtualNames.length;p++){
+      for(let n=0;n<5;n++){
+        const preferred=activePoolId&&Math.random()<.82?activePoolId:null;
+        const e=makePlayerActivity(preferred);
+        if(!e)continue;
+        e.nick=virtualNames[p];
+        e.ts=Date.now()-Math.floor(Math.random()*850);
+        rows.unshift(e);
+        batchByPool[e.poolId]=(batchByPool[e.poolId]||0)+1;
+      }
+    }
+    Object.keys(batchByPool).forEach(id=>{totals[id]=(Number(totals[id])||0)+batchByPool[id];});
+    try{localStorage.setItem(PLAYER_ACTIVITY_TOTAL_KEY,JSON.stringify(totals));}catch(e){}
+    savePlayerActivity(rows.slice(0,80));
+    refreshPoolCardCounts();
     const h=$('#homeShipmentTicker');if(h)patchShipmentList(h,shipmentHtml(5));
     const f=$('#poolShipmentFeed');if(f)patchShipmentList(f,shipmentHtml(5,activePoolId));
     if(activePoolId)refreshBoxLiveStats(activePoolId);
-  },4500);
+  },1000);
 }
 function stopPlayerActivity(){if(playerActivityTimer){clearInterval(playerActivityTimer);playerActivityTimer=null;}}
 function playerActivityStats(){
@@ -3714,7 +3730,7 @@ function shipmentHtml(limit=8,poolId=null,rarity=null){
   if(!list.length)return `<div class="shipment-line"> ${rarity==='SP'?'暂时还没有 SP 出货记录':poolId?'这个盒子还没有出货记录':'完成抽取后，最新中奖动态会显示在这里'}</div>`;
   return list.slice(0,limit).map(x=>{
     const key=String(x.drawCode||x.id||[x.ts,x.nick,x.item].join('_')).replace(/[^a-zA-Z0-9_-]/g,'_');
-    return `<div class="shipment-line ${x.rarity==='SP'?'sp-shipment':''}" data-feed-key="${esc(key)}"><b>${x.avatar?esc(x.avatar)+' ':''}${esc(x.nick)}</b><span>在 ${esc(x.pool)} 获得</span><b>${esc(x.item)}</b><span class="shipment-rarity">${esc(x.rarity)}</span><small>${x.drawCode?'编号 '+esc(x.drawCode)+' · ':''}RM ${fmt(x.value||0)} · ${timeStr(x.ts)}${x.kind==='activity'?' · 平台活动角色':''}</small></div>`;
+    return `<div class="shipment-line ${x.rarity==='SP'?'sp-shipment':''}" data-feed-key="${esc(key)}"><b>${x.avatar?esc(x.avatar)+' ':''}${esc(x.nick)}</b><span>在 ${esc(x.pool)} 获得</span><b>${esc(x.item)}</b><span class="shipment-rarity">${esc(x.rarity)}</span><small>${x.drawCode?'编号 '+esc(x.drawCode)+' · ':''}RM ${fmt(x.value||0)} · ${timeStr(x.ts)}${x.kind==='activity'?' · 虚拟玩家活动':''}</small></div>`;
   }).join('');
 }
 function patchShipmentList(container,html){
@@ -4011,7 +4027,7 @@ const BOX_COUNT_KEY='sq_box_open_counts_v1';
 const AI_COUNT_KEY='sq_box_ai_counts_v1';
 function readCountMap(key){try{return JSON.parse(localStorage.getItem(key)||'{}')}catch(e){return {};}}
 function writeCountMap(key,obj){try{localStorage.setItem(key,JSON.stringify(obj));}catch(e){}}
-function getBoxCount(poolId){return Number(readCountMap(BOX_COUNT_KEY)[poolId]||0)+Number(readCountMap(AI_COUNT_KEY)[poolId]||0);}
+function getBoxCount(poolId){return Number(readCountMap(BOX_COUNT_KEY)[poolId]||0)+Number(readCountMap(AI_COUNT_KEY)[poolId]||0)+Number(readPlayerActivityTotals()[poolId]||0);}
 function getAiBoxCount(poolId){return Number(readCountMap(AI_COUNT_KEY)[poolId]||0);}
 function addBoxCount(poolId,n,kind='real'){
   const key=kind==='activity'?AI_COUNT_KEY:BOX_COUNT_KEY;const map=readCountMap(key);
@@ -7046,7 +7062,7 @@ function renderAdminSheet(tab){
  
 /* ========= 在线版本检查（仅更新网页，不改动玩家存档） ========= */
 (function boxeOnlineUpdater(){
-  const APP_VERSION='4.10.0';
+  const APP_VERSION='4.11.1';
   const MANIFEST_URL='./version.json';
   const label=()=>document.getElementById('appVersionLabel');
   let updateReady=false;
