@@ -1494,6 +1494,20 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-pap
     box-shadow:inset 0 -2px #d88b55!important;
   }
 }
+
+/* v4.11.9：开奖结果舞台分区布局，奖品可滚动，操作栏固定在底部且不遮挡卡片 */
+.openstage.result-mode{height:100vh;height:100dvh;box-sizing:border-box;justify-content:flex-start;align-items:stretch;overflow:hidden;padding:calc(14px + env(safe-area-inset-top)) 14px calc(10px + env(safe-area-inset-bottom));gap:0}
+.openstage.result-mode .stage-eyebrow{flex:0 0 auto;margin:2px 0 8px}
+.openstage.result-mode .stage-title{flex:0 0 auto;font-size:clamp(23px,6vw,34px);line-height:1.15;margin:4px 0}
+.openstage.result-mode .stage-sub{flex:0 0 auto;margin:2px 0 12px}
+.openstage.result-mode .result-summary{flex:0 0 auto;width:100%;box-sizing:border-box;margin:0 auto 10px}
+.openstage.result-mode .reveal-wrap{flex:1 1 0;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;align-content:start;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;padding:4px 2px 16px;box-sizing:border-box}
+.openstage.result-mode .reveal-wrap .rcard{width:auto;max-width:none;min-width:0;padding:7px}
+.openstage.result-mode .reveal-wrap .rcard-art{height:clamp(92px,25vw,150px);min-height:92px}
+.openstage.result-mode .stage-actions{position:relative;flex:0 0 auto;width:100%;max-width:680px;box-sizing:border-box;margin:8px auto 0;padding:10px 0 calc(5px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(255,247,239,.88),#fff8f2 30%);z-index:5}
+.openstage.result-mode .stage-actions button{min-width:0;padding:12px 5px!important;font-size:clamp(11px,3vw,14px)}
+@media(max-width:390px){.openstage.result-mode{padding-left:10px;padding-right:10px}.openstage.result-mode .reveal-wrap{gap:7px}.openstage.result-mode .reveal-wrap .rcard{padding:5px}.openstage.result-mode .stage-actions{gap:6px}}
+
 </style>
 </head>
 <body>
@@ -5173,7 +5187,8 @@ function forceRevealResults(pool, results) {
   const overlay=$('#spRevealOverlay');if(overlay)overlay.remove();
   const safeItems=Array.isArray(results)?results:[];
   const total=safeItems.reduce((sum,it)=>sum+(Number(it&&it.value)||0),0);
-  title.textContent='CONGRATULATIONS 🎉';
+  stage.classList.add('result-mode');
+    title.textContent='CONGRATULATIONS 🎉';
   sub.textContent=((U()&&((U().nick)||(U().username)))||'玩家')+' · 全部开盒结果';
   wrap.className='reveal-wrap'+(safeItems.length>5?' ten':safeItems.length>1?' multi':'');
   wrap.replaceChildren();
@@ -5309,7 +5324,7 @@ function revealResults(pool, results, instant = false) {
   summary.innerHTML=`<span>总价值 <b>RM ${fmt(totalValue)}</b></span><span>共 <b>${results.length}</b> 件</span>`;
   wrap.parentNode.insertBefore(summary,wrap);
   actions.innerHTML=`<button class="outline" style="flex:1;padding:14px;border-radius:16px;font-weight:900" data-act="stageDone">放入仓库</button><button class="primary" style="flex:1;padding:14px;border-radius:16px;font-weight:900" data-act="stageSell">直接出售 · ◆${fmt(totalValue)}</button><button class="outline" style="flex:1;padding:14px;border-radius:16px;font-weight:900" data-act="stageAgain" data-id="${pool.id}" data-n="${results.length}">再开 ${results.length} 次</button>`;
-  $('#stage').classList.add('show');
+  $('#stage').classList.add('show','result-mode');
   // SP 专属动画只用于盲盒开盒结果，不用于号码活动。
   if(!instant) showSpReveal(pool, results);
 }
@@ -5339,7 +5354,7 @@ async function stageSell(){
   addRecord(u,'sell','盲盒奖品直接出售 · '+results.length+'件',total);
   persistNow();renderStash();updateTop();toast('奖品已出售，水晶到账 ◆ '+fmt(total));stageDone();
 }
-function stageDone() { clearStageTimers(); const sp=$('#spRevealOverlay');if(sp)sp.remove(); const rs=$('#revealWrap').parentNode.querySelector('.result-summary');if(rs)rs.remove(); $('#stage').classList.remove('show'); renderPage(curPage); updateTop(); if ($('#poolPage').classList.contains('show')) renderPoolPage(); }
+function stageDone() { clearStageTimers(); const sp=$('#spRevealOverlay');if(sp)sp.remove(); const rs=$('#revealWrap').parentNode.querySelector('.result-summary');if(rs)rs.remove(); $('#stage').classList.remove('show','result-mode'); renderPage(curPage); updateTop(); if ($('#poolPage').classList.contains('show')) renderPoolPage(); }
 function stageAgain(poolId, n) { clearStageTimers(); const sp=$('#spRevealOverlay');if(sp)sp.remove(); /* 保留当前开奖结果舞台；确认弹窗叠加显示，下一批结果就地替换，避免关闭/重开闪屏。 */ buyPool(poolId, Number(n)); }
 
 /* ========= 页面切换 ========= */
