@@ -1526,6 +1526,24 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-pap
   #stage.show #stageActions{position:relative!important;z-index:3!important;display:flex!important;flex-wrap:wrap!important;gap:8px!important;padding:10px 0 calc(18px + env(safe-area-inset-bottom))!important}
   #stage.show #stageActions button{flex:1 1 28%!important;min-width:0!important;min-height:54px!important;white-space:normal!important}
 }
+
+/* v4.12.4 手机浏览器修复：仓库更多菜单与结果操作 */
+@media(max-width:700px){
+ #page-stash{box-sizing:border-box;width:100%;max-width:100%;min-width:0;padding:12px 12px calc(112px + env(safe-area-inset-bottom))!important;overflow-x:hidden}
+ #page-stash .section,#page-stash #stashBody,#page-stash .panel{box-sizing:border-box;min-width:0;max-width:100%}
+ #page-stash .stash-tabs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;overflow:visible!important}
+ #page-stash .stash-more-wrap{position:relative!important;grid-column:1/-1!important;width:100%!important}
+ #page-stash .stash-more-menu{position:relative!important;left:auto!important;right:auto!important;top:auto!important;z-index:20!important;width:100%!important;max-width:100%!important;margin:8px 0 0!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;transform:none!important}
+ #page-stash .stash-more-menu button{min-width:0!important;min-height:46px!important;border-radius:13px!important;white-space:normal!important}
+ #page-stash .stash-more-menu[hidden]{display:none!important}
+ #page-stash .stash-filter-panel .chips{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;max-width:100%!important;padding:4px 1px 10px!important;scrollbar-width:none}
+ #page-stash .stash-filter-panel .chip{flex:0 0 auto!important}
+ #page-stash .batchbar{position:sticky!important;bottom:calc(78px + env(safe-area-inset-bottom))!important}
+ #stage{padding-left:14px!important;padding-right:14px!important;padding-bottom:calc(32px + env(safe-area-inset-bottom))!important}
+ #stage.show #stageActions{position:sticky!important;bottom:0!important;background:linear-gradient(180deg,rgba(255,247,241,0),#fff7f1 18%)!important;padding-bottom:calc(12px + env(safe-area-inset-bottom))!important}
+ #confirmOverlay{z-index:5000!important;padding:18px!important;align-items:center!important}
+}
+
 </style>
 
 </head>
@@ -5462,6 +5480,8 @@ function revealResults(pool, results, instant = false) {
 }
 function stageSkip() { const p=currentStagePool, r=currentStageResults; if(!p || !Array.isArray(r) || !r.length)return; clearStageTimers(); const sp=$('#spRevealOverlay');if(sp)sp.remove(); safeRevealResults(p,r,true); }
 async function stageSell(){
+  if(window.__boxeStageActionBusy){toast('正在处理，请稍等');return;} window.__boxeStageActionBusy=true;
+  try{
   const u=U(), results=Array.isArray(currentStageResults)?currentStageResults:[];
   if(!u||!results.length){toast('没有可出售的开盒奖品');return;}
   const inv=Array.isArray(u.inventory)?u.inventory:[], used=new Set(), matched=[];
@@ -5494,6 +5514,7 @@ async function stageSell(){
   u.balance=(Number(u.balance)||0)+total;
   addRecord(u,'sell','盲盒奖品直接出售 · '+results.length+'件',total);
   persistNow();renderStash();updateTop();toast('奖品已出售，水晶到账 ◆ '+fmt(total));stageDone();
+  } finally { window.__boxeStageActionBusy=false; }
 }
 function stageDone() { clearStageTimers(); const sp=$('#spRevealOverlay');if(sp)sp.remove(); const rs=$('#revealWrap').parentNode.querySelector('.result-summary');if(rs)rs.remove(); $('#stage').classList.remove('show','result-mode'); renderPage(curPage); updateTop(); if ($('#poolPage').classList.contains('show')) renderPoolPage(); }
 function stageAgain(poolId, n) {
