@@ -5770,6 +5770,7 @@ function goBackPage() {
 }
 function go(page) {
   if (!PAGES.includes(page)) return;
+  if (['tasks','events','achievements','ranking','collection'].includes(page)) mountWorldSubpages();
   if (curPage === 'recharge' && page !== 'recharge') clearRechargeTimer();
   if (!pageBackInProgress && curPage && curPage !== page) {
     pageHistory.push({page:curPage,scrollY:Math.max(0,window.scrollY||window.pageYOffset||0)});
@@ -5907,7 +5908,7 @@ function renderShippingCenter(){
 }
 
 function mountWorldSubpages(){
-  const root=document.getElementById('page-world');if(!root||root.dataset.subpagesMounted==='1')return;
+  const root=document.getElementById('page-world');if(!root)return;
   const definitions=[
     {id:'tasks',title:'🎯 每日任务中心',selector:'[data-world-panel="tasks"]'},
     {id:'events',title:'🎉 限时活动中心',selector:'[data-world-panel="events"]'},
@@ -5918,7 +5919,9 @@ function mountWorldSubpages(){
   definitions.forEach(def=>{
     let page=document.getElementById('page-'+def.id);
     if(!page){page=document.createElement('main');page.id='page-'+def.id;page.className='page';page.innerHTML='<div class="page-title">'+def.title+'</div>';root.parentNode.insertBefore(page,root.nextSibling);}
-    root.querySelectorAll(def.selector).forEach(panel=>{panel.style.display='';page.appendChild(panel);});
+    document.querySelectorAll(def.selector).forEach(panel=>{
+      if(!page.contains(panel)){panel.style.display='';page.appendChild(panel);}
+    });
   });
   root.dataset.subpagesMounted='1';
 }
@@ -5942,8 +5945,9 @@ function renderPage(page) {
   else if (page === 'mail') { renderMe(); renderWorld(); const u=U(); const inbox=u?worldInboxFor(worldUserKey(DB.current)||worldUserKey(u.name)||u.name):[]; const pending=inbox.filter(x=>!x.claimed&&Math.floor(Number(x.crystals)||0)>0); const summary=document.getElementById('meMailSummary'); if(summary)summary.textContent=`共 ${inbox.length} 封邮件 · ${pending.length} 封待领取奖励`; }
   else if (page === 'freedraw') renderFreeDraw();
   else if (page === 'world' || page === 'tasks' || page === 'events' || page === 'achievements' || page === 'ranking' || page === 'collection') {
-    renderWorld();
-    if (page === 'tasks' || page === 'events' || page === 'achievements') renderWorldExtras();
+    if (page === 'tasks' || page === 'events' || page === 'achievements') { try { renderWorldExtras(); } catch (err) { console.error('World extras render failed', err); } }
+    try { renderWorld(); } catch (err) { console.error('World render failed', err); }
+    if (page === 'tasks' || page === 'events' || page === 'achievements') { try { renderWorldExtras(); } catch (err) { console.error('World extras refresh failed', err); } }
   }
   else if (page === 'scratch') renderScratch();
   updateNotificationDots();
