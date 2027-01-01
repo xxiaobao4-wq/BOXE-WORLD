@@ -3811,6 +3811,7 @@ function renderHome() {
     const sections = Array.from(home.querySelectorAll(':scope > .section'));
     const findSection = selector => sections.find(el => el.querySelector(selector));
     const hero = direct('.home-brand-hero');
+    const spotlight = direct('.home-feature-strip');
     const shortcut = direct('#homeQuickLinks');
     const catsSection = findSection('#cats');
     const searchSection = findSection('#searchInput');
@@ -3823,7 +3824,7 @@ function renderHome() {
     const hotMarket = direct('.panel:has(#homeHotMarket)');
     const collection = findSection('.collect-hub');
     const community = collection?.previousElementSibling;
-    [hero, shortcut, updateNotice, shipment, market, hotMarket, catsSection, searchSection, allBoxesSection, newSection, limitedSection, community, collection]
+    [hero, spotlight, shortcut, updateNotice, shipment, market, hotMarket, catsSection, searchSection, allBoxesSection, newSection, limitedSection, community, collection]
       .filter((el,i,arr)=>el && arr.indexOf(el)===i)
       .forEach(el=>home.appendChild(el));
     const chatEntry = home.querySelector('.boxe-chat-entry');
