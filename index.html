@@ -538,9 +538,9 @@ body.pool-detail-open{overflow:hidden}
 .confirm-overlay{position:fixed;inset:0;background:rgba(42,24,18,.6);z-index:400;display:none;align-items:center;justify-content:center;padding:22px;backdrop-filter:blur(4px)}
 .confirm-overlay.show{display:flex}
 .confirm-box{width:min(340px,100%);background:#fff;border-radius:22px;padding:22px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.3);animation:pop .3s cubic-bezier(.2,1.5,.4,1)}
-/* 确认弹窗整体上移，避免被手机底部导航/输入区遮挡 */
-#confirmOverlay{align-items:flex-start;padding-top:max(12vh,72px)!important;padding-bottom:calc(16px + env(safe-area-inset-bottom))!important}
-#confirmOverlay .confirm-box{margin:0 auto;transform:translateY(-2vh)}
+/* 确认弹窗在手机屏幕中部显示，避免贴近顶部 */
+#confirmOverlay{align-items:center;padding:18px 22px calc(18px + env(safe-area-inset-bottom))!important}
+#confirmOverlay .confirm-box{margin:auto;transform:none;max-height:calc(100dvh - 36px - env(safe-area-inset-bottom));overflow-y:auto}
 .confirm-box h3{font-size:17px;font-weight:900;margin-bottom:8px}
 .confirm-box p{font-size:12.5px;color:var(--muted);line-height:1.55;margin:0 0 16px}
 .confirm-box .row{display:flex;gap:10px}
@@ -1778,12 +1778,12 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-pap
     <button type="button" class="outline" data-act="openReleaseAnnouncement" style="width:100%;margin:0 0 12px;padding:12px;border-radius:13px">🔔 重新打开本次更新弹窗</button>
     <section class="panel" style="position:relative;overflow:hidden;background:linear-gradient(135deg,#fff0df 0%,#fffaf5 52%,#f2eaff 100%);border:1px solid #ead7c5;padding:18px">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div class="eyebrow">BOXÉ WORLD · OFFICIAL RELEASE</div><span class="vip-badge">2027 · 01 · 01</span></div>
-      <div style="font-size:12px;letter-spacing:2px;color:#a27b56;margin-top:13px">MOBILE RESULT SCREEN UPDATE</div>
-      <h2 style="font-size:25px;line-height:1.2;margin:7px 0;color:#503c35">v4.11.9 · 抽奖结果页布局修复</h2>
-      <p style="font-size:13px;line-height:1.85;color:#725e54;margin:8px 0 12px">针对多连抽结束后的奖品卡片与操作按钮重叠问题，重新整理手机结果页布局。</p>
-      <div class="listrow"><div><b>📱 奖品区域独立滚动</b><div class="muted">奖品图片、名称、等级、价格与编号保留在可滚动区域，方便查看全部抽奖结果。</div></div></div>
-      <div class="listrow"><div><b>🎯 底部操作区固定</b><div class="muted">「放入仓库」「直接出售」「再开」固定在结果页底部，不再压住奖品卡片内容。</div></div></div>
-      <div class="listrow"><div><b>🧩 原有结算逻辑保留</b><div class="muted">本次只调整结果页显示与操作区布局，不主动修改抽奖概率、奖品结算或玩家存档。</div></div></div>
+      <div style="font-size:12px;letter-spacing:2px;color:#a27b56;margin-top:13px">MOBILE CONFIRM DIALOG UPDATE</div>
+      <h2 style="font-size:25px;line-height:1.2;margin:7px 0;color:#503c35">v4.12.0 · 确认弹窗垂直位置修复</h2>
+      <p style="font-size:13px;line-height:1.85;color:#725e54;margin:8px 0 12px">修正出售等二次确认弹窗过度靠近屏幕顶部的问题，改为在手机可视区域垂直居中显示。</p>
+      <div class="listrow"><div><b>📱 弹窗垂直居中</b><div class="muted">取消强制上移，确认框在手机屏幕可视区域中间显示。</div></div></div>
+      <div class="listrow"><div><b>🛠️ 内容高度适配</b><div class="muted">弹窗过高时可在弹窗内部滚动，并为手机底部安全区域留出空间。</div></div></div>
+      <div class="listrow"><div><b>🔐 原有出售逻辑保留</b><div class="muted">仅调整弹窗位置，不改动出售金额、确认步骤或玩家存档。</div></div></div>
       <div class="listrow"><div><b>🔎 测试状态</b><div class="muted">JavaScript 语法检查及 GitHub Pages 自动部署已通过；手机实机多尺寸验收仍待进行。</div></div></div>
     </section>
     <section class="panel" style="position:relative;overflow:hidden;background:linear-gradient(135deg,#fff1df 0%,#fffaf5 48%,#f3edff 100%);border:1px solid #e9d7c2;padding:18px">
@@ -2238,12 +2238,12 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-pap
   <section class="brm-card" role="dialog" aria-modal="true" aria-labelledby="brmTitle">
     <button type="button" class="brm-close" id="boxeReleaseClose" aria-label="关闭更新公告">×</button>
     <div class="brm-kicker">BOXÉ WORLD · OFFICIAL RELEASE</div>
-    <div style="font-size:11px;letter-spacing:3px;color:#a27b56;margin:12px 0 4px">MOBILE RESULT SCREEN UPDATE</div>
-    <h2 id="brmTitle">🎁 v4.11.9 · 抽奖结果页布局修复</h2>
+    <div style="font-size:11px;letter-spacing:3px;color:#a27b56;margin:12px 0 4px">MOBILE CONFIRM DIALOG UPDATE</div>
+    <h2 id="brmTitle">🎯 v4.12.0 · 确认弹窗垂直位置修复</h2>
     <div class="brm-date">2027年1月1日 · 马来西亚时间（GMT+8）</div>
-    <div class="brm-section"><b>📱 奖品展示优化</b><p>• 抽奖结果页改为手机优先的分区布局。</p><p>• 奖品卡片区域独立滚动，方便查看多连抽的全部奖品。</p><p>• 缩小窄屏卡片间距，尽量减少奖品信息挤压。</p></div>
-    <div class="brm-section"><b>🛠️ 操作按钮修复</b><p>•「放入仓库」「直接出售」「再开」操作区固定在结果页底部。</p><p>• 操作区不再覆盖奖品图片、名称、价格及编号。</p><p>• 保留现有抽奖、出售和入仓处理逻辑。</p></div>
-    <div class="brm-section"><b>🔎 验收说明</b><p>本次 JavaScript 语法检查与 GitHub Pages 自动部署已通过；不同手机尺寸的实际显示仍需继续实机检查。</p></div>
+    <div class="brm-section"><b>📱 弹窗位置优化</b><p>• 二次确认弹窗改为屏幕垂直居中。</p><p>• 移除原本强制上移的定位，避免弹窗贴近顶部。</p><p>• 弹窗内容过高时允许弹窗内部滚动，并考虑底部安全区域。</p></div>
+    <div class="brm-section"><b>🛠️ 确认操作保留</b><p>• 保留「确认出售」「暂不出售」等原有按钮与操作逻辑。</p><p>• 不改动出售金额计算、二次确认与入账流程。</p><p>• 仅调整确认弹窗位置与可视区域适配。</p></div>
+    <div class="brm-section"><b>🔎 验收说明</b><p>本次 JavaScript 语法检查将由部署流程执行；手机实机位置仍需刷新后验收。</p></div>
     <div class="brm-actions"><button type="button" class="brm-secondary" id="boxeReleaseLater">稍后再看</button><button type="button" class="brm-primary" id="boxeReleaseGotIt">查看完整更新</button></div>
   </section>
 </div>
@@ -7094,7 +7094,7 @@ function renderAdminSheet(tab){
  
 /* ========= 在线版本检查（仅更新网页，不改动玩家存档） ========= */
 (function boxeOnlineUpdater(){
-  const APP_VERSION='4.11.9';
+  const APP_VERSION='4.12.0';
   const MANIFEST_URL='./version.json';
   const label=()=>document.getElementById('appVersionLabel');
   let updateReady=false;
