@@ -3408,6 +3408,8 @@ function ensureSettings(u) {
   if (typeof u.settings.anim !== 'boolean') u.settings.anim = true;
   if (typeof u.settings.sound !== 'boolean') u.settings.sound = true;
   if (typeof u.settings.fastMode !== 'boolean') u.settings.fastMode = false;
+  if (typeof u.settings.vibration !== 'boolean') u.settings.vibration = false;
+  if (typeof u.settings.reduceMotion !== 'boolean') u.settings.reduceMotion = false;
 }
 function ensureDrawStats(u, poolId) {
   if (!u.drawStats) u.drawStats = {};
@@ -4043,6 +4045,10 @@ function renderMe() {
   if (as) as.classList.toggle('on', !!u.settings.anim);
   if (ss) ss.classList.toggle('on', !!u.settings.sound);
   if (fs) fs.classList.toggle('on', !!u.settings.fastMode);
+  const vs=$('#vibrationSwitch'), rms=$('#reduceMotionSwitch');
+  if(vs)vs.classList.toggle('on',!!u.settings.vibration);
+  if(rms)rms.classList.toggle('on',!!u.settings.reduceMotion);
+  document.documentElement.classList.toggle('bw-reduce-motion',!!u.settings.reduceMotion);
   const adminTile=$('#meAdminPanel'); if(adminTile)adminTile.style.display = isAdmin(u) ? 'flex' : 'none';
 }
 
@@ -5008,6 +5014,18 @@ function toggleAnimSetting() { const u = U(); if (!u) return; ensureSettings(u);
 function toggleFastModeSetting() { const u=U(); if(!u)return; ensureSettings(u); u.settings.fastMode=!u.settings.fastMode; persistNow(); const sw=$('#fastModeSwitch'); if(sw)sw.classList.toggle('on',u.settings.fastMode); toast('快速模式已'+(u.settings.fastMode?'开启：直接开盒':'关闭：开盒前需要确认')); }
 async function confirmBuyPool(poolId,n){ closeSheet(); try { await buyPool(poolId,n,true); } catch(e) { console.error('确认开盒失败：',e); toast('开盒失败：'+String(e&&e.message||e).slice(0,100)); } }
 function toggleSoundSetting() { const u = U(); if (!u) return; ensureSettings(u); u.settings.sound = !u.settings.sound; persistNow(); const sw = $('#soundSwitch'); if (sw) sw.classList.toggle('on', u.settings.sound); toast('音效提示已' + (u.settings.sound ? '开启' : '关闭')); }
+function toggleVibrationSetting(){
+  const u=U();if(!u)return;ensureSettings(u);u.settings.vibration=!u.settings.vibration;persistNow();
+  const sw=$('#vibrationSwitch');if(sw)sw.classList.toggle('on',u.settings.vibration);
+  if(u.settings.vibration&&navigator.vibrate)try{navigator.vibrate(18)}catch(e){}
+  toast(u.settings.vibration?'震动反馈已开启':'震动反馈已关闭');
+}
+function toggleReduceMotionSetting(){
+  const u=U();if(!u)return;ensureSettings(u);u.settings.reduceMotion=!u.settings.reduceMotion;persistNow();
+  document.documentElement.classList.toggle('bw-reduce-motion',u.settings.reduceMotion);
+  const sw=$('#reduceMotionSwitch');if(sw)sw.classList.toggle('on',u.settings.reduceMotion);
+  toast(u.settings.reduceMotion?'已减少动态效果':'已恢复动态效果');
+}
 
 
 /* ========= 音效 ========= */
@@ -6750,6 +6768,8 @@ document.addEventListener('click', function(e) {
     case 'manualCloudSync': manualCloudSync(); break;
     case 'toggleFastModeSetting': toggleFastModeSetting(); break;
     case 'toggleSoundSetting': toggleSoundSetting(); break;
+    case 'toggleVibrationSetting': toggleVibrationSetting(); break;
+    case 'toggleReduceMotionSetting': toggleReduceMotionSetting(); break;
     case 'openAdmin': openAdmin(); break;
     case 'adminTab': renderAdminSheet(el.dataset.v); break;
     case 'adminEditShipment': adminEditShipment(el.dataset.account,el.dataset.id,el.dataset.index); break;
@@ -7094,7 +7114,7 @@ function renderAdminSheet(tab){
  
 /* ========= 在线版本检查（仅更新网页，不改动玩家存档） ========= */
 (function boxeOnlineUpdater(){
-  const APP_VERSION='4.12.0';
+  const APP_VERSION='4.12.1';
   const MANIFEST_URL='./version.json';
   const label=()=>document.getElementById('appVersionLabel');
   let updateReady=false;
@@ -7382,6 +7402,25 @@ body{font-size:14px;line-height:1.58;letter-spacing:.05px}
 #stage.openstage.show{position:fixed!important;inset:0!important;z-index:9999!important;width:100%!important;height:100vh!important;height:100dvh!important;max-height:100dvh!important;box-sizing:border-box!important;overflow-y:auto!important;overflow-x:hidden!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important;align-items:stretch!important;padding:calc(22px + env(safe-area-inset-top)) 14px calc(110px + env(safe-area-inset-bottom))!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 #stage.openstage.show .stage-actions{position:sticky!important;bottom:0!important;z-index:20!important;width:100%!important;max-width:none!important;box-sizing:border-box!important;flex-shrink:0!important;margin:16px auto 0!important;padding:12px 0 calc(14px + env(safe-area-inset-bottom))!important;background:linear-gradient(180deg,rgba(255,248,241,0),#fff4ec 18%,#fff4ec 100%)!important}
 #stage.openstage.show #revealWrap{flex-shrink:0!important}
+</style>
+
+<style id="boxe-settings-v4121">
+#page-settings .page-title{padding-bottom:10px}
+#page-settings .panel{border:1px solid #f0e1d7;background:linear-gradient(145deg,#fffefa 0%,#fff8f2 65%,#fbf5ff 100%);box-shadow:0 8px 24px rgba(130,78,49,.07)}
+#page-settings .sect-head{margin-bottom:8px}
+#page-settings .listrow{min-height:58px;padding:12px 2px}
+#page-settings .listrow>div:first-child{min-width:0;flex:1}
+#page-settings .listrow b{font-size:13px}
+#page-settings .listrow .muted{margin-top:2px;font-size:11px}
+#page-settings .cloud-sync-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:1px solid #f0e2d9;border-radius:15px;background:#fff;margin-bottom:8px}
+#page-settings .cloud-sync-row>div{min-width:0}
+#page-settings .cloud-sync-row .outline{flex:0 0 auto;min-height:40px;padding:8px 12px}
+#page-settings .vip-badge{white-space:nowrap}
+#page-settings .switch{width:46px;height:27px}
+#page-settings .switch:after{width:21px;height:21px}
+#page-settings .switch.on:after{left:22px}
+html.bw-reduce-motion *,html.bw-reduce-motion *:before,html.bw-reduce-motion *:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+@media(max-width:420px){#page-settings .cloud-sync-row{align-items:flex-start}#page-settings .cloud-sync-row .outline{font-size:11px;min-height:38px;padding:7px 9px}}
 </style>
 
 </body>
