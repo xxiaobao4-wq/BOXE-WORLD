@@ -920,6 +920,11 @@ body.admin-open #sheet .sheet{position:relative;z-index:100000!important;width:m
 #sheet.modal{align-items:flex-end!important;padding-bottom:calc(66px + env(safe-area-inset-bottom))!important;}
 #sheet.modal .sheet{max-height:calc(100dvh - 150px)!important;overflow-y:auto!important;overscroll-behavior:contain;padding-bottom:24px!important;}
 @supports not (height:100dvh){#sheet.modal .sheet{max-height:calc(100vh - 150px)!important;}}
+
+/* v4.10.3: balanced four-item stash navigation on mobile */
+#page-stash .stash-tabs{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:7px!important;align-items:stretch!important;width:100%!important;overflow:visible!important;}
+#page-stash .stash-tabs .collect-tab{box-sizing:border-box!important;width:100%!important;min-width:0!important;min-height:48px!important;height:48px!important;padding:7px 3px!important;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;white-space:nowrap!important;font-size:11px!important;line-height:1.2!important;border-radius:13px!important;}
+#page-stash .stash-tabs select.stash-more{appearance:none!important;-webkit-appearance:none!important;background:#fff8f1!important;border-color:#e9cdbb!important;color:#9b5a39!important;font-weight:900!important;text-align:center!important;text-align-last:center!important;padding:7px 2px!important;}
 </style>
 <style id="boxe-premium-24">
 /* BOXÉ WORLD 2.4 PREMIUM full interface refresh */
@@ -1625,7 +1630,7 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-pap
         <button class="collect-tab" data-act="stashTab" data-tab="items">📦 我的奖品</button>
         <button class="collect-tab" data-act="stashTab" data-tab="album">🎴 卡牌册</button>
         <button class="collect-tab" data-act="stashTab" data-tab="book">🗂️ 图鉴</button>
-        <select class="collect-tab stash-more" data-act="stashTabSelect" aria-label="更多仓库功能"><option value="more">更多功能</option><option value="duplicates">重复卡</option><option value="tasks">每日任务</option><option value="ranking">收藏榜</option><option value="stats">数据统计</option></select>
+        <select class="collect-tab stash-more" data-act="stashTabSelect" aria-label="更多仓库功能"><option value="more">＋ 更多</option><option value="duplicates">重复卡</option><option value="tasks">每日任务</option><option value="ranking">收藏榜</option><option value="stats">数据统计</option></select>
       </div>
       <div id="stashBody"></div>
     </section>
