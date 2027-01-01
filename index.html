@@ -3638,13 +3638,15 @@ function rollItem(pool) {
   return pool._items[pool._items.length - 1];
 }
 function addToInventory(u, item) {
-  u.inventory.push({
+  const entry = {
     uid: uidNum(), itemId: item.id, poolId: item.poolId || activePoolId || '',
     name: item.name, icon: item.icon, rarity: item.rarity,
     value: item.value, ts: Date.now(),
     drawNo: Number(item.drawNo)||0,
     drawCode: String(item.drawCode||'')
-  });
+  };
+  u.inventory.push(entry);
+  return entry;
 }
 
 /* ========= PKM 卡牌 ========= */
@@ -5144,7 +5146,9 @@ async function buyPool(poolId, n, confirmed = false) {
     it.drawNo = Number(dst.total)||1;
     it.drawCode = String(it.drawNo).padStart(7,'0');
     results.push(it);
-    addToInventory(u, it);
+    const inventoryEntry = addToInventory(u, it);
+    // 把仓库唯一 UID 回填到本批结果，出售时优先按 UID 精确匹配。
+    it.uid = inventoryEntry.uid;
     recordRealShipment(u,p,it);
     dst.sinceUR++;
     dst.sinceSSR++;
@@ -5460,7 +5464,15 @@ async function stageSell(){
   persistNow();renderStash();updateTop();toast('奖品已出售，水晶到账 ◆ '+fmt(total));stageDone();
 }
 function stageDone() { clearStageTimers(); const sp=$('#spRevealOverlay');if(sp)sp.remove(); const rs=$('#revealWrap').parentNode.querySelector('.result-summary');if(rs)rs.remove(); $('#stage').classList.remove('show','result-mode'); renderPage(curPage); updateTop(); if ($('#poolPage').classList.contains('show')) renderPoolPage(); }
-function stageAgain(poolId, n) { clearStageTimers(); const sp=$('#spRevealOverlay');if(sp)sp.remove(); /* 保留当前开奖结果舞台；确认弹窗叠加显示，下一批结果就地替换，避免关闭/重开闪屏。 */ buyPool(poolId, Number(n)); }
+function stageAgain(poolId, n) {
+  const p=POOL_MAP[poolId], count=Number(n);
+  if(!p||![1,3,5,10].includes(count)){toast('开盒参数无效，请返回奖池重新选择');return;}
+  // 先结束结果动画再进入正常购买确认流程，避免结果舞台拦截确认弹窗。
+  clearStageTimers();
+  const sp=$('#spRevealOverlay');if(sp)sp.remove();
+  const stage=$('#stage');if(stage)stage.classList.remove('show','result-mode');
+  buyPool(poolId,count);
+}
 
 /* ========= 页面切换 ========= */
 
@@ -7355,8 +7367,26 @@ button:disabled{transform:none!important}
 #page-stash .stash-tabs{overflow:visible!important}
 #page-stash .stash-more-wrap{position:relative;min-width:0;width:100%}
 #page-stash .stash-more-wrap>.stash-more{width:100%!important;min-width:0!important}
-#page-stash .stash-more-menu{position:absolute;z-index:80;top:calc(100% + 7px);right:0;min-width:154px;max-width:min(220px,75vw);display:grid;gap:4px;padding:7px;border:1px solid #ead8c9;border-radius:15px;background:linear-gradient(145deg,#fffefa,#fff5ed);box-shadow:0 12px 32px rgba(92,55,34,.18)}
+#page-stash .stash-more-menu{position:static;z-index:2;width:100%;min-width:0;max-width:none;margin:0 0 8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:8px;border:1px solid #ead8c9;border-radius:15px;background:linear-gradient(145deg,#fffefa,#fff5ed);box-shadow:0 5px 16px rgba(92,55,34,.10)}
 #page-stash .stash-more-menu[hidden]{display:none!important}
+/* v4.12.4 手机浏览器布局修复：仓库更多菜单改为文档流，不再浮层遮挡内容 */
+@media(max-width:600px){
+  #page-stash{width:100%;max-width:100%;min-width:0;overflow-x:hidden;padding-left:12px;padding-right:12px}
+  #page-stash .stash-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:stretch}
+  #page-stash .stash-tabs>.collect-tab,#page-stash .stash-more-wrap{min-width:0;width:100%}
+  #page-stash .stash-tabs .collect-tab{min-height:48px;padding:10px 5px;font-size:clamp(11px,3.2vw,14px);white-space:normal;line-height:1.25}
+  #page-stash .stash-more-wrap{grid-column:1/-1}
+  #page-stash .stash-more-menu{grid-template-columns:repeat(2,minmax(0,1fr));}
+  #page-stash .stash-more-menu button{min-width:0;white-space:normal;text-align:center}
+  #page-stash .stash-filter-panel{min-width:0}
+  #page-stash .stash-filter-panel .chips{max-width:100%;overscroll-behavior-x:contain}
+  #page-stash .stash-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  #page-stash .batchbar{display:flex;gap:7px;flex-wrap:wrap}
+  #page-stash .batchbar button{flex:1 1 30%;min-width:0}
+  #page-stash .stash-sort-wrap{flex:0 0 108px}
+  #page-stash .panel{min-width:0}
+}
+
 #page-stash .stash-more-menu button{width:100%;min-height:42px;padding:9px 12px;border:0;border-radius:10px;background:transparent;color:#5b463a;text-align:left;font-size:13px;font-weight:800}
 #page-stash .stash-more-menu button:active{background:#f9e8dc}
 #page-stash .stash-sort-wrap{position:relative;flex:0 0 112px;min-width:0}
