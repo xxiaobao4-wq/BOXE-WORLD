@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#fff2ed">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>BOXÉ WORLD 4.14.0 · 高级潮玩收藏平台</title>
+<title>BOXÉ WORLD 4.14.1 · 高级潮玩收藏平台</title>
 <style>
 :root{
   --red:#d84315;
@@ -1885,7 +1885,15 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-pap
     <div class="page-title">📢 BOXÉ WORLD 更新公告</div>
     <section class="panel" style="background:linear-gradient(135deg,#fff0df,#fffaf5 55%,#f2eaff);border:1px solid #ead7c5;padding:17px">
       <div class="eyebrow">BOXÉ WORLD · OFFICIAL RELEASE · 2027.01.02</div>
-      <h2 style="font-size:22px;line-height:1.3;margin:8px 0;color:#503c35">v4.14.0 · 主页分区与开盒结果页修复</h2>
+      <h2 style="font-size:22px;line-height:1.3;margin:8px 0;color:#503c35">v4.14.1 · 开盒结果按钮点击修复</h2>
+      <p style="font-size:13px;line-height:1.8;color:#725e54;margin:5px 0 10px">针对开奖结果页三个底部操作按钮点击无响应的问题，增加独立捕获阶段点击处理，并明确触控接收与按钮类型。</p>
+      <div class="listrow"><div><b>🖱️ 修复放入仓库</b><div class="muted">点击后关闭结果页并刷新仓库显示。</div></div></div>
+      <div class="listrow"><div><b>💎 修复直接出售</b><div class="muted">点击后进入原有两次出售确认，保留编号匹配、发货申请保护及余额记录逻辑。</div></div></div>
+      <div class="listrow"><div><b>🎁 修复再开相同次数</b><div class="muted">点击后关闭结果页并进入原有购买确认流程，继续按本次抽数选择再开。</div></div></div>
+      <div class="listrow"><div><b>🔎 检查说明</b><div class="muted">独立点击处理、触控层级、三个动作目标与原有操作函数已加入检查；GitHub Actions 自动化语法检查和部署结果以本次运行状态为准。手机真实点击仍需实机验收。</div></div></div>
+      <div style="height:1px;background:#eee2d8;margin:15px 0"></div>
+      <div class="eyebrow">历史版本</div>
+      <h3 style="font-size:16px;margin:8px 0;color:#624b43">v4.14.0 · 主页分区与开盒结果页修复</h3>
       <p style="font-size:13px;line-height:1.8;color:#725e54;margin:5px 0 10px">主页改为品牌优先的盲盒商城结构；开盒结果页恢复完整奖品卡片，奖品独立滚动，三个操作按钮固定在手机底部。</p>
       <div class="listrow"><div><b>🏷️ 主页品牌与快捷入口排序</b><div class="muted">品牌横幅排第一，精选快捷入口紧随其后；聊天入口与动态条接续展示，不再让社区和收藏模块挤到品牌前面。</div></div></div>
       <div class="listrow"><div><b>🛍️ 盲盒商城式主页</b><div class="muted">按动态、分类筛选、搜索、盲盒双列商品、新品与限定专区整理内容；其他社区和收藏功能保留在商品内容之后。</div></div></div>
@@ -2423,6 +2431,31 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-pap
 <script>
 const $ = s => document.querySelector(s);
 const qsa = s => Array.from(document.querySelectorAll(s));
+/* v4.14.1：开奖结果按钮独立捕获点击，避免通用委托或移动端层级吞掉操作 */
+document.addEventListener('click', function(e) {
+  const target = e.target instanceof Element ? e.target : e.target && e.target.parentElement;
+  const btn = target && target.closest ? target.closest('#stageActions [data-act="stageDone"], #stageActions [data-act="stageSell"], #stageActions [data-act="stageAgain"]') : null;
+  if (!btn) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  if (btn.disabled || btn.getAttribute('aria-disabled') === 'true') return;
+  try {
+    if (btn.dataset.act === 'stageDone') {
+      stageDone();
+    } else if (btn.dataset.act === 'stageSell') {
+      Promise.resolve(stageSell()).catch(err => {
+        console.error('开奖结果出售按钮失败：', err);
+        toast('出售操作未完成，请重试');
+      });
+    } else if (btn.dataset.act === 'stageAgain') {
+      stageAgain(btn.dataset.id, btn.dataset.n);
+    }
+  } catch (err) {
+    console.error('开奖结果按钮执行失败：', btn.dataset.act, err);
+    toast('操作未完成，请重试');
+  }
+}, true);
+
 
 // 登录按钮使用捕获阶段委托，避免页面其他组件的事件拦截导致点击无响应。
 document.addEventListener('click', function(e) {
@@ -5425,7 +5458,7 @@ function forceRevealResults(pool, results) {
   const summary=document.createElement('div');summary.className='result-summary';
   const totalSpan=document.createElement('span');totalSpan.textContent='总价值 RM ';const totalB=document.createElement('b');totalB.textContent=fmt(total);totalSpan.appendChild(totalB);
   const countSpan=document.createElement('span');countSpan.textContent='共 '+safeItems.length+' 件';summary.append(totalSpan,countSpan);wrap.parentNode.insertBefore(summary,wrap);
-  actions.innerHTML=`<button class="outline" style="flex:1;padding:14px;border-radius:16px;font-weight:900" data-act="stageDone">放入仓库</button><button class="primary" style="flex:1;padding:14px;border-radius:16px;font-weight:900" data-act="stageSell">直接出售 · ◆${fmt(total)}</button><button class="outline" style="flex:1;padding:14px;border-radius:16px;font-weight:900" data-act="stageAgain" data-id="${esc(pool&&pool.id||'')}" data-n="${safeItems.length}">再开 ${safeItems.length} 次</button>`;
+  actions.innerHTML=`<button type="button" class="outline" style="flex:1;padding:14px;border-radius:16px;font-weight:900" data-act="stageDone">放入仓库</button><button type="button" class="primary" style="flex:1;padding:14px;border-radius:16px;font-weight:900" data-act="stageSell">直接出售 · ◆${fmt(total)}</button><button type="button" class="outline" style="flex:1;padding:14px;border-radius:16px;font-weight:900" data-act="stageAgain" data-id="${esc(pool&&pool.id||'')}" data-n="${safeItems.length}">再开 ${safeItems.length} 次</button>`;
   stage.classList.add('show');
 }
 
@@ -5543,7 +5576,7 @@ function revealResults(pool, results, instant = false) {
   const summary=document.createElement('div'); summary.className='result-summary';
   summary.innerHTML=`<span>总价值 <b>RM ${fmt(totalValue)}</b></span><span>共 <b>${results.length}</b> 件</span>`;
   wrap.parentNode.insertBefore(summary,wrap);
-  actions.innerHTML=`<button class="outline" style="flex:1;padding:14px;border-radius:16px;font-weight:900" data-act="stageDone">放入仓库</button><button class="primary" style="flex:1;padding:14px;border-radius:16px;font-weight:900" data-act="stageSell">直接出售 · ◆${fmt(totalValue)}</button><button class="outline" style="flex:1;padding:14px;border-radius:16px;font-weight:900" data-act="stageAgain" data-id="${pool.id}" data-n="${results.length}">再开 ${results.length} 次</button>`;
+  actions.innerHTML=`<button type="button" class="outline" style="flex:1;padding:14px;border-radius:16px;font-weight:900" data-act="stageDone">放入仓库</button><button type="button" class="primary" style="flex:1;padding:14px;border-radius:16px;font-weight:900" data-act="stageSell">直接出售 · ◆${fmt(totalValue)}</button><button type="button" class="outline" style="flex:1;padding:14px;border-radius:16px;font-weight:900" data-act="stageAgain" data-id="${pool.id}" data-n="${results.length}">再开 ${results.length} 次</button>`;
   $('#stage').classList.add('show','result-mode');
   // SP 专属动画只用于盲盒开盒结果，不用于号码活动。
   if(!instant) showSpReveal(pool, results);
@@ -7954,6 +7987,18 @@ html.bw-reduce-motion *,html.bw-reduce-motion *:before,html.bw-reduce-motion *:a
 #stage.openstage.result-mode #stageActions{position:fixed!important;left:10px!important;right:10px!important;bottom:0!important;top:auto!important;transform:none!important;z-index:10000!important;display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:stretch!important;justify-content:space-between!important;width:auto!important;max-width:680px!important;height:auto!important;max-height:none!important;box-sizing:border-box!important;margin:0 auto!important;padding:9px 0 calc(9px + env(safe-area-inset-bottom))!important;gap:7px!important;background:linear-gradient(180deg,rgba(255,248,241,.96),#fff7f1 22%)!important;box-shadow:0 -8px 22px rgba(111,75,58,.08)!important}
 #stage.openstage.result-mode #stageActions button{display:flex!important;flex:1 1 0!important;width:0!important;min-width:0!important;min-height:52px!important;height:auto!important;max-height:none!important;align-items:center!important;justify-content:center!important;padding:8px 4px!important;margin:0!important;white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.2!important;font-size:clamp(10px,2.8vw,13px)!important;position:static!important;transform:none!important}
 @media(max-width:380px){#stage.openstage.result-mode{padding-left:9px!important;padding-right:9px!important}#stage.openstage.result-mode #revealWrap{gap:7px!important}#stage.openstage.result-mode #revealWrap .rcard{padding:5px!important}#stage.openstage.result-mode #revealWrap .rcard-art{height:clamp(105px,30vw,132px)!important;min-height:105px!important}#stage.openstage.result-mode #stageActions{left:7px!important;right:7px!important;gap:5px!important}#stage.openstage.result-mode #stageActions button{min-height:49px!important;font-size:10px!important}}
+</style>
+
+<style id="boxe-stage-action-capture-4141">
+/* 开奖操作区必须能接收触控，避免透明覆盖层吞掉点击 */
+#stage.openstage.result-mode #stageActions,
+#stage.openstage.result-mode #stageActions button{
+  pointer-events:auto!important;
+  touch-action:manipulation!important;
+}
+#stage.openstage.result-mode #stageActions{isolation:isolate!important;z-index:10000!important}
+#stage.openstage.result-mode #stageActions button{cursor:pointer!important;-webkit-tap-highlight-color:rgba(150,105,210,.18)!important}
+#stage.openstage.result-mode #stageActions button:disabled{opacity:.65!important;cursor:wait!important}
 </style>
 </body>
 </html>
