@@ -5623,10 +5623,6 @@ async function stageSell(){
     u.balance=(Number(u.balance)||0)+total;
     addRecord(u,'sell','盲盒奖品直接出售 · '+results.length+'件',total);
     // 先更新当前屏幕，再把完整存档排入合并写入队列，避免同步序列化卡住手机主线程。
-    updateTop();
-    updatePoolAccountBar();
-    refreshPoolCardCounts();
-    if(curPage==='stash')renderStash();
     persist();
     toast('奖品已出售，水晶到账 ◆ '+fmt(total));
     stageDone();
@@ -7393,7 +7389,7 @@ function renderAdminSheet(tab){
  
 /* ========= 在线版本检查（仅更新网页，不改动玩家存档） ========= */
 (function boxeOnlineUpdater(){
-  const APP_VERSION='4.14.2';
+  const APP_VERSION='4.14.6';
   const MANIFEST_URL='./version.json';
   const label=()=>document.getElementById('appVersionLabel');
   let updateReady=false;
