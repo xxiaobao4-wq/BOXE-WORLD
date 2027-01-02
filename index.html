@@ -2431,30 +2431,24 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-pap
 <script>
 const $ = s => document.querySelector(s);
 const qsa = s => Array.from(document.querySelectorAll(s));
-/* v4.14.1：开奖结果按钮独立捕获点击，避免通用委托或移动端层级吞掉操作 */
-document.addEventListener('click', function(e) {
-  const target = e.target instanceof Element ? e.target : e.target && e.target.parentElement;
-  const btn = target && target.closest ? target.closest('#stageActions [data-act="stageDone"], #stageActions [data-act="stageSell"], #stageActions [data-act="stageAgain"]') : null;
-  if (!btn) return;
-  e.preventDefault();
-  e.stopImmediatePropagation();
-  if (btn.disabled || btn.getAttribute('aria-disabled') === 'true') return;
-  try {
-    if (btn.dataset.act === 'stageDone') {
-      stageDone();
-    } else if (btn.dataset.act === 'stageSell') {
-      Promise.resolve(stageSell()).catch(err => {
-        console.error('开奖结果出售按钮失败：', err);
-        toast('出售操作未完成，请重试');
-      });
-    } else if (btn.dataset.act === 'stageAgain') {
-      stageAgain(btn.dataset.id, btn.dataset.n);
-    }
-  } catch (err) {
-    console.error('开奖结果按钮执行失败：', btn.dataset.act, err);
-    toast('操作未完成，请重试');
-  }
-}, true);
+/* v4.14.2：开奖结果按钮在每次生成后直接绑定原生 click，避免动态 DOM 委托失效 */
+function bindStageActionButtons() {
+  const root = document.getElementById('stageActions');
+  if (!root) return;
+  root.querySelectorAll('button[data-act^="stage"]').forEach(btn => {
+    if (btn.dataset.stageBound === '1') return;
+    btn.dataset.stageBound = '1';
+    btn.addEventListener('click', function(e) {
+      e.preventDefault(); e.stopPropagation();
+      if (this.disabled || this.getAttribute('aria-disabled') === 'true') return;
+      try {
+        if (this.dataset.act === 'stageDone') stageDone();
+        else if (this.dataset.act === 'stageSell') Promise.resolve(stageSell()).catch(err => { console.error('开奖结果出售按钮失败：', err); toast('出售操作未完成，请重试'); });
+        else if (this.dataset.act === 'stageAgain') stageAgain(this.dataset.id, this.dataset.n);
+      } catch (err) { console.error('开奖结果按钮执行失败：', this.dataset.act, err); toast('操作未完成，请重试'); }
+    }, { passive: false });
+  });
+}
 
 
 // 登录按钮使用捕获阶段委托，避免页面其他组件的事件拦截导致点击无响应。
@@ -5459,6 +5453,7 @@ function forceRevealResults(pool, results) {
   const totalSpan=document.createElement('span');totalSpan.textContent='总价值 RM ';const totalB=document.createElement('b');totalB.textContent=fmt(total);totalSpan.appendChild(totalB);
   const countSpan=document.createElement('span');countSpan.textContent='共 '+safeItems.length+' 件';summary.append(totalSpan,countSpan);wrap.parentNode.insertBefore(summary,wrap);
   actions.innerHTML=`<button type="button" class="outline" style="flex:1;padding:14px;border-radius:16px;font-weight:900" data-act="stageDone">放入仓库</button><button type="button" class="primary" style="flex:1;padding:14px;border-radius:16px;font-weight:900" data-act="stageSell">直接出售 · ◆${fmt(total)}</button><button type="button" class="outline" style="flex:1;padding:14px;border-radius:16px;font-weight:900" data-act="stageAgain" data-id="${esc(pool&&pool.id||'')}" data-n="${safeItems.length}">再开 ${safeItems.length} 次</button>`;
+  bindStageActionButtons();
   stage.classList.add('show');
 }
 
@@ -5577,7 +5572,8 @@ function revealResults(pool, results, instant = false) {
   summary.innerHTML=`<span>总价值 <b>RM ${fmt(totalValue)}</b></span><span>共 <b>${results.length}</b> 件</span>`;
   wrap.parentNode.insertBefore(summary,wrap);
   actions.innerHTML=`<button type="button" class="outline" style="flex:1;padding:14px;border-radius:16px;font-weight:900" data-act="stageDone">放入仓库</button><button type="button" class="primary" style="flex:1;padding:14px;border-radius:16px;font-weight:900" data-act="stageSell">直接出售 · ◆${fmt(totalValue)}</button><button type="button" class="outline" style="flex:1;padding:14px;border-radius:16px;font-weight:900" data-act="stageAgain" data-id="${pool.id}" data-n="${results.length}">再开 ${results.length} 次</button>`;
-  $('#stage').classList.add('show','result-mode');
+  bindStageActionButtons();
+    $('#stage').classList.add('show','result-mode');
   // SP 专属动画只用于盲盒开盒结果，不用于号码活动。
   if(!instant) showSpReveal(pool, results);
 }
