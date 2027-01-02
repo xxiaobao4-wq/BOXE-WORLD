@@ -5508,7 +5508,7 @@ function collectibleCardFaceHtml(item, index, pool) {
   const rarity = String(enriched.rarity || 'R');
   const imgSrc = photoUrl(enriched);
   const art = imgSrc
-    ? `<img src="${esc(imgSrc)}" alt="${esc(enriched.name || '卡牌插画')}" loading="eager" decoding="async" onerror="this.onerror=null;this.src='${svgFallbackData(enriched)}'">`
+    ? `<img src="${esc(imgSrc)}" alt="${esc(enriched.name || '卡牌插画')}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${svgFallbackData(enriched)}'">`
     : `<img src="${svgFallbackData(enriched)}" alt="${esc(enriched.name || '卡牌插画')}" loading="eager" decoding="async">`;
   const hp = 60 + (hashStr(enriched.name || 'card') % 241);
   const setNo = String((index || 0) + 1).padStart(3, '0');
@@ -5623,7 +5623,12 @@ async function stageSell(){
     u.balance=(Number(u.balance)||0)+total;
     addRecord(u,'sell','盲盒奖品直接出售 · '+results.length+'件',total);
     // 先更新当前屏幕，再把完整存档排入合并写入队列，避免同步序列化卡住手机主线程。
-    persist();
+    // 出售属于资金与库存变更：立即写入本机存档，避免离开结果页时才触发 pagehide 保存。
+    persistNow();
+    updateTop();
+    updatePoolAccountBar();
+    refreshPoolCardCounts();
+    if(activePoolId && POOL_MAP[activePoolId]){ try{ renderPoolPage(); }catch(err){ console.error('出售后奖池即时刷新失败：',err); } }
     toast('奖品已出售，水晶到账 ◆ '+fmt(total));
     stageDone();
   } finally {
@@ -5643,9 +5648,9 @@ function stageDone() {
   updatePoolAccountBar();
   if(curPage==='stash') renderStash();
   refreshPoolCardCounts();
-  const poolPage=$('#poolPage');
-  if(poolPage&&poolPage.classList.contains('show')){
-    try{ renderPoolPage(); }catch(err){ console.error('出售后奖池界面刷新失败：',err); }
+  // 不依赖奖池详情页当前是否带 show 类；始终刷新当前奖池缓存。
+  if(activePoolId && POOL_MAP[activePoolId]){
+    try{ renderPoolPage(); }catch(err){ console.error('关闭结果页后的奖池刷新失败：',err); }
   }
 }
 function stageAgain(poolId, n) {
@@ -8119,6 +8124,15 @@ html.bw-reduce-motion *,html.bw-reduce-motion *:before,html.bw-reduce-motion *:a
 #stage.openstage.result-mode #stageActions button{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;min-width:0!important;min-height:54px!important;height:auto!important;padding:8px 4px!important;margin:0!important;box-sizing:border-box!important;border-radius:13px!important;font-size:clamp(10px,2.9vw,13px)!important;font-weight:850!important;line-height:1.22!important;text-align:center!important;white-space:normal!important;overflow-wrap:anywhere!important;touch-action:manipulation!important;}
 #stage.openstage.result-mode #stageActions button:disabled{opacity:.7!important;}
 @media(max-width:380px){#stage.openstage.result-mode #stageActions{left:5px!important;right:5px!important;gap:5px!important;padding-left:5px!important;padding-right:5px!important;}#stage.openstage.result-mode #stageActions button{min-height:50px!important;padding:7px 2px!important;font-size:10px!important;}}
+</style>
+<style id="boxe-result-sale-refresh-layout-4148">
+/* v4.14.8：出售后即时刷新；三操作按钮固定底部并保持同排等宽 */
+#stage.openstage.result-mode,#stage.openstage.result-mode.show{box-sizing:border-box!important;padding-bottom:calc(92px + env(safe-area-inset-bottom))!important;}
+#stage.openstage.result-mode #revealWrap{min-height:0!important;padding-bottom:14px!important;contain:layout paint!important;}
+#stage.openstage.result-mode #stageActions{position:fixed!important;left:max(8px,env(safe-area-inset-left))!important;right:max(8px,env(safe-area-inset-right))!important;bottom:0!important;top:auto!important;transform:none!important;z-index:2147483000!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;align-items:stretch!important;gap:8px!important;width:auto!important;max-width:680px!important;margin:0 auto!important;padding:9px 8px calc(9px + env(safe-area-inset-bottom))!important;box-sizing:border-box!important;border:1px solid #ead9ce!important;border-bottom:0!important;border-radius:17px 17px 0 0!important;background:rgba(255,249,244,.98)!important;box-shadow:0 -5px 18px rgba(82,53,43,.09)!important;pointer-events:auto!important;touch-action:manipulation!important;}
+#stage.openstage.result-mode #stageActions button{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;min-width:0!important;min-height:52px!important;height:auto!important;padding:7px 5px!important;margin:0!important;box-sizing:border-box!important;border-radius:12px!important;font-size:clamp(10px,2.8vw,13px)!important;font-weight:850!important;line-height:1.2!important;text-align:center!important;white-space:normal!important;overflow-wrap:anywhere!important;touch-action:manipulation!important;}
+#stage.openstage.result-mode #stageActions button:disabled{opacity:.72!important}
+@media(max-width:380px){#stage.openstage.result-mode,#stage.openstage.result-mode.show{padding-bottom:calc(88px + env(safe-area-inset-bottom))!important}#stage.openstage.result-mode #stageActions{left:5px!important;right:5px!important;gap:5px!important;padding-left:5px!important;padding-right:5px!important}#stage.openstage.result-mode #stageActions button{min-height:49px!important;padding:6px 2px!important;font-size:10px!important}}
 </style>
 </body>
 </html>
