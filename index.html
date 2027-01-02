@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#fff2ed">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>BOXÉ WORLD 4.9.6 · 高级潮玩收藏平台</title>
+<title>BOXÉ WORLD 4.12.6 · 高级潮玩收藏平台</title>
 <style>
 :root{
   --red:#d84315;
@@ -1885,8 +1885,13 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-pap
     <div class="page-title">📢 BOXÉ WORLD 更新公告</div>
     <section class="panel" style="background:linear-gradient(135deg,#fff0df,#fffaf5 55%,#f2eaff);border:1px solid #ead7c5;padding:17px">
       <div class="eyebrow">BOXÉ WORLD · OFFICIAL RELEASE · 2027.01.02</div>
-      <h2 style="font-size:22px;line-height:1.3;margin:8px 0;color:#503c35">v4.12.5 · 手机浏览器布局修复</h2>
-      <p style="font-size:13px;line-height:1.8;color:#725e54;margin:5px 0 10px">针对手机浏览器仓库页面横向溢出、更多菜单遮挡及开盒结果操作区被遮挡进行布局修复。</p>
+      <h2 style="font-size:22px;line-height:1.3;margin:8px 0;color:#503c35">v4.12.6 · 聊天入口与开盒结果修复</h2>
+      <p style="font-size:13px;line-height:1.8;color:#725e54;margin:5px 0 10px">修复主页聊天卡片被旧版 CSS 压缩的问题，并收敛手机端多连抽结果卡片布局冲突。</p>
+      <div class="listrow"><div><b>💬 主页聊天入口修复</b><div class="muted">解除旧版快捷按钮尺寸规则对整张聊天卡片的误覆盖，恢复横向卡片、说明文字和进入按钮；保留 AI 与 Admin 客服原有入口。</div></div></div>
+      <div class="listrow"><div><b>🎁 十连结果卡片修复</b><div class="muted">手机端统一为两列结果卡片，恢复完整图片展示与卡片高度；结果较多时由结果页纵向滚动，底部操作区保持可见。</div></div></div>
+      <div class="listrow"><div><b>🧭 样式冲突收敛</b><div class="muted">新增高优先级的局部修正规则，仅作用于主页聊天入口及开盒结果舞台，不调整主页其他模块顺序与尺寸。</div></div></div>
+      <div class="listrow"><div><b>🧪 验收说明</b><div class="muted">将执行 JavaScript 语法与 GitHub Pages 部署检查；手机实机点击、发送消息及十连结果滚动仍需实际设备验收。</div></div></div>
+
       <div class="listrow"><div><b>📱 手机宽度适配</b><div class="muted">限制页面横向溢出，仓库奖品卡片采用两列布局，筛选区可横向滑动。</div></div></div>
       <div class="listrow"><div><b>🧭 仓库菜单</b><div class="muted">「更多」菜单改为靠近入口的手机下拉菜单，避免覆盖主要内容区域。</div></div></div>
       <div class="listrow"><div><b>🎁 开盒结果页</b><div class="muted">结果卡片可纵向滚动，放入仓库、直接出售及再次开盒按钮改为竖向排列并避开系统安全区域。</div></div></div>
@@ -7661,5 +7666,92 @@ html.bw-reduce-motion *,html.bw-reduce-motion *:before,html.bw-reduce-motion *:a
 @media(max-width:360px){#page-home .home-chat-card{gap:8px;padding:12px 9px}#page-home .home-chat-go{padding:7px;font-size:10px}}
 </style>
 
+
+<style id="boxe-mobile-chat-and-result-fix-4126">
+/* v4.12.6：仅修复主页聊天入口与手机开盒结果，不改主页其他模块 */
+#page-home #homeChatShortcut > button.home-chat-card[data-act="openChatCenter"]{
+  box-sizing:border-box!important;
+  display:flex!important;flex:0 0 auto!important;
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  height:auto!important;min-height:68px!important;max-height:none!important;
+  margin:0!important;padding:12px 13px!important;
+  flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;
+  gap:10px!important;border-radius:18px!important;
+  font-size:13px!important;line-height:1.35!important;font-weight:800!important;
+  white-space:normal!important;overflow:visible!important;
+  box-shadow:0 7px 22px rgba(130,85,54,.08)!important;
+  transform:none;
+}
+#page-home #homeChatShortcut > button.home-chat-card .home-chat-orb{
+  display:grid!important;place-items:center!important;flex:0 0 43px!important;
+  width:43px!important;height:43px!important;max-width:43px!important;
+  font-size:22px!important;line-height:1!important;border-radius:15px!important;
+}
+#page-home #homeChatShortcut > button.home-chat-card .home-chat-copy{
+  display:flex!important;flex:1 1 auto!important;min-width:0!important;
+  flex-direction:column!important;align-items:flex-start!important;gap:4px!important;
+}
+#page-home #homeChatShortcut > button.home-chat-card .home-chat-copy b{
+  display:block!important;font-size:13px!important;line-height:1.3!important;
+  white-space:normal!important;overflow-wrap:anywhere!important;
+}
+#page-home #homeChatShortcut > button.home-chat-card .home-chat-copy small{
+  display:block!important;font-size:10px!important;line-height:1.4!important;
+  white-space:normal!important;color:#89766b!important;
+}
+#page-home #homeChatShortcut > button.home-chat-card .home-chat-go{
+  display:block!important;flex:0 0 auto!important;max-width:none!important;
+  padding:8px 10px!important;font-size:11px!important;line-height:1.2!important;
+  white-space:nowrap!important;
+}
+#stage.openstage.result-mode{
+  box-sizing:border-box!important;display:flex!important;flex-direction:column!important;
+  align-items:stretch!important;justify-content:flex-start!important;
+  overflow-y:auto!important;overflow-x:hidden!important;
+  -webkit-overflow-scrolling:touch!important;overscroll-behavior:contain!important;
+}
+#stage.result-mode #revealWrap{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  flex:0 0 auto!important;min-height:0!important;max-height:none!important;
+  width:100%!important;min-width:0!important;overflow:visible!important;
+  align-content:start!important;align-items:start!important;gap:10px!important;
+  box-sizing:border-box!important;padding:4px 2px 14px!important;
+}
+#stage.result-mode #revealWrap .rcard{
+  display:flex!important;flex-direction:column!important;
+  width:100%!important;min-width:0!important;height:auto!important;
+  min-height:0!important;max-width:none!important;box-sizing:border-box!important;
+  padding:7px!important;overflow:hidden!important;
+}
+#stage.result-mode #revealWrap .rcard-art{
+  flex:0 0 auto!important;width:100%!important;
+  height:clamp(108px,32vw,156px)!important;min-height:108px!important;
+  aspect-ratio:auto!important;box-sizing:border-box!important;
+}
+#stage.result-mode #revealWrap .rcard-art > img,
+#stage.result-mode #revealWrap .rcard-art > .art-img{
+  display:block!important;width:100%!important;height:100%!important;
+  max-width:100%!important;object-fit:contain!important;object-position:center!important;
+}
+#stage.result-mode #stageActions{
+  position:sticky!important;bottom:0!important;z-index:12!important;
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  flex:0 0 auto!important;width:100%!important;max-width:100%!important;
+  box-sizing:border-box!important;margin:10px 0 0!important;
+  gap:8px!important;padding:10px 0 calc(12px + env(safe-area-inset-bottom))!important;
+  background:linear-gradient(180deg,rgba(255,247,241,.94),#fff7f1 22%)!important;
+}
+#stage.result-mode #stageActions button{
+  width:100%!important;min-width:0!important;min-height:50px!important;
+  white-space:normal!important;overflow-wrap:anywhere!important;
+}
+@media(max-width:380px){
+  #page-home #homeChatShortcut > button.home-chat-card{gap:7px!important;padding:11px 9px!important}
+  #page-home #homeChatShortcut > button.home-chat-card .home-chat-go{padding:7px!important;font-size:10px!important}
+  #stage.result-mode #revealWrap{gap:8px!important}
+  #stage.result-mode #revealWrap .rcard{padding:5px!important}
+  #stage.result-mode #revealWrap .rcard-art{height:clamp(100px,30vw,132px)!important;min-height:100px!important}
+}
+</style>
 </body>
 </html>
