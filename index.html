@@ -4046,9 +4046,9 @@ function renderHome() {
     const ordered = [hero, spotlight, shortcut, chatEntry, shipment, market, discovery, catsSection, searchSection, allBoxesSection, newSection, limitedSection, hotMarket, updateNotice, community, collection]
       .filter((el,i,arr)=>el && arr.indexOf(el)===i);
     ordered.forEach((el,index)=>home.insertBefore(el, home.children[index] || null));
-    const chatEntry = home.querySelector('.boxe-chat-entry');
+    const chatEntryNode = home.querySelector('.boxe-chat-entry');
     const quickPanel = shortcut?.querySelector('.panel > div');
-    if (chatEntry && quickPanel && !quickPanel.contains(chatEntry)) quickPanel.appendChild(chatEntry);
+    if (chatEntryNode && quickPanel && !quickPanel.contains(chatEntryNode)) quickPanel.appendChild(chatEntryNode);
   }
 }
 
