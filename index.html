@@ -2432,6 +2432,29 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-pap
 const $ = s => document.querySelector(s);
 const qsa = s => Array.from(document.querySelectorAll(s));
 /* v4.14.2：开奖结果按钮在每次生成后直接绑定原生 click，避免动态 DOM 委托失效 */
+/* v4.14.3：开奖结果操作改用 document 捕获阶段委托，避免动态按钮/父层事件拦截 */
+if (!window.__boxeStageCaptureBound) {
+  window.__boxeStageCaptureBound = true;
+  document.addEventListener('click', function(e) {
+    const btn = e.target && e.target.closest ? e.target.closest('#stageActions button[data-act^="stage"]') : null;
+    if (!btn) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if (btn.disabled || btn.getAttribute('aria-disabled') === 'true') return;
+    const act = btn.dataset.act;
+    try {
+      if (act === 'stageDone') stageDone();
+      else if (act === 'stageSell') Promise.resolve(stageSell()).catch(err => {
+        console.error('开奖结果出售按钮失败：', err);
+        toast('出售操作未完成，请重试');
+      });
+      else if (act === 'stageAgain') stageAgain(btn.dataset.id, btn.dataset.n);
+    } catch (err) {
+      console.error('开奖结果按钮执行失败：', act, err);
+      toast('操作未完成，请重试');
+    }
+  }, true);
+}
 function bindStageActionButtons() {
   const root = document.getElementById('stageActions');
   if (!root) return;
@@ -6728,7 +6751,38 @@ function renderAdminSheetOriginal(tab) {
   const root=document.getElementById('adminPage'),inner=document.getElementById('adminPageInner');if(!root||!inner){toast('管理员界面初始化失败');return;}root.classList.add('show');root.setAttribute('aria-hidden','false');document.body.classList.add('admin-open');inner.innerHTML=`<div class="admin-layout"><aside class="admin-side"><div class="admin-brand">BOXÉ WORLD <span style="display:block;font-size:10px;color:#a99588;font-weight:600;margin-top:3px">ADMIN CONTROL CENTER</span></div><div class="admin-side-foot"><b style="color:#a74424">管理模式已开启</b><br>独立管理工作台 · 玩家端与后台分离<br>账户及订单操作请仔细核对</div><nav class="admin-side-nav"><button class="admin-tab ${adminTab==='overview'?'active':''}" data-act="adminTab" data-v="overview">总览</button><div class="admin-nav-caption">PLAYER & INVENTORY</div><button class="admin-tab ${adminTab==='users'?'active':''}" data-act="adminTab" data-v="users">用户管理</button><div class="admin-nav-caption">BOX CONFIGURATION</div><button class="admin-tab ${adminTab==='odds'?'active':''}" data-act="adminTab" data-v="odds">爆率设置</button><button class="admin-tab ${adminTab==='prices'?'active':''}" data-act="adminTab" data-v="prices">奖品价格</button><button class="admin-tab ${adminTab==='records'?'active':''}" data-act="adminTab" data-v="records">发货订单</button><button class="admin-tab ${adminTab==='ranking'?'active':''}" data-act="adminTab" data-v="ranking">排行榜管理</button><div class="admin-nav-caption">FINANCE & SYSTEM</div><button class="admin-tab ${adminTab==='finance'?'active':''}" data-act="adminTab" data-v="finance">资金流水</button><button class="admin-tab ${adminTab==='redeem'?'active':''}" data-act="adminTab" data-v="redeem">兑换码管理</button><button class="admin-tab ${adminTab==='messages'?'active':''}" data-act="adminTab" data-v="messages">奖励邮件</button><button class="admin-tab ${adminTab==='health'?'active':''}" data-act="adminTab" data-v="health">数据健康</button></nav></aside><main class="admin-main"><header class="admin-main-head"><div><div class="eyebrow">BOXÉ WORLD / ADMIN WORKSPACE</div><h2>管理控制台 · ${({overview:'总览',users:'用户管理',odds:'爆率设置',prices:'奖品价格',records:'出货记录',finance:'资金流水',redeem:'兑换码管理',messages:'奖励邮件',health:'数据健康',ranking:'排行榜管理'})[tab]||'管理中心'}</h2></div><button class="close" data-act="closeSheet" aria-label="退出管理员后台">×</button></header><section class="admin-main-body">${body}</section></main></div>`;
 }
 let adminEditingShipment=null;
-function adminPrintShipment(account,index){if(!isAdmin(U())){toast('无权限');return;}const user=DB.users&&DB.users[account],pr=user&&Array.isArray(user.prizeRecords)?user.prizeRecords[Number(index)]:null,sh=pr&&pr.shipping;if(!pr||!sh||!sh.requestedAt){toast('订单资料不存在');return;}const w=window.open('','_blank');if(!w){toast('请允许浏览器打开打印窗口');return;}w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>BOXÉ WORLD 发货单</title><style>body{font:15px Arial;padding:30px;color:#222}h1{font-size:22px}section{border:1px solid #ddd;border-radius:12px;padding:16px;margin:14px 0}</style></head><body><h1>BOXÉ WORLD · 奖品发货单</h1><section><b>订单编号：</b>'+esc(pr.id||'—')+'<br><b>奖品：</b>'+esc(pr.item||'')+'<br><b>系列：</b>'+esc(pr.pool||'')+'</section><section><h3>收件资料</h3>'+esc(sh.recipient||'')+'<br>'+esc(sh.phone||'')+'<br>'+esc([sh.country,sh.state,sh.city,sh.postcode,sh.address].filter(Boolean).join(' '))+'</section><section><h3>物流资料</h3>'+esc(sh.carrier||'待填写')+'<br>'+esc(sh.trackingNo||'待填写')+'<br>'+esc(sh.status||'待审核')+'</section></body></html>');w.document.close();w.focus();w.print();}
+function adminPrintShipment(account,index){if(!isAdmin(U())){toast('无权限');return;}const user=DB.users&&DB.users[account],pr=user&&Array.isArray(user.prizeRecords)?user.prizeRecords[Number(index)]:null,sh=pr&&pr.shipping;if(!pr||!sh||!sh.requestedAt){toast('订单资料不存在');return;}const w=window.open('','_blank');if(!w){toast('请允许浏览器打开打印窗口');return;}w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>BOXÉ WORLD 发货单</title><style>body{font:15px Arial;padding:30px;color:#222}h1{font-size:22px}section{border:1px solid #ddd;border-radius:12px;padding:16px;margin:14px 0}</style></head><body><h1>BOXÉ WORLD · 奖品发货单</h1><section><b>订单编号：</b>'+esc(pr.id||'—')+'<br><b>奖品：</b>'+esc(pr.item||'')+'<br><b>系列：</b>'+esc(pr.pool||'')+'</section><section><h3>收件资料</h3>'+esc(sh.recipient||'')+'<br>'+esc(sh.phone||'')+'<br>'+esc([sh.country,sh.state,sh.city,sh.postcode,sh.address].filter(Boolean).join(' '))+'</section><section><h3>物流资料</h3>'+esc(sh.carrier||'待填写')+'<br>'+esc(sh.trackingNo||'待填写')+'<br>'+esc(sh.status||'待审核')+'</section>
+<style id="boxe-result-action-click-fix-4143">
+/* v4.14.3：确保结果操作层接收真实触控 */
+#stage.openstage.result-mode #stageActions,
+#stage.openstage.result-mode #stageActions button{
+  pointer-events:auto!important;
+  touch-action:manipulation!important;
+}
+#stage.openstage.result-mode #stageActions{
+  position:fixed!important;left:12px!important;right:12px!important;
+  bottom:calc(8px + env(safe-area-inset-bottom))!important;
+  top:auto!important;transform:none!important;z-index:2147483000!important;
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:8px!important;width:auto!important;max-width:none!important;
+  margin:0!important;padding:10px!important;
+  border:1px solid rgba(232,216,203,.9)!important;border-radius:20px!important;
+  background:rgba(255,248,242,.97)!important;
+  box-shadow:0 -8px 28px rgba(82,53,43,.12)!important;
+}
+#stage.openstage.result-mode #stageActions button{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  min-width:0!important;min-height:56px!important;width:100%!important;
+  padding:9px 5px!important;white-space:normal!important;
+  font-size:clamp(11px,3.2vw,14px)!important;line-height:1.25!important;
+  cursor:pointer!important;position:relative!important;z-index:1!important;
+}
+#stage.openstage.result-mode #revealWrap{
+  padding-bottom:calc(100px + env(safe-area-inset-bottom))!important;
+}
+#spRevealOverlay{pointer-events:none!important}
+</style>
+</body></html>');w.document.close();w.focus();w.print();}
 function adminToggleShipmentBlock(account,id){if(!isAdmin(U())){toast('无权限');return;}ensureShipmentCodes();const user=DB.users&&DB.users[account],pr=user&&Array.isArray(user.prizeRecords)?user.prizeRecords.find(x=>String(x.id)===String(id)):null;if(!pr){toast('找不到这件奖品');return;}pr.shipping=pr.shipping&&typeof pr.shipping==='object'?pr.shipping:{status:'待发货',events:[]};pr.shipping.blocked=!pr.shipping.blocked;pr.shipping.blockedAt=pr.shipping.blocked?Date.now():0;pr.shipping.blockReason=pr.shipping.blocked?'管理员针对该出货编号设置限制':'管理员解除该编号限制';persistNow();renderAdminSheet('records');toast(pr.shipping.blocked?'已限制该编号，其他同类奖品不受影响':'已解除该编号限制');}
 function adminEditShipment(account,id,index){if(!isAdmin(U())){toast('只有管理员可以处理发货订单');return;}const user=DB.users&&DB.users[account],pr=user&&Array.isArray(user.prizeRecords)?(Number.isInteger(Number(index))?user.prizeRecords[Number(index)]:user.prizeRecords.find(x=>String(x.id)===String(id))):null;if(!pr||!pr.shipping){toast('找不到这笔发货申请');return;}if(pr.shipping.status==='已签收'){toast('订单已签收并锁定，不能再修改');return;}adminEditingShipment={account,index:Number(index)};renderAdminSheet('records');const status=document.getElementById('adminShipStatus');if(status)status.value=pr.shipping.status||'待审核';}
 function adminCancelShipmentEdit(){adminEditingShipment=null;renderAdminSheet('records');}
