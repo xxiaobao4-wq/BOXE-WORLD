@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#fff2ed">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>BOXÉ WORLD 4.13.0 · 高级潮玩收藏平台</title>
+<title>BOXÉ WORLD 4.14.0 · 高级潮玩收藏平台</title>
 <style>
 :root{
   --red:#d84315;
@@ -1885,7 +1885,17 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-pap
     <div class="page-title">📢 BOXÉ WORLD 更新公告</div>
     <section class="panel" style="background:linear-gradient(135deg,#fff0df,#fffaf5 55%,#f2eaff);border:1px solid #ead7c5;padding:17px">
       <div class="eyebrow">BOXÉ WORLD · OFFICIAL RELEASE · 2027.01.02</div>
-      <h2 style="font-size:22px;line-height:1.3;margin:8px 0;color:#503c35">v4.13.0 · 主页品牌置顶排序修复</h2>
+      <h2 style="font-size:22px;line-height:1.3;margin:8px 0;color:#503c35">v4.14.0 · 主页分区与开盒结果页修复</h2>
+      <p style="font-size:13px;line-height:1.8;color:#725e54;margin:5px 0 10px">主页改为品牌优先的盲盒商城结构；开盒结果页恢复完整奖品卡片，奖品独立滚动，三个操作按钮固定在手机底部。</p>
+      <div class="listrow"><div><b>🏷️ 主页品牌与快捷入口排序</b><div class="muted">品牌横幅排第一，精选快捷入口紧随其后；聊天入口与动态条接续展示，不再让社区和收藏模块挤到品牌前面。</div></div></div>
+      <div class="listrow"><div><b>🛍️ 盲盒商城式主页</b><div class="muted">按动态、分类筛选、搜索、盲盒双列商品、新品与限定专区整理内容；其他社区和收藏功能保留在商品内容之后。</div></div></div>
+      <div class="listrow"><div><b>🎁 十连奖品完整展示</b><div class="muted">开奖结果采用双列卡片，显示奖品图片、名称、价值与独立编号；十件奖品在结果区域内上下滚动，不再压缩成窄条。</div></div></div>
+      <div class="listrow"><div><b>📌 三个操作按钮固定底部</b><div class="muted">「放入仓库」「直接出售」「再开10次」固定在屏幕底部横向排列；奖品滚动区域预留按钮空间，最后一排可滚动查看。</div></div></div>
+      <div class="listrow"><div><b>🧾 原有抽奖账目与奖品逻辑保留</b><div class="muted">不更改本次抽奖扣款、奖品入库、唯一编号、出售二次确认与抽奖记录的既有逻辑。</div></div></div>
+      <div class="listrow"><div><b>🔎 验收范围说明</b><div class="muted">将执行代码语法、关键 DOM/CSS 规则及 GitHub Pages 自动部署检查；手机真实点击与滚动仍须在设备上验收。当前正式云端抽奖结算未开放，本次不宣称已完成云端发奖。</div></div></div>
+      <div style="height:1px;background:#eee2d8;margin:15px 0"></div>
+      <div class="eyebrow">历史版本</div>
+      <h3 style="font-size:16px;margin:8px 0;color:#624b43">v4.13.0 · 主页品牌置顶排序修复</h3>
       <p style="font-size:13px;line-height:1.8;color:#725e54;margin:5px 0 10px">修复主页模块排序逻辑，品牌横幅真正置顶，快捷入口紧随其后，精选盲盒入口随后显示。</p>
       <div class="listrow"><div><b>🏷️ 品牌横幅真正置顶</b><div class="muted">修正主页排序脚本的插入位置，BOXÉ WORLD 品牌横幅成为主页第一个模块，不再被积分、聊天或社区内容挤到下方。</div></div></div>
       <div class="listrow"><div><b>⚡ 快捷入口紧随品牌</b><div class="muted">常用快捷按钮排在品牌横幅之后，精选盲盒入口排在快捷按钮之后；其他主页模块继续保留。</div></div></div>
@@ -4019,19 +4029,21 @@ function renderHome() {
     const hero = direct('.home-brand-hero');
     const spotlight = direct('.home-feature-strip');
     const shortcut = direct('#homeQuickLinks');
+    const chatEntry = direct('#homeChatShortcut');
+    const shipment = direct('.shipment-strip[aria-label="最新出货动态"]');
+    const market = direct('.shipment-strip[aria-label="最新市场成交"]');
+    const discovery = direct('.home-discovery');
     const catsSection = findSection('#cats');
     const searchSection = findSection('#searchInput');
     const allBoxesSection = findSection('#homeHot');
     const newSection = findSection('#homeNew');
     const limitedSection = findSection('#homeLimit');
-    const updateNotice = direct('.panel[data-page="updates"]');
-    const shipment = direct('.shipment-strip[aria-label="最新出货动态"]');
-    const market = direct('.shipment-strip[aria-label="最新市场成交"]');
     const hotMarket = direct('.panel:has(#homeHotMarket)');
+    const updateNotice = direct('.panel[data-page="updates"]');
     const collection = findSection('.collect-hub');
     const community = collection?.previousElementSibling;
-    // 关键修复：appendChild 会把这些模块移到所有未排序模块后面；必须从主页第一个位置按顺序插入。
-    const ordered = [hero, shortcut, spotlight, updateNotice, shipment, market, hotMarket, catsSection, searchSection, allBoxesSection, newSection, limitedSection, community, collection]
+    // 首页采用品牌→快捷入口→动态→分类筛选→盲盒商品的电商结构；其他功能保留在商品区之后。
+    const ordered = [hero, spotlight, shortcut, chatEntry, shipment, market, discovery, catsSection, searchSection, allBoxesSection, newSection, limitedSection, hotMarket, updateNotice, community, collection]
       .filter((el,i,arr)=>el && arr.indexOf(el)===i);
     ordered.forEach((el,index)=>home.insertBefore(el, home.children[index] || null));
     const chatEntry = home.querySelector('.boxe-chat-entry');
