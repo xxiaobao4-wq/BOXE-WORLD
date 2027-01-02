@@ -1885,8 +1885,10 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}body{background:var(--bw-pap
     <div class="page-title">📢 BOXÉ WORLD 更新公告</div>
     <section class="panel" style="background:linear-gradient(135deg,#fff0df,#fffaf5 55%,#f2eaff);border:1px solid #ead7c5;padding:17px">
       <div class="eyebrow">BOXÉ WORLD · OFFICIAL RELEASE · 2027.01.02</div>
-      <h2 style="font-size:22px;line-height:1.3;margin:8px 0;color:#503c35">v4.12.8 · 开盒结果页遮挡修复</h2>
-      <p style="font-size:13px;line-height:1.8;color:#725e54;margin:5px 0 10px">修复十连开盒结果页操作按钮覆盖奖品卡片的问题，奖品列表与操作区改为自然纵向排列。</p>
+      <h2 style="font-size:22px;line-height:1.3;margin:8px 0;color:#503c35">v4.12.9 · 开盒操作栏固定底部</h2>
+      <p style="font-size:13px;line-height:1.8;color:#725e54;margin:5px 0 10px">恢复开盒结果页原有三按钮样式，并将操作栏固定在手机屏幕底部；奖品列表在操作栏上方独立滚动，不再把按钮排到奖品列表后面。</p>
+      <div class="listrow"><div><b>📌 操作栏固定底部</b><div class="muted">恢复「放入仓库」「直接出售」「再开10次」原有三按钮外观，并固定在手机屏幕底部，不随奖品列表滚动。</div></div></div>
+      <div class="listrow"><div><b>📜 奖品列表独立滚动</b><div class="muted">奖品卡片区域在固定操作栏上方滚动，底部预留安全空间，最后一排奖品也能完整查看，不会被按钮遮住。</div></div></div>
       <div class="listrow"><div><b>🧩 十连结果页遮挡修复</b><div class="muted">取消操作按钮固定悬浮覆盖奖品卡片的布局，十件奖品可随结果页自然向下浏览，三个操作按钮排列在奖品列表之后，不再压住奖品内容。</div></div></div>
       <div class="listrow"><div><b>📱 手机滚动优化</b><div class="muted">由结果舞台统一纵向滚动，奖品卡片不再被限制在独立滚动区域与悬浮操作栏之间。</div></div></div>
       <div class="listrow"><div><b>🔎 验收说明</b><div class="muted">执行 JavaScript 语法和部署检查；不同手机浏览器的真实设备验收仍需现场确认。</div></div></div>
@@ -7803,6 +7805,50 @@ html.bw-reduce-motion *,html.bw-reduce-motion *:before,html.bw-reduce-motion *:a
 }
 #stage.openstage.result-mode #stageActions button{
   position:static!important;transform:none!important;min-height:52px!important;
+}
+</style>
+
+<style id="boxe-result-fixed-footer-4129">
+/* v4.12.9：恢复固定底部操作栏，奖品内容独立滚动 */
+#stage.openstage.result-mode{
+  height:100vh!important;height:100dvh!important;
+  min-height:0!important;box-sizing:border-box!important;
+  display:flex!important;flex-direction:column!important;
+  align-items:stretch!important;justify-content:flex-start!important;
+  overflow:hidden!important;
+  padding:calc(18px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom))!important;
+}
+#stage.openstage.result-mode #revealWrap{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  flex:1 1 auto!important;min-height:0!important;height:auto!important;
+  max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important;
+  overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;
+  align-content:start!important;align-items:start!important;
+  width:100%!important;padding:4px 2px 16px!important;margin:8px 0 0!important;
+  box-sizing:border-box!important;
+}
+#stage.openstage.result-mode #stageActions{
+  position:fixed!important;left:50%!important;right:auto!important;
+  bottom:0!important;top:auto!important;transform:translateX(-50%)!important;
+  z-index:150!important;display:flex!important;flex-direction:column!important;
+  flex-wrap:nowrap!important;align-items:stretch!important;justify-content:flex-end!important;
+  width:calc(100% - 28px)!important;max-width:680px!important;
+  height:auto!important;max-height:none!important;box-sizing:border-box!important;
+  flex:0 0 auto!important;margin:0!important;
+  padding:12px 0 calc(14px + env(safe-area-inset-bottom))!important;
+  gap:8px!important;border-radius:0!important;
+  background:linear-gradient(180deg,rgba(255,247,241,.94),#fff7f1 14%,#fff7f1 100%)!important;
+  box-shadow:0 -8px 22px rgba(111,75,58,.06)!important;
+}
+#stage.openstage.result-mode #stageActions button{
+  position:static!important;display:flex!important;align-items:center!important;
+  justify-content:center!important;width:100%!important;min-width:0!important;
+  min-height:52px!important;height:auto!important;flex:0 0 auto!important;
+  transform:none!important;margin:0!important;
+}
+@media(max-width:380px){
+  #stage.openstage.result-mode #stageActions{width:calc(100% - 22px)!important;padding-top:9px!important;gap:7px!important}
+  #stage.openstage.result-mode #stageActions button{min-height:48px!important}
 }
 </style>
 </body>
