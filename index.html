@@ -5528,7 +5528,7 @@ function resultCardHtml(it, i, pool) {
   // 没有单品照片时使用带独立名称/图标的本地卡面，不显示空白占位条。
   let imageHtml;
   if (enriched.poolId === 'pkm' || enriched.poolId === 'card') imageHtml = collectibleCardFaceHtml(enriched, i, pool);
-  else imageHtml = artImg(enriched);
+  else imageHtml = artImg(enriched).replace(/loading="eager"/g, "loading=\"lazy\"");
   return `<article class="rcard" data-result-item="${esc(enriched.id || (enriched.poolId+'_'+i))}">
     <div class="rcard-art">${imageHtml}<span class="result-rarity" style="background:${rc}">${esc(enriched.rarity || '')}</span></div>
     <div class="rcard-name">${esc(enriched.name)}</div>
@@ -5631,7 +5631,23 @@ async function stageSell(){
     actionButtons.forEach(btn=>{btn.disabled=false;btn.removeAttribute('aria-busy');});
   }
 }
-function stageDone() { clearStageTimers(); const sp=$('#spRevealOverlay');if(sp)sp.remove(); const wrap=$('#revealWrap'),stage=$('#stage'); const rs=wrap&&wrap.parentNode?wrap.parentNode.querySelector('.result-summary'):null; if(rs)rs.remove(); if(stage)stage.classList.remove('show','result-mode'); updateTop(); updatePoolAccountBar(); if(curPage==='stash')renderStash(); refreshPoolCardCounts(); }
+function stageDone() {
+  clearStageTimers();
+  const sp=$('#spRevealOverlay'); if(sp)sp.remove();
+  const wrap=$('#revealWrap'),stage=$('#stage');
+  const rs=wrap&&wrap.parentNode?wrap.parentNode.querySelector('.result-summary'):null;
+  if(rs)rs.remove();
+  if(stage)stage.classList.remove('show','result-mode');
+  currentStageResults=null; currentStagePool=null;
+  updateTop();
+  updatePoolAccountBar();
+  if(curPage==='stash') renderStash();
+  refreshPoolCardCounts();
+  const poolPage=$('#poolPage');
+  if(poolPage&&poolPage.classList.contains('show')){
+    try{ renderPoolPage(); }catch(err){ console.error('出售后奖池界面刷新失败：',err); }
+  }
+}
 function stageAgain(poolId, n) {
   const p=POOL_MAP[poolId], count=Number(n);
   if(!p||![1,3,5,10].includes(count)){toast('开盒参数无效，请返回奖池重新选择');return;}
